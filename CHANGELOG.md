@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes to SoKnob are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/). Downloads are on the [releases page](../../releases); devices
+with a release installed update over Wi-Fi (Settings → Update).
+
+## [Unreleased]
+
+### Changed
+- The web flasher on GitHub Pages also offers `SHA256SUMS`, as linked on the page.
+- CI runs on every push and pull request that changes the firmware.
+
+## [0.1.1] – 2026-12-19
+
+### Added
+- Settings start with **Battery**: charge level in percent, with "charging" or "USB" when plugged in. The
+  entry only appears if the power chip detects a battery (the battery is optional).
+- Project logo.
+
+### Changed
+- Release files and the web flasher page are in English. The merged image is now called
+  `soknob-<version>-full.bin` (was `-komplett.bin`).
+- The web flasher states a realistic duration (about 5 minutes; the installer itself says 2 minutes).
+
+## [0.1.0] – 2026-12-19
+
+First public release.
+
+### Added
+- Remote control for speakers on the local network: volume on the ring (groups scale proportionally),
+  track, cover and progress, play/pause and skip, rooms and groups, favorites, recently played,
+  playlists, queue, sound settings, shuffle and repeat.
+- Spotify through the music service linked to the speakers (sign-in via QR code).
+- Two designs (Glass and Classic), German and English.
+- Standby with analog or digital clock or display off, automatic dimming, deep sleep without music;
+  returns to the playback screen after 30 s without input.
+- Wi-Fi setup from the phone (device hotspot and QR code), factory reset, updates over Wi-Fi with
+  rollback, battery symbol and low-battery warning.
+- Web flasher, release images and license texts.
+
+[Unreleased]: https://github.com/timo-g/SoKnob/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/timo-g/SoKnob/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/timo-g/SoKnob/releases/tag/v0.1.0

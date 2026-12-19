@@ -5,6 +5,7 @@
 ## Was du brauchst
 
 - **Waveshare ESP32-P4-Knob-Touch-AMOLED-1.75** (rundes 1,75″-AMOLED, Drehring, Touch; mit oder ohne Akku).
+  Den Lautsprecher braucht SoKnob nicht; flacher geht es ohne ihn, siehe [Hardware](hardware.md#flacher-bauen-tieferlegen-optional).
 - Ein **USB-C-Datenkabel** (kein reines Ladekabel) und einen Computer mit **Chrome oder Edge**.
 - Ein **2,4-GHz-WLAN** im selben Netz wie die Sonos-Lautsprecher. 5 GHz allein reicht nicht: Der Funkchip
   des Geräts kann nur 2,4 GHz.

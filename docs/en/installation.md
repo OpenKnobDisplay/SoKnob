@@ -5,6 +5,7 @@
 ## What you need
 
 - **Waveshare ESP32-P4-Knob-Touch-AMOLED-1.75** (round 1.75″ AMOLED, rotary ring, touch; with or without battery).
+  SoKnob does not need the speaker; see [Hardware](hardware.md#building-it-flatter-lowering-optional) for a flatter build.
 - A **USB-C data cable** (not a charge-only cable) and a computer with **Chrome or Edge**.
 - A **2.4 GHz Wi-Fi** on the same network as the Sonos speakers. 5 GHz alone is not enough: the device's
   radio only supports 2.4 GHz.

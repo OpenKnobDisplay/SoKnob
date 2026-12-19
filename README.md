@@ -27,6 +27,11 @@ Fertige Firmware liegt bei jedem [Release](../../releases). Am einfachsten insta
 Display richtet man mit dem Handy das WLAN ein (nur 2,4 GHz). Spätere Versionen kommen über WLAN
 (Einstellungen → Update). Selbst bauen: [firmware/README.md](firmware/README.md).
 
+## Mitmachen
+
+Fehler, Ideen und Beiträge sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md). Was sich je Version
+geändert hat, steht in [CHANGELOG.md](CHANGELOG.md).
+
 ## Lizenz
 
 Apache License 2.0, siehe [LICENSE](LICENSE) und [NOTICE](NOTICE). Software und Schriften Dritter stehen mit

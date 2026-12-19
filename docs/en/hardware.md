@@ -20,6 +20,16 @@ board description (component `waveshare_boards`) and our own measurements on the
 | Vibration | vibration motor | short pulses as feedback |
 | Console | USB-UART CH343 | 115200 baud, GPIO37/38; on a Mac `/dev/cu.usbmodem…` |
 
+## Building it flatter ("lowering", optional)
+
+SoKnob does not use the built-in speaker. If you can solder, you can make the device flatter:
+**desolder the speaker's JST connector on the underside of the board**, then the bottom housing part with
+the speaker is no longer needed and the device becomes much slimmer.
+
+- For experienced solderers only: the board is densely populated, too much heat can damage nearby parts.
+- Check first what else sits in your bottom part (e.g. the optional battery) and where it can go instead.
+- Hardware modifications are at your own risk and may affect Waveshare's warranty.
+
 ## Flash layout
 
 | Partition | Size | Content |

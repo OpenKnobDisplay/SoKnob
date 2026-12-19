@@ -1,10 +1,10 @@
 # SoKnob – Dokumentation / Documentation
 
-Diese Seiten sind das Wiki des Projekts. Sie liegen im Repository, damit sie mit dem Code zusammen
-versioniert werden, und lassen sich später unverändert ins GitHub-Wiki übernehmen.
+Diese Seiten sind die Dokumentation des Projekts. Sie liegen im Repository, damit sie mit dem Code
+zusammen versioniert werden.
 
-These pages are the project wiki. They live in the repository so they are versioned together with the code
-and can be copied into the GitHub wiki later.
+These pages are the project documentation. They live in the repository so they are versioned together with
+the code.
 
 | Deutsch | English |
 |---|---|
@@ -14,7 +14,8 @@ and can be copied into the GitHub wiki later.
 | [Hardware](de/hardware.md) | [Hardware](en/hardware.md) |
 
 Weitere Details für Entwickler / more details for developers:
-[firmware/README.md](../firmware/README.md) (Deutsch).
+[firmware/README.md](../firmware/README.md) (Deutsch) · Mitmachen / contributing:
+[CONTRIBUTING.md](../CONTRIBUTING.md) · Änderungen / changes: [CHANGELOG.md](../CHANGELOG.md).
 
 SoKnob ist ein unabhängiges Projekt ohne Verbindung zu Sonos, Inc. oder Spotify AB.
 SoKnob is an independent project not affiliated with Sonos, Inc. or Spotify AB.
