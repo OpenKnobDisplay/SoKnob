@@ -546,10 +546,11 @@ eine zusammengefügte Datei für `esptool`, `ota.json` für Updates, Prüfsummen
 startet zusätzlich der Web-Flasher unter http://localhost:8000.
 
 **Web-Flasher im Netz:** Der Release-Workflow legt bei jedem fertigen Release (Tag ohne „-“) Flasher-Seite,
-`manifest.json` und die Einzelteile auf GitHub Pages: <https://timo-g.github.io/SoKnob/>. Release-Dateien
+`manifest.json`, die Einzelteile und `SHA256SUMS` auf GitHub Pages: <https://timo-g.github.io/SoKnob/>. Release-Dateien
 selbst kann eine Webseite nicht laden (Weiterleitung ohne CORS-Freigabe), deshalb der eigene Ort. Pages
 funktioniert nur bei öffentlichem Repo; einmalig einschalten unter Settings → Pages → Source „GitHub
-Actions“. Bei privatem Repo überspringt der Workflow diese Schritte.
+Actions“ und unter Settings → Environments → `github-pages` die Tag-Regel `v*` ergänzen (sonst darf ein Tag
+nicht veröffentlichen). Bei privatem Repo überspringt der Workflow diese Schritte.
 
 **Versionsnummern** (Semantic Versioning, `firmware/cmake/version.cmake`): `firmware/version.txt` enthält die
 nächste Version, z. B. `0.1.0`. Trägt der Commit den Tag `v0.1.0`, heißt das Programm `0.1.0`; jeder andere
@@ -562,7 +563,7 @@ gleich auf die nächste Version erhöhen (z. B. `0.1.1`), damit Entwicklungsstä
 **GitHub Actions** (`.github/workflows/`, ähnlich einem Skript, das GitHub bei jedem Push auf eigenen
 Rechnern ausführt):
 
-- `ci.yml` (vorerst nur von Hand, im öffentlichen Repo bei jedem Push und Pull Request): Host-Tests,
+- `ci.yml` bei jedem Push auf `main`, bei Pull Requests und von Hand: Host-Tests,
   Simulator und Firmware (Docker-Container `espressif/idf:v6.1.1`).
 - `release.yml` bei einem Tag `v*` (`git tag v0.2.0 && git push origin v0.2.0`): baut mit `release.sh`
   und legt alle Dateien als GitHub-Release ab. Tags mit Bindestrich (`v0.2.0-rc1`) werden Vorabversionen

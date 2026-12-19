@@ -26,7 +26,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Platz schaffen
@@ -62,13 +62,12 @@ jobs:
           PAGES_DIR="$RUNNER_TEMP/pages"
           mkdir -p "$PAGES_DIR"
           # Seite, Manifest und genau die Teile, die manifest.json nennt (ohne das große Komplettabbild soknob-*-full.bin)
-          cp "$DIST/index.html" "$DIST/manifest.json" "$PAGES_DIR/"
+          cp "$DIST/index.html" "$DIST/manifest.json" "$DIST/SHA256SUMS" "$PAGES_DIR/"
           for f in bootloader.bin partition-table.bin ota_data_initial.bin soknob.bin; do cp "$DIST/$f" "$PAGES_DIR/"; done
           cp -r "$DIST/licenses" "$PAGES_DIR/"
-          touch "$PAGES_DIR/.nojekyll" # Dateien unverändert ausliefern
       - name: Web-Flasher hochladen
         if: env.PAGES == 'true'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ${{ runner.temp }}/pages
 
@@ -85,4 +84,4 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

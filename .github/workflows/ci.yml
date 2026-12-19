@@ -6,16 +6,14 @@
 #   - Simulator bauen (LVGL + SDL2)
 #   - Firmware für den ESP32-P4 bauen (ESP-IDF im Docker-Container von Espressif)
 # Öffentliche Repositories: kostenlos. Private: zählt gegen die freien Minuten des Accounts.
-# Solange das Repository privat ist, startet die CI nur von Hand (GitHub → Actions → CI → „Run workflow“
-# oder `gh workflow run ci.yml`). Im öffentlichen Repository wieder bei jedem Push und Pull Request:
-#   on:
-#     push:
-#       branches: [main]
-#     pull_request:
-#     workflow_dispatch:
+# Start: bei jedem Push auf main, bei Pull Requests und von Hand (GitHub → Actions → CI → „Run workflow“
+# oder `gh workflow run ci.yml`). Pull Requests von Erstbeitragenden laufen erst nach Freigabe.
 name: CI
 
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -29,7 +27,7 @@ jobs:
   host-tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Werkzeuge
         run: sudo apt-get update && sudo apt-get install -y ninja-build libcurl4-openssl-dev
       - name: Bauen
@@ -40,7 +38,7 @@ jobs:
   simulator:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Werkzeuge
         run: sudo apt-get update && sudo apt-get install -y ninja-build libsdl2-dev libcurl4-openssl-dev
       - name: Bauen
@@ -49,7 +47,7 @@ jobs:
   firmware:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # git describe braucht die Tags (Versionsnummer)
       - name: Platz schaffen
