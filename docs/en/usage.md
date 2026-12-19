@@ -1,0 +1,104 @@
+# Usage
+
+[Overview](../README.md) · [Installation](installation.md) · **Usage** · [Architecture](architecture.md) · [Hardware](hardware.md)
+
+The device UI is available in German and English (Settings → Language). Labels below use the English UI.
+
+## Basic gestures
+
+| Gesture | Effect |
+|---|---|
+| **Rotary ring** | volume (in playback), otherwise scroll or change a value |
+| **Tap** | select, show/hide controls |
+| **Long press** (0.5 s) | more menu: play now, play next, add to queue; in playback: queue |
+| **Swipe up/down** | change level |
+| **Swipe left/right** | change track, scroll lists, change pages |
+| **Hold very long** (3 s) | standby clock, on the clock: display off |
+| **Case button short** | display off/on |
+| **Case button hold** | menu: deep sleep, power off, restart (a short press confirms) |
+
+## Levels
+
+```
+          Settings
+              ↑
+           Spotify          (only when linked)
+              ↑
+         Favourites
+              ↑
+           Recent
+              ↑
+  ──────── Playback ────────   long press →  Queue | Player
+              ↓
+            Rooms
+              ↓
+            Sound
+```
+
+Recent, Favourites and Spotify can be turned off in the settings. After 30 s without input every screen
+returns to playback, except while a value is being edited.
+
+## Screens
+
+- **Playback:** cover or text view (per room), progress ring, volume on the ring. Tap shows ⏮ ⏯ ⏭ and the
+  next track at the bottom. Swipe left/right changes the track; the cover moves along.
+- **Volume:** appears while turning. In groups, tap switches between "All rooms" and single rooms. The group
+  is scaled proportionally: a room at 0 stays at 0.
+- **Music selection** (Recent, Favourites, Spotify): carousel with covers; tap plays, Spotify folders,
+  playlists and albums open. The hint below the entry says what tap or hold does.
+- **Queue and player:** tap a track to jump to it; player with shuffle and repeat.
+- **Rooms:** choose a room; "+ Group" / "Edit group" combines rooms.
+- **Sound:** bass, treble, loudness; for home theater also night mode, speech enhancement, sub and surround.
+- **Settings:** tap a value, then turn; tap again to finish.
+
+## Pictures
+
+Taken with the simulator in demo mode (invented rooms and tracks, self-made covers), Glass design:
+
+| | | |
+|:-:|:-:|:-:|
+| <img src="../img/en/glas-wiedergabe.jpg" width="220" alt="Playback"> | <img src="../img/en/glas-steuerung.jpg" width="220" alt="Controls (tap)"> | <img src="../img/en/glas-lautstaerke.jpg" width="220" alt="Volume (turn)"> |
+| Playback | Controls (tap) | Volume (turn) |
+| <img src="../img/en/glas-zuletzt.jpg" width="220" alt="Recent"> | <img src="../img/en/glas-mehr.jpg" width="220" alt="More menu (hold)"> | <img src="../img/en/glas-favoriten.jpg" width="220" alt="Favourites"> |
+| Recent | More menu (hold) | Favourites |
+| <img src="../img/en/glas-warteschlange.jpg" width="220" alt="Queue"> | <img src="../img/en/glas-raeume.jpg" width="220" alt="Rooms"> | <img src="../img/en/glas-klang.jpg" width="220" alt="Sound"> |
+| Queue | Rooms | Sound |
+| <img src="../img/en/glas-einstellungen.jpg" width="220" alt="Settings"> | <img src="../img/en/glas-standby.jpg" width="220" alt="Standby clock"> |
+| Settings | Standby clock |
+
+Classic design:
+
+| | | | |
+|:-:|:-:|:-:|:-:|
+| <img src="../img/en/klassisch-wiedergabe.jpg" width="165" alt="Playback"> | <img src="../img/en/klassisch-steuerung.jpg" width="165" alt="Controls (tap)"> | <img src="../img/en/klassisch-favoriten.jpg" width="165" alt="Favourites"> | <img src="../img/en/klassisch-einstellungen.jpg" width="165" alt="Settings"> |
+| Playback | Controls (tap) | Favourites | Settings |
+
+## Settings
+
+| Setting | Meaning |
+|---|---|
+| Brightness | 10–100 %, default 70 % |
+| Turn mode | normal, dynamic (fast turning = bigger steps), boost |
+| Maximum volume | upper limit for all rooms |
+| Auto dim, sleep | time without input until dimmed / standby |
+| When asleep, clock brightness | display off, analog or digital clock |
+| Deep sleep without music, deep sleep on power supply | display and radio fully off if no music played for that long |
+| View in this room | cover or text |
+| Transition ↑↓ | 3D cube or slide |
+| Language, design, accent colour | German/English; classic or glass; colour from the cover or green |
+| Room display | drawn devices or tiles |
+| Order, group by type, recently played, favourites, track lists | music selection |
+| Spotify, Wi-Fi | start login / Wi-Fi setup |
+| Orientation | rotate the image in 90° steps (restart) |
+| Connection | events or polling (display only) |
+| Debug | show frame rate and load, verbose log |
+| Factory reset | erase everything (tap twice) |
+| Version, update | running version; search for and install updates |
+
+## Standby and power
+
+- After the set time the display goes dark or shows a slim clock. It moves a few pixels every minute
+  (AMOLED burn-in protection). The first input only wakes the device.
+- **Deep sleep:** if no music plays anywhere for a long time in standby, panel and Wi-Fi switch off
+  completely. Button, ring or touch wake it; Wi-Fi is back after about 5 s.
+- The device starts in the last selected room.

@@ -1,0 +1,142 @@
+# Grundeinstellungen der Firmware (Kconfig). idf.py erzeugt daraus beim ersten Bauen die Datei
+# sdkconfig (nicht im Repo). Ändern lässt sich alles mit `idf.py -C firmware menuconfig`;
+# dauerhafte Änderungen gehören hierher. WLAN-Zugangsdaten nie hier eintragen.
+
+CONFIG_IDF_TARGET="esp32p4"
+
+# Flash 32 MB (QIO), eigene Partitionstabelle
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHSIZE_32MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y
+# Rollback für spätere Updates (OTA): Ein neues Programm gilt erst als gut, wenn es sich nach dem Start
+# selbst bestätigt (main.c); sonst startet der Bootloader beim nächsten Mal wieder das alte. Steht im
+# Bootloader und lässt sich per Update nicht nachrüsten – deshalb schon jetzt an.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# PSRAM 32 MB (Hex-Modus, 250 MHz wie die Werks-Firmware, ab Chip-Revision 3); Programmcode darf daraus laufen
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_HEX=y
+CONFIG_SPIRAM_SPEED_250M=y
+CONFIG_SPIRAM_XIP_FROM_PSRAM=y
+# Statische Daten von Oberfläche und Sonos-Kern dürfen ins PSRAM (main/sk_extram.lf)
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
+# malloc (unser Code, LVGL, XML, HTTP) immer ins PSRAM. Der interne RAM bleibt dem vorbehalten, was
+# ihn zwingend braucht (WLAN-Treiber, lwIP, DMA, FreeRTOS). Schon kleine Anforderungen bis 512 Bytes
+# (LVGL-Zeichenaufträge, XML-Knoten) hatten ihn sonst binnen Sekunden gefüllt – danach sendet das
+# WLAN nichts mehr.
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=0
+# Puffer von WLAN und lwIP dürfen ebenfalls ins PSRAM
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+CONFIG_CACHE_L2_CACHE_256KB=y
+CONFIG_CACHE_L2_CACHE_LINE_128B=y
+# Cache-Rückschreiben (esp_cache_msync) in 16-KB-Stücken statt am Stück. ESP-IDF sperrt dabei die
+# Interrupts; nach jedem Bild wird der ganze Bildpuffer (434 KB) zurückgeschrieben, ~0,5 ms ohne Last,
+# unter Last mehr. In dieser Zeit muss der Display-DMA per Interrupt fürs nächste Bild neu starten
+# (Fenster ~1,1–1,4 ms, siehe firmware/README.md) – sonst läuft die DSI-Brücke leer: rotes/türkises Aufblitzen.
+CONFIG_ESP_MM_CACHE_MSYNC_C2M_CHUNKED_OPS=y
+CONFIG_ESP_MM_CACHE_MSYNC_C2M_CHUNKED_OPS_MAX_LEN=0x4000
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+
+# Konsole (Logs) über den USB-UART, 1-ms-Takt für FreeRTOS
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=10240
+CONFIG_FREERTOS_HZ=1000
+# Threads von UI und Sonos-Kern (pthread_create): 16 KB statt 3 KB Stack
+CONFIG_PTHREAD_TASK_STACK_SIZE_DEFAULT=16384
+# Stackmessung aller Tasks (uxTaskGetSystemState in main.c)
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+
+# Board Manager: Peripherie und Geräte der Waveshare-Board-Beschreibung
+CONFIG_ESP_BOARD_PERIPH_DSI_SUPPORT=y
+CONFIG_ESP_BOARD_PERIPH_GPIO_SUPPORT=y
+CONFIG_ESP_BOARD_PERIPH_I2C_SUPPORT=y
+CONFIG_ESP_BOARD_PERIPH_I2S_SUPPORT=y
+CONFIG_ESP_BOARD_PERIPH_LDO_SUPPORT=y
+CONFIG_ESP_BOARD_DEV_AUDIO_CODEC_SUPPORT=y
+CONFIG_ESP_BOARD_DEV_CUSTOM_SUPPORT=y
+CONFIG_ESP_BOARD_DEV_DISPLAY_LCD_SUPPORT=y
+CONFIG_ESP_BOARD_DEV_FS_FAT_SUPPORT=y
+CONFIG_ESP_BOARD_DEV_FS_SPIFFS_SUPPORT=y
+CONFIG_ESP_BOARD_DEV_LCD_TOUCH_SUPPORT=y
+CONFIG_ESP_BOARD_DEV_DISPLAY_LCD_SUB_DSI_SUPPORT=y
+CONFIG_ESP_BOARD_DEV_FS_FAT_SUB_SDMMC_SUPPORT=y
+CONFIG_ESP_BOARD_DEV_LCD_TOUCH_SUB_I2C_SUPPORT=y
+
+# LVGL (auf dem PC stehen dieselben Werte in sim/lv_conf.h)
+CONFIG_LV_OS_FREERTOS=y
+# Leerlauf für die LVGL-Leistungsanzeige selbst messen (lv_os_get_idle_percent in main/main.c);
+# LVGLs Messung über Taskwechsel-Hooks ist in ESP-IDF nicht eingehängt und zeigte immer 100 % CPU
+CONFIG_LV_OS_IDLE_PERCENT_CUSTOM=y
+# Eigene Speicherverwaltung (main/sk_lv_mem.c): kleine Stücke intern mit fester Reserve, Großes ins PSRAM
+CONFIG_LV_USE_CUSTOM_MALLOC=y
+CONFIG_LV_USE_CLIB_STRING=y
+CONFIG_LV_USE_CLIB_SPRINTF=y
+# Bildtakt: höchstens alle 15 ms prüfen. Mit 33 ms fiel ein Bild, das knapp länger dauerte, auf den
+# übernächsten Takt (am Gerät 18.12.: Würfel und Listen +3–4 fps). Ruhe kostet nichts: Ohne Änderung wird
+# nicht gezeichnet.
+CONFIG_LV_DEF_REFR_PERIOD=15
+CONFIG_LV_OBJ_STYLE_CACHE=y
+CONFIG_LV_DRAW_SW_DRAW_UNIT_CNT=2
+# Zwischenspeicher für Schatten (Lichthof am Ringkopf, fliegendes Cover) und runde Ecken: sonst rechnet
+# LVGL Unschärfe bzw. Rundungsmaske bei jedem Zeichnen neu. Kostet nur wenige KB.
+# Achtung: Werte in sdkconfig.defaults gelten nur für eine neue sdkconfig – in eine bestehende von Hand übernehmen.
+CONFIG_LV_DRAW_SW_SHADOW_CACHE_SIZE=64
+CONFIG_LV_DRAW_SW_CIRCLE_CACHE_SIZE=16
+# Ebenen (Deckkraft auf Gruppen, Übergänge) in einem Stück zeichnen statt in 24-KB-Streifen,
+# bei denen jedes Element je Streifen neu gezeichnet wird: ein ganzes Bild (466 × 466 × 4 Bytes)
+CONFIG_LV_DRAW_LAYER_SIMPLE_BUF_SIZE=870000
+# Grafikeinheit PPA des ESP32-P4 (LV_USE_PPA): vorerst aus. Die Zeichenpuffer von esp_lvgl_adapter
+# sind nicht an der Cache-Zeile ausgerichtet („out.buffer … not aligned“), danach Absturz.
+# Verträgt sich mit der Toolchain von ESP-IDF 6 nicht (doppelte IRAM-Attribute)
+CONFIG_LV_ATTRIBUTE_FAST_MEM_USE_IRAM=n
+# Was die Oberfläche zusätzlich braucht (wie sim/lv_conf.h)
+CONFIG_LV_USE_SNAPSHOT=y
+CONFIG_LV_USE_OBJ_NAME=y
+CONFIG_LV_USE_TRANSLATION=y
+CONFIG_LV_USE_LODEPNG=y
+CONFIG_LV_USE_TJPGD=y
+CONFIG_LV_USE_TINY_TTF=y
+CONFIG_LV_USE_QRCODE=y
+CONFIG_LV_FONT_MONTSERRAT_12=y
+CONFIG_LV_FONT_MONTSERRAT_14=y
+CONFIG_LV_FONT_MONTSERRAT_16=y
+CONFIG_LV_FONT_MONTSERRAT_18=y
+CONFIG_LV_FONT_MONTSERRAT_20=y
+CONFIG_LV_FONT_MONTSERRAT_24=y
+CONFIG_LV_FONT_MONTSERRAT_48=y
+
+# WLAN über den Funk-Coprozessor (esp-extconn, SDIO-Slot 1). Pins laut Waveshare-Beispielen.
+# Bluetooth bleibt aus (spart Speicher).
+CONFIG_ESP_EXT_CONN_ENABLE=y
+CONFIG_ESP_EXT_CONN_WIFI_ENABLE=y
+CONFIG_ESP_EXT_CONN_BT_ENABLE=n
+CONFIG_ESP_EXT_CONN_VIA_SDIO=y
+CONFIG_ESP_EXT_CONN_SLAVE_ENABLE_PIN=54
+CONFIG_ESP_EXT_CONN_SLAVE_BOOT_PIN=6
+CONFIG_ESP_EXT_CONN_SLAVE_ENABLE_LVL=1
+CONFIG_ESP_EXT_CONN_SDIO_SLOT=1
+CONFIG_ESP_EXT_CONN_SDIO_CLK_PIN=18
+CONFIG_ESP_EXT_CONN_SDIO_CMD_PIN=19
+CONFIG_ESP_EXT_CONN_SDIO_D0_PIN=14
+CONFIG_ESP_EXT_CONN_SDIO_D1_PIN=15
+CONFIG_ESP_EXT_CONN_SDIO_D2_PIN=16
+CONFIG_ESP_EXT_CONN_SDIO_D3_PIN=17
+CONFIG_ESP_EXT_CONN_RECV_TASK_STACK=4096
+CONFIG_ESP_HOST_WIFI_ENABLED=y
+CONFIG_ESP_WIFI_CONTROLLER_TARGET="esp32"
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=8
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=16
+# HTTPS (Spotify-Cover) mit dem Zertifikatspaket von ESP-IDF
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+# TLS-Puffer (rund 40 KB je Verbindung) ins PSRAM statt in den knappen internen RAM,
+# und nur so groß wie nötig (dynamisch)
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
+# Sockets für Event-Empfänger, SOAP, SSDP, Cover und Spotify gleichzeitig (Standard 10)
+CONFIG_LWIP_MAX_SOCKETS=16
+
+# Bild drehen: USB-Anschluss bei 1 Uhr (Einstellung „Ausrichtung“ gilt vorrangig)
+CONFIG_SOKNOB_DISPLAY_ROTATE_180=y

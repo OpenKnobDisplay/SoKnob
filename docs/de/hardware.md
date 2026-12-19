@@ -1,0 +1,55 @@
+# Hardware
+
+[Übersicht](../README.md) · [Installation](installation.md) · [Bedienung](bedienung.md) · [Architektur](architektur.md) · **Hardware**
+
+SoKnob läuft auf dem **Waveshare ESP32-P4-Knob-Touch-AMOLED-1.75**. Die Angaben unten stammen aus der
+Board-Beschreibung von Waveshare (Komponente `waveshare_boards`) und eigenen Messungen am Gerät.
+
+## Überblick
+
+| Teil | Baustein | Anbindung / Hinweis |
+|---|---|---|
+| Prozessor | ESP32-P4 (Rev. v3.2), 2 Kerne, 32 MB Flash, 32 MB PSRAM | Grafikeinheit PPA, Hardware-JPEG |
+| Display | 1,75″-AMOLED rund, 466 × 466, Treiber CO5300 | MIPI-DSI; kann Bild weder spiegeln noch drehen |
+| Touch | CST9217 | I²C, Interrupt an GPIO26; deckt sich mit dem Bild |
+| Drehring | zwei getrennte Taster | GPIO20 (rechts), GPIO21 (links), 2 ms Entprellung |
+| Gehäusetaste | – | GPIO2, gedrückt HIGH; der Power-Chip schaltet nach 6 s hart aus |
+| Power/Akku | AXP2101 | I²C 0x34 (Bus des Touch); Ladestand, USB, Ausschalten |
+| WLAN | ESP32 als Funk-Coprozessor | über esp-extconn; **nur 2,4 GHz**, kein Modem-Sleep |
+| Uhr, Lage | PCF85063 (RTC), QMI8658 (IMU) | noch nicht genutzt (Uhrzeit kommt per SNTP) |
+| Vibration | Vibrationsmotor | kurze Impulse als Rückmeldung |
+| Konsole | USB-UART CH343 | 115200 Baud, GPIO37/38; am Mac `/dev/cu.usbmodem…` |
+
+## Speicheraufteilung (Flash)
+
+| Bereich | Größe | Inhalt |
+|---|---|---|
+| `nvs` | 24 KB | WLAN-Zugangsdaten |
+| `ota_0`, `ota_1` | je 8 MB | zwei Programmbereiche für Updates über WLAN |
+| `sk_cfg` | 64 KB | Einstellungen, „Zuletzt“, Spotify-Anmeldung |
+| `otadata` | 8 KB | welcher Programmbereich gilt |
+
+## Leistung und Grenzen
+
+- Die Bandbreite des PSRAM begrenzt Vollbild-Animationen auf etwa 25–30 Bilder/s; Menüs laufen flüssiger.
+- Cover werden per Hardware dekodiert; Glas-Effekte werden einmal je Cover vorberechnet.
+- Das Display braucht Kern 0 innerhalb von ~1,1 ms für den DMA-Neustart. Lange Interruptsperren
+  (z. B. große `realloc`) lassen es türkis aufblitzen; dafür gibt es `main/sk_realloc.c`.
+
+## Energie
+
+- Standby: Tasks warten auf Ereignisse, Bildaufbau und Touch laufen langsamer, die Sonos-Suche nur noch
+  einmal pro Minute.
+- Tiefschlaf: Panel im Schlafmodus, WLAN aus; Wecken per Taste, Ring oder Touch.
+- Offen: Light-Sleep des Prozessors, Display-Datenstrom anhalten, Strom messen.
+
+## Flashen und Logs
+
+```bash
+source ~/.espressif/tools/activate_idf_v6.1.1.sh
+idf.py -C firmware build
+idf.py -C firmware -p /dev/cu.usbmodem… -b 921600 flash
+```
+
+Erkennt der Mac nichts: BOOT halten, einstecken, loslassen. Lesen des Flash (`read-flash`) läuft nur mit
+115200 Baud stabil.

@@ -1,0 +1,126 @@
+/* SPDX-FileCopyrightText: 2026 SoKnob contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/**
+ * ui.h – Schnittstelle der SoKnob-Oberfläche.
+ *
+ * Die Oberfläche kennt keine Hardware. Simulator und Firmware rufen nur diese Funktionen auf:
+ * ui_init() einmal beim Start, danach liefern sie die Eingaben des Drehrings (ui_input_detent).
+ * Touch läuft direkt über LVGL (Maus im Simulator, CST9217 auf dem Gerät).
+ */
+#pragma once
+
+#include <stdbool.h>
+#include <stddef.h>
+
+#include "ui_button.h"
+
+/** Eine eingebettete TTF-Datei (Gerät). */
+typedef struct {
+    const void *data;
+    size_t size;
+} ui_font_blob_t;
+
+/** Akkustand (Gerät: AXP2101). */
+typedef struct {
+    bool present;  /* Akku erkannt */
+    bool usb;      /* USB-Strom liegt an */
+    bool charging; /* lädt gerade */
+    int percent;   /* Ladestand 0–100 (Schätzung des Chips) */
+} ui_battery_t;
+
+/** Update über WLAN (OTA), Zustand für die Einstellung „Update“. */
+typedef enum {
+    UI_OTA_OFF = 0,   /* keine Update-Adresse eingestellt (menuconfig SOKNOB_OTA_URL) */
+    UI_OTA_IDLE,      /* noch nicht gesucht */
+    UI_OTA_CHECKING,  /* lädt ota.json */
+    UI_OTA_CURRENT,   /* neueste Version läuft schon */
+    UI_OTA_AVAILABLE, /* neuere Version gefunden (version) */
+    UI_OTA_LOADING,   /* schreibt das Update (percent) */
+    UI_OTA_RESTART,   /* fertig, startet gleich neu */
+    UI_OTA_ERROR,     /* Netz- oder Prüffehler; erneut tippen versucht es noch einmal */
+} ui_ota_state_t;
+
+typedef struct {
+    ui_ota_state_t state;
+    int percent;      /* UI_OTA_LOADING: 0–100 */
+    char version[32]; /* UI_OTA_AVAILABLE/LOADING: angebotene Version */
+} ui_ota_t;
+
+typedef struct {
+    const char *font_dir;      /* Ordner mit den Inter-TTF-Dateien (Simulator) */
+    const ui_font_blob_t *fonts; /* stattdessen eingebettet: Light, Regular, SemiBold, Bold (Gerät) */
+    /* Gerät: Panel-Helligkeit 0.0–1.0 setzen (nur bei Änderung aufgerufen, im LVGL-Task).
+     * NULL = Simulator: eine schwarze Fläche über allem dunkelt ab. */
+    void (*set_brightness)(float level);
+    /* Gerät: Vibrationsmotor, ms Millisekunden mit Stärke 0.0–1.0 (kehrt sofort zurück). NULL = keiner. */
+    void (*haptic)(int ms, float strength);
+    /* Akkustand lesen (im LVGL-Task, alle paar Sekunden; kurz halten). false = Messung fehlgeschlagen.
+     * NULL = kein Akku (Simulator ohne --battery). */
+    bool (*battery)(ui_battery_t *out);
+    const char *settings_path; /* Datei für die Einstellungen (NULL = nicht speichern) */
+    /* stattdessen eigener Speicher (Gerät: NVS): read liefert den ganzen Text (malloc, NUL-terminiert)
+     * oder NULL beim ersten Start; write speichert ihn (im LVGL-Task, höchstens alle UI_SAVE_DELAY_MS) */
+    char *(*settings_read)(void);
+    void (*settings_write)(const char *text, size_t len);
+    /* Gerät: Fehlersuche ein/aus (Einstellung „Debug“): Logs, roter Unterlauf, Interruptmessung.
+     * Aufruf im LVGL-Task, beim Start und bei jeder Änderung. NULL = nichts zu schalten (Simulator). */
+    void (*set_debug)(bool on);
+    /* Gerät: Auslastung beider Kerne in % seit dem letzten Aufruf (Debug-Anzeige). NULL = unbekannt. */
+    int (*cpu_load)(void);
+    /* Bild drehen (0, 90, 180, 270): aktueller Winkel und Speichern mit Neustart (Gerät). NULL = nicht
+     * möglich (Simulator); die Einstellung meldet das dann nur. */
+    int rotation;
+    void (*set_rotation)(int degrees);
+    /* Programmversion für die Einstellungen (Gerät: git describe beim Bauen). NULL = „Simulator“. */
+    const char *version;
+    /* Werkseinstellungen: alles Gespeicherte löschen und neu starten (Gerät). NULL = nicht möglich. */
+    void (*factory_reset)(void);
+    /* Knopf halten → Menü: Gerät ausschalten bzw. neu starten (Einstellungen sind vorher gespeichert).
+     * NULL = nicht möglich (Simulator). */
+    void (*power_off)(void);
+    void (*restart)(void);
+    /* Tiefschlaf an (Display und Funk ganz aus) bzw. aus (wieder an, WLAN verbinden). Im LVGL-Task.
+     * NULL = nichts abzuschalten (Simulator: nur dunkel). */
+    void (*deep_sleep)(bool on);
+    /* Update über WLAN: Zustand lesen (im LVGL-Task, kurz) und Schritt starten (kehrt sofort zurück, die
+     * Arbeit läuft im Hintergrund): install = false sucht, true installiert die gefundene Version.
+     * NULL = nicht möglich (Simulator). */
+    void (*ota_status)(ui_ota_t *out);
+    void (*ota_start)(bool install);
+} ui_config_t;
+
+/** Baut die Oberfläche auf. Vorher müssen lv_init() und das Display eingerichtet sein. */
+bool ui_init(const ui_config_t *cfg);
+
+/** Zuletzt gewählter Raum (UUID) aus den Einstellungen, "" = keiner. Erst nach ui_init gültig. */
+const char *ui_last_room(void);
+/** Noch nicht geschriebene Einstellungen sofort speichern (vor dem Beenden; im LVGL-Kontext). */
+void ui_save_settings_now(void);
+
+/** Drehring: n Rasten (positiv = im Uhrzeigersinn). Entspricht detent(n) im Emulator. */
+void ui_input_detent(int n);
+
+/** Tasten (nur Simulator: Tastatur ersetzt Wischen und Kurzbefehle wie im Emulator). */
+typedef enum {
+    UI_KEY_UP,     /* wie Wischen nach oben */
+    UI_KEY_DOWN,
+    UI_KEY_LEFT,
+    UI_KEY_RIGHT,
+    UI_KEY_ENTER,  /* Tippen in die Mitte */
+    UI_KEY_BACK,   /* Esc: Menü schließen bzw. zur Wiedergabe */
+    UI_KEY_PLAY,   /* Leertaste: Wiedergabe/Pause */
+    UI_KEY_MUTE,   /* M */
+    UI_KEY_VIEW,   /* V: Cover/Titel */
+    UI_KEY_ROTATION, /* R: Drehmodus wechseln */
+} ui_key_t;
+void ui_input_key(ui_key_t key);
+
+/** Testhilfen (Skripte im Simulator): Gesten ohne Maus auslösen. */
+void ui_input_tap(int x, int y);
+void ui_input_long_press(int x, int y);
+void ui_input_hold(void); /* 3 s halten: Standby */
+
+/** Knopf am Gehäuse (Erkennung: ui_button.h). Kurz = Display aus/an (Standby), halten = Menü
+ *  Ausschalten/Neu starten. */
+void ui_input_button(ui_btn_event_t ev);

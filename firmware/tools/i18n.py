@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 SoKnob contributors
+# SPDX-License-Identifier: Apache-2.0
+"""Sprachdateien der Firmware (gettext-Format .po) pflegen und in C übersetzen.
+
+  python3 firmware/tools/i18n.py update        Texte aus dem Code sammeln: lang/soknob.pot neu schreiben
+                                               und neue Texte in alle Sprachdateien lang/xx.po übernehmen (leer)
+  python3 firmware/tools/i18n.py check         wie im Build prüfen, ohne etwas zu schreiben
+  python3 firmware/tools/i18n.py gen OUT.c PO… C-Tabellen erzeugen (ruft CMake beim Bauen auf)
+
+Quelltext ist Deutsch: Jeder sichtbare Text steht im Code als TR("…") oder N_("…"). Eine Sprachdatei
+lang/xx.po enthält je Text msgid (deutsch) und msgstr (Übersetzung); leer = deutsch lassen.
+Platzhalter (%d, %s …) müssen in der Übersetzung gleich bleiben, sonst bricht der Build ab –
+ein falscher Platzhalter könnte das Gerät sonst zum Absturz bringen.
+Nur Standardbibliothek, damit es im ESP-IDF- und im Simulator-Build ohne Zusatzpakete läuft.
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent  # firmware/
+LANG_DIR = ROOT / "lang"
+SOURCES = [ROOT / "components" / "soknob_ui", ROOT / "components" / "soknob_sonos"]
+MARK = re.compile(r'(?<![A-Za-z0-9_])(?:TR|N_)\("((?:[^"\\]|\\.)*)"\)')
+FMT = re.compile(r"%[-+ #0-9.]*[hlz]*([a-zA-Z%])")
+
+
+def c_unescape(s: str) -> str:
+    return re.sub(r'\\(.)', lambda m: {"n": "\n", "t": "\t"}.get(m.group(1), m.group(1)), s)
+
+
+def c_escape(s: str) -> str:
+    return s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t")
+
+
+def conversions(s: str) -> list[str]:
+    return [c for c in FMT.findall(s) if c != "%"]
+
+
+def extract() -> dict[str, list[str]]:
+    """Alle markierten Texte mit Fundstellen (Dateien), sortiert."""
+    found: dict[str, list[str]] = {}
+    for d in SOURCES:
+        for f in sorted(d.glob("*.c")):
+            for line in f.read_text(encoding="utf-8").splitlines():
+                for m in MARK.finditer(line):
+                    refs = found.setdefault(c_unescape(m.group(1)), [])
+                    ref = str(f.relative_to(ROOT))  # nur die Datei: Zeilennummern würden jede Änderung durchreichen
+                    if ref not in refs:
+                        refs.append(ref)
+    return dict(sorted(found.items(), key=lambda kv: kv[0].lower()))
+
+
+def parse_po(path: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """Liefert (Kopffelder, Einträge msgid → msgstr). Versteht einfache und mehrzeilige Strings."""
+    entries: dict[str, str] = {}
+    cur: dict[str, str] = {}
+    key = None
+    key_old = None
+
+    def flush():
+        if "msgid" in cur:
+            entries[cur["msgid"]] = cur.get("msgstr", "")
+        cur.clear()
+
+    obsolete: dict[str, str] = {}
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        m = re.match(r'#~\s*(msgid|msgstr)\s+"(.*)"$', line)  # nicht mehr benutzt, aufbewahrt
+        if m:
+            if m.group(1) == "msgid":
+                key_old = c_unescape(m.group(2))
+            elif key_old is not None:
+                obsolete[key_old] = c_unescape(m.group(2))
+            continue
+        if not line or line.startswith("#"):
+            if not line and cur.get("msgstr") is not None:
+                flush()
+            continue
+        m = re.match(r'(msgid|msgstr)\s+"(.*)"$', line)
+        if m:
+            if m.group(1) == "msgid" and "msgid" in cur:
+                flush()
+            key = m.group(1)
+            cur[key] = c_unescape(m.group(2))
+        elif line.startswith('"') and key:
+            cur[key] += c_unescape(line[1:-1])
+    flush()
+    for k, v in obsolete.items():  # Aufbewahrtes zählt nur, solange der Text nicht wieder im Code steht
+        entries.setdefault(k, v)
+    header = {}
+    for hl in entries.pop("", "").split("\n"):
+        if ":" in hl:
+            k, v = hl.split(":", 1)
+            header[k.strip()] = v.strip()
+    return header, entries
+
+
+def po_string(key: str, s: str) -> str:
+    return f'{key} "{c_escape(s)}"'
+
+
+def write_po(path: Path, header: dict[str, str], strings: dict[str, list[str]], old: dict[str, str]):
+    out = ['# SoKnob – Sprachdatei. Übersetzungen in msgstr eintragen; leer = deutscher Text.',
+           '# Platzhalter wie %d und %s unverändert und in gleicher Reihenfolge übernehmen.',
+           'msgid ""', 'msgstr ""']
+    out += [f'"{c_escape(k)}: {v}\\n"' for k, v in header.items()]
+    for s, refs in strings.items():
+        out.append("")
+        out.append("#: " + " ".join(refs[:4]))
+        out.append(po_string("msgid", s))
+        out.append(po_string("msgstr", old.get(s, "")))
+    obsolete = [s for s in old if s not in strings and old[s]]
+    for s in obsolete:  # nicht mehr benutzt: als Kommentar behalten, damit nichts verloren geht
+        out += ["", f'#~ msgid "{c_escape(s)}"', f'#~ msgstr "{c_escape(old[s])}"']
+    path.write_text("\n".join(out) + "\n", encoding="utf-8")
+
+
+def problems(path: Path, strings: dict[str, list[str]] | None) -> tuple[list[str], list[str]]:
+    """(Fehler, Hinweise) einer Sprachdatei. Fehler brechen den Build ab."""
+    header, entries = parse_po(path)
+    errors, notes = [], []
+    if not header.get("Language") or not header.get("X-Language-Name"):
+        errors.append(f"{path.name}: Kopf braucht 'Language' und 'X-Language-Name'")
+    for src, tr in entries.items():
+        if tr and conversions(src) != conversions(tr):
+            errors.append(f'{path.name}: Platzhalter weichen ab: "{src}" → "{tr}"')
+    if strings is not None:
+        missing = [s for s in strings if not entries.get(s)]
+        if missing:
+            notes.append(f"{path.name}: {len(missing)} Texte noch nicht übersetzt (bleiben deutsch)")
+    return errors, notes
+
+
+def gen(out: Path, pos: list[Path]):
+    packs = []
+    for p in sorted(pos):
+        errors, _ = problems(p, None)
+        if errors:
+            sys.exit("\n".join(errors))
+        header, entries = parse_po(p)
+        packs.append((header["Language"], header["X-Language-Name"],
+                      {k: v for k, v in entries.items() if v}))
+    lines = ["/* Erzeugt von firmware/tools/i18n.py aus firmware/lang/xx.po – nicht von Hand ändern. */",
+             '#include "sk_i18n.h"', ""]
+    names = []
+    for code, name, entries in packs:
+        ident = "LANG_" + re.sub(r"\W", "_", code).upper()
+        lines.append(f"static const sk_tr_entry_t {ident}_ENTRIES[] = {{")
+        lines += [f'    {{"{c_escape(k)}", "{c_escape(v)}"}},' for k, v in sorted(entries.items())]
+        if not entries:
+            lines.append("    {NULL, NULL},")
+        lines.append("};")
+        lines.append(f'static const sk_lang_pack_t {ident} = {{"{code}", "{c_escape(name)}", {ident}_ENTRIES, '
+                     f"{len(entries)}}};")
+        lines.append("")
+        names.append(ident)
+    lines.append("const sk_lang_pack_t *const sk_lang_packs[] = {" + ", ".join("&" + n for n in names) + "};")
+    lines.append(f"const int sk_lang_pack_count = {len(names)};")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    text = "\n".join(lines) + "\n"
+    if not out.exists() or out.read_text(encoding="utf-8") != text:
+        out.write_text(text, encoding="utf-8")
+
+
+def main(argv: list[str]) -> int:
+    cmd = argv[1] if len(argv) > 1 else "check"
+    if cmd == "gen":
+        gen(Path(argv[2]), [Path(p) for p in argv[3:]])
+        return 0
+    strings = extract()
+    pos = sorted(LANG_DIR.glob("*.po"))
+    if cmd == "update":
+        pot_header = {"Project-Id-Version": "SoKnob", "Content-Type": "text/plain; charset=UTF-8",
+                      "Language": "", "X-Language-Name": ""}
+        write_po(LANG_DIR / "soknob.pot", pot_header, strings, {})
+        for p in pos:
+            header, entries = parse_po(p)
+            write_po(p, header, strings, entries)
+        print(f"{len(strings)} Texte, {len(pos)} Sprachdateien aktualisiert")
+    failed = False
+    for p in pos:
+        errors, notes = problems(p, strings)
+        for m in errors + notes:
+            print(m)
+        failed |= bool(errors)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 SoKnob contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Release: Ein Tag wie v0.2.0 baut die Firmware mit firmware/tools/release.sh und legt alle Dateien als
+# GitHub-Release ab. Das Gerät findet Updates unter …/releases/latest/download/ota.json (main/sk_ota.c).
+#
+#   git tag v0.2.0 && git push origin v0.2.0
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # Release anlegen
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Platz schaffen
+        # Das ESP-IDF-Image und der Build füllen die Festplatte des Runners („No space left on device“):
+        # vorinstallierte, hier ungenutzte Pakete löschen (~20 GB)
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - name: Firmware bauen
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v6.1.1
+          target: esp32p4
+          path: .
+          command: bash firmware/tools/release.sh # safe.directory setzt die Action selbst
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          DIST="firmware/dist/${TAG#v}" # release.sh legt nach firmware/dist/<version> ohne „v“ ab
+          test -f "$DIST/ota.json" || { echo "ota.json fehlt in $DIST"; exit 1; }
+          # dist gehört root (Docker): das Archiv daneben im eigenen Ordner anlegen
+          (cd "$DIST/licenses" && zip -q -r "$RUNNER_TEMP/licenses.zip" .)
+          PRE=""
+          [[ "$TAG" == *-* ]] && PRE="--prerelease" # v0.2.0-rc1: Vorabversion, nicht „latest“
+          gh release create "$TAG" --title "SoKnob $TAG" --generate-notes $PRE \
+            "$DIST"/*.bin "$DIST/ota.json" "$DIST/manifest.json" "$DIST/SHA256SUMS" "$RUNNER_TEMP/licenses.zip"

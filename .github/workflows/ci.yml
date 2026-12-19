@@ -1,0 +1,65 @@
+# SPDX-FileCopyrightText: 2026 SoKnob contributors
+# SPDX-License-Identifier: Apache-2.0
+#
+# Prüft den Stand (Start siehe unten):
+#   - Host-Tests (C, ohne Hardware, mit AddressSanitizer)
+#   - Simulator bauen (LVGL + SDL2)
+#   - Firmware für den ESP32-P4 bauen (ESP-IDF im Docker-Container von Espressif)
+# Öffentliche Repositories: kostenlos. Private: zählt gegen die freien Minuten des Accounts.
+# Solange das Repository privat ist, startet die CI nur von Hand (GitHub → Actions → CI → „Run workflow“
+# oder `gh workflow run ci.yml`). Im öffentlichen Repository wieder bei jedem Push und Pull Request:
+#   on:
+#     push:
+#       branches: [main]
+#     pull_request:
+#     workflow_dispatch:
+name: CI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Werkzeuge
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libcurl4-openssl-dev
+      - name: Bauen
+        run: cmake -S firmware/test -B firmware/test/build -G Ninja && cmake --build firmware/test/build
+      - name: Tests
+        run: ctest --test-dir firmware/test/build --output-on-failure
+
+  simulator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Werkzeuge
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libsdl2-dev libcurl4-openssl-dev
+      - name: Bauen
+        run: cmake -S firmware/sim -B firmware/sim/build -G Ninja && cmake --build firmware/sim/build
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # git describe braucht die Tags (Versionsnummer)
+      - name: Platz schaffen
+        # Das ESP-IDF-Image und der Build füllen die Festplatte des Runners („No space left on device“):
+        # vorinstallierte, hier ungenutzte Pakete löschen (~20 GB)
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - name: ESP-IDF-Build
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v6.1.1
+          target: esp32p4
+          path: firmware
+          command: idf.py build

@@ -1,0 +1,103 @@
+# Bedienung
+
+[Übersicht](../README.md) · [Installation](installation.md) · **Bedienung** · [Architektur](architektur.md) · [Hardware](hardware.md)
+
+## Grundgesten
+
+| Geste | Wirkung |
+|---|---|
+| **Drehring** | Lautstärke (in der Wiedergabe), sonst blättern oder Wert ändern |
+| **Tippen** | auswählen, Steuerung ein-/ausblenden |
+| **Lang drücken** (0,5 s) | Mehr-Menü: Jetzt spielen, Als Nächstes, Zur Warteschlange; in der Wiedergabe: Warteschlange |
+| **Wischen hoch/runter** | Ebene wechseln |
+| **Wischen links/rechts** | Titel wechseln, in Listen blättern, Seiten wechseln |
+| **Sehr lang halten** (3 s) | Standby-Uhr, auf der Uhr: Display aus |
+| **Gehäusetaste kurz** | Display aus/an |
+| **Gehäusetaste halten** | Menü: Tiefschlaf, Ausschalten, Neu starten (kurzer Druck bestätigt) |
+
+## Ebenen
+
+```
+        Einstellungen
+              ↑
+           Spotify          (nur mit Anmeldung)
+              ↑
+          Favoriten
+              ↑
+           Zuletzt
+              ↑
+  ─────── Wiedergabe ───────   lang drücken →  Warteschlange | Player
+              ↓
+            Räume
+              ↓
+            Klang
+```
+
+Zuletzt, Favoriten und Spotify lassen sich in den Einstellungen abschalten. Nach 30 s ohne Bedienung
+kehrt jeder Screen zur Wiedergabe zurück, außer während ein Wert bearbeitet wird.
+
+## Die Screens
+
+- **Wiedergabe:** Cover oder Titelansicht (je Raum einstellbar), Fortschrittsring, Lautstärke am Ring.
+  Tippen zeigt ⏮ ⏯ ⏭ und unten den nächsten Titel. Links/rechts wischen wechselt den Titel, das Cover
+  fährt mit.
+- **Lautstärke:** erscheint beim Drehen. In Gruppen wechselt Tippen zwischen „Alle Räume“ und einzelnen
+  Räumen. Die Gruppe wird im Verhältnis geregelt: Ein Raum auf 0 bleibt auf 0.
+- **Musikauswahl** (Zuletzt, Favoriten, Spotify): Karussell mit Covern; Tippen spielt, Spotify-Ordner,
+  Playlists und Alben öffnen sich. Unter dem Eintrag steht, was Tippen bzw. Halten tut.
+- **Warteschlange und Player:** Titel antippen springt dorthin; Player mit Zufall und Wiederholen.
+- **Räume:** Raum wählen; „+ Gruppe“ bzw. „Gruppe bearbeiten“ fasst Räume zusammen.
+- **Klang:** Bass, Höhen, Loudness; bei Heimkino auch Nachtmodus, Sprachverbesserung, Sub und Surround.
+- **Einstellungen:** Werte antippen, dann drehen; erneut tippen beendet.
+
+## Bilder
+
+Aufnahmen aus dem Simulator im Demo-Modus (erfundene Räume und Titel, selbst erzeugte Cover), Design Glas:
+
+| | | |
+|:-:|:-:|:-:|
+| <img src="../img/de/glas-wiedergabe.jpg" width="220" alt="Wiedergabe"> | <img src="../img/de/glas-steuerung.jpg" width="220" alt="Steuerung (Tippen)"> | <img src="../img/de/glas-lautstaerke.jpg" width="220" alt="Lautstärke (Drehen)"> |
+| Wiedergabe | Steuerung (Tippen) | Lautstärke (Drehen) |
+| <img src="../img/de/glas-zuletzt.jpg" width="220" alt="Zuletzt"> | <img src="../img/de/glas-mehr.jpg" width="220" alt="Mehr-Menü (Halten)"> | <img src="../img/de/glas-favoriten.jpg" width="220" alt="Favoriten"> |
+| Zuletzt | Mehr-Menü (Halten) | Favoriten |
+| <img src="../img/de/glas-warteschlange.jpg" width="220" alt="Warteschlange"> | <img src="../img/de/glas-raeume.jpg" width="220" alt="Räume"> | <img src="../img/de/glas-klang.jpg" width="220" alt="Klang"> |
+| Warteschlange | Räume | Klang |
+| <img src="../img/de/glas-einstellungen.jpg" width="220" alt="Einstellungen"> | <img src="../img/de/glas-standby.jpg" width="220" alt="Standby-Uhr"> |
+| Einstellungen | Standby-Uhr |
+
+Design Klassisch:
+
+| | | | |
+|:-:|:-:|:-:|:-:|
+| <img src="../img/de/klassisch-wiedergabe.jpg" width="165" alt="Wiedergabe"> | <img src="../img/de/klassisch-steuerung.jpg" width="165" alt="Steuerung (Tippen)"> | <img src="../img/de/klassisch-favoriten.jpg" width="165" alt="Favoriten"> | <img src="../img/de/klassisch-einstellungen.jpg" width="165" alt="Einstellungen"> |
+| Wiedergabe | Steuerung (Tippen) | Favoriten | Einstellungen |
+
+## Einstellungen
+
+| Einstellung | Bedeutung |
+|---|---|
+| Helligkeit | 10–100 %, Vorgabe 70 % |
+| Drehmodus | Normal, Dynamisch (schnell drehen = größere Schritte), Boost |
+| Maximallautstärke | Obergrenze für alle Räume |
+| Autodimmen, Schlafmodus | nach welcher Zeit ohne Bedienung abgedunkelt bzw. Standby |
+| Im Schlafmodus, Helligkeit Uhr | Display aus, Uhr analog oder digital |
+| Tiefschlaf ohne Musik, Tiefschlaf am Netzteil | Display und Funk ganz aus, wenn so lange nirgends Musik lief |
+| Ansicht in diesem Raum | Cover oder Titel |
+| Wechsel ↑↓ | 3D-Würfel oder Schieben |
+| Sprache, Design, Akzentfarbe | Deutsch/Englisch; Klassisch oder Glas; Farbe aus dem Cover oder Grün |
+| Raumdarstellung | gezeichnete Geräte oder Kacheln |
+| Reihenfolge, Nach Typ gruppieren, Zuletzt gespielt, Favoriten, Titellisten | Musikauswahl |
+| Spotify, WLAN | Anmeldung bzw. WLAN-Einrichtung starten |
+| Ausrichtung | Bild in 90°-Schritten drehen (Neustart) |
+| Verbindung | Events oder Abfragen (nur Anzeige) |
+| Debug | Bildrate und Auslastung anzeigen, ausführliches Log |
+| Werkseinstellungen | alles löschen (zweimal tippen) |
+| Version, Update | laufende Version; nach Updates suchen und installieren |
+
+## Standby und Energie
+
+- Nach der eingestellten Zeit wird das Display dunkel oder zeigt eine schlanke Uhr. Sie wandert jede
+  Minute ein paar Pixel (Schutz gegen Einbrennen am AMOLED). Die erste Bedienung weckt nur.
+- **Tiefschlaf:** Läuft im Standby lange nirgends Musik, schalten Panel und WLAN ganz ab. Taste, Ring oder
+  Touch wecken; nach etwa 5 s ist das WLAN wieder da.
+- Das Gerät startet im zuletzt gewählten Raum.

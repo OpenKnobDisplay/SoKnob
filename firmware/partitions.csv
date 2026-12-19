@@ -1,0 +1,16 @@
+# Partitionstabelle (32 MB Flash). Wie Ordner auf einer Festplatte: wo im Flash was liegt.
+#
+# Zwei App-Bereiche für spätere Updates über WLAN (OTA): Das Gerät läuft aus dem einen und schreibt
+# das Update in den anderen; otadata merkt sich, welcher gilt. Startet ein neues Update nicht sauber,
+# kehrt der Bootloader zum alten zurück (Rollback, sdkconfig.defaults).
+# Die Lage von nvs (WLAN), ota_0 (früher „factory“) und sk_cfg ist gegenüber der ersten Tabelle gleich
+# geblieben: Ein Gerät mit altem Stand behält Einstellungen und Anmeldungen.
+# Name,   Typ,  Untertyp, Offset,   Größe
+nvs,      data, nvs,      0x9000,   0x6000,
+phy_init, data, phy,      0xf000,   0x1000,
+ota_0,    app,  ota_0,    0x10000,  8M,
+# Einstellungen der Oberfläche und Spotify-Anmeldung (main/sk_settings.c); eigener NVS-Bereich, damit
+# „Zuletzt“ (bis ~10 KB) nicht mit den WLAN-Daten um den kleinen nvs-Bereich konkurriert
+sk_cfg,   data, nvs,      0x810000, 64K,
+otadata,  data, ota,      0x820000, 0x2000,
+ota_1,    app,  ota_1,    0x830000, 8M,

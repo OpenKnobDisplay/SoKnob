@@ -1,0 +1,19 @@
+SoKnob
+Copyright 2026 SoKnob contributors
+
+Lizenziert unter der Apache License 2.0 (siehe LICENSE).
+
+Die Firmware enthält Software und Schriften Dritter unter eigenen Lizenzen.
+Die vollständige Liste steht in firmware/THIRD_PARTY.md; ein Release legt die
+Lizenztexte im Ordner licenses/ bei.
+
+Portions of this software are copyright © The FreeType Project (www.freetype.org).
+All rights reserved.
+
+„Sonos“ ist eine Marke der Sonos, Inc., „Spotify“ eine Marke der Spotify AB.
+SoKnob ist ein unabhängiges Projekt und steht in keiner Verbindung zu Sonos, Inc.
+oder Spotify AB; es wird von ihnen weder unterstützt noch geprüft.
+
+Der Quelltext wurde zum größten Teil mit einem KI-Assistenten (Claude von
+Anthropic) erstellt und vom Maintainer geprüft. Details: README.md, Abschnitt
+„Entstehung mit KI“.

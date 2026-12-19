@@ -1,0 +1,11 @@
+/Notes
+.mcp.json
+.venv
+
+# macOS
+.DS_Store
+
+# Lokale LVGL-Vorlage (LVGL wird beim Bauen geladen, gehört nicht ins Repo)
+tools/lv_port_pc_vscode/
+
+.vscode

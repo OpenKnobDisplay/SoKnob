@@ -1,0 +1,9 @@
+sim/build/
+sim/build-prof/
+build/
+sdkconfig
+sdkconfig.old
+managed_components/
+sim/build-rel/
+build-release/
+dist/

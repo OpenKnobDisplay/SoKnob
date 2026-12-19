@@ -1,0 +1,36 @@
+/* SPDX-FileCopyrightText: 2026 SoKnob contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/**
+ * sk_wifi.h – WLAN über den Funk-Coprozessor des Boards (esp-extconn, SDIO).
+ *
+ * Der ESP32-P4 hat kein eigenes WLAN. Ein zweiter Chip auf dem Board (ein ESP32) übernimmt den Funk;
+ * esp-extconn stellt darüber dieselbe esp_wifi-API bereit wie bei einem ESP32 mit WLAN.
+ * Zugangsdaten kommen aus der Einrichtung übers Handy (soknob_setup, gespeichert im NVS); für die
+ * Entwicklung weiter auch aus menuconfig (Menü „SoKnob“), solange nichts gespeichert ist.
+ */
+#pragma once
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "esp_err.h"
+
+/** Schriften für die Einrichtungsseite (dieselben wie am Display). */
+typedef struct {
+    const void *font_regular;
+    size_t font_regular_len;
+    const void *font_semibold;
+    size_t font_semibold_len;
+} sk_wifi_web_t;
+
+/** WLAN starten (kehrt sofort zurück; Verbinden, Wiederverbinden und Einrichtung im Hintergrund). */
+esp_err_t sk_wifi_start(const sk_wifi_web_t *web);
+
+/** Warten, bis eine IP-Adresse da ist. false nach Ablauf von timeout_ms. */
+bool sk_wifi_wait_connected(uint32_t timeout_ms);
+
+/** WLAN vergessen (wie „vergessen“ in der Einrichtung): Zugangsdaten löschen und auch die aus menuconfig
+ *  nicht mehr nehmen. Beim nächsten Start kommt die Einrichtung. */
+void sk_wifi_erase_creds(void);

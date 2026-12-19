@@ -1,0 +1,20 @@
+/* SPDX-FileCopyrightText: 2026 SoKnob contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/**
+ * sk_power.h – Akku und USB über den Power-Chip AXP2101 (I2C 0x34, am selben Bus wie der Touch).
+ */
+#pragma once
+
+#include "esp_err.h"
+#include "ui.h"
+
+#include <stdbool.h>
+
+/** Nach dem Display-Start aufrufen (der Touch richtet den I2C-Bus ein). */
+esp_err_t sk_power_init(void);
+
+/** Akkustand lesen (~0,2 ms I2C). Für ui_config_t.battery; false = Chip fehlt oder antwortet nicht. */
+bool sk_power_read(ui_battery_t *out);
+/** Gerät ausschalten (Power-Chip). Kehrt bei Erfolg nicht zurück; Einschalten mit dem Knopf. */
+void sk_power_off(void);

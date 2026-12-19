@@ -1,0 +1,21 @@
+# Zusätze für ein Release (firmware/tools/release.sh), über sdkconfig.defaults gelegt:
+#   idf.py -B build-release -D SDKCONFIG=build-release/sdkconfig \
+#          -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.release" build
+# Das Release hat eine eigene sdkconfig im Build-Ordner: Die lokale firmware/sdkconfig (Entwicklung,
+# WLAN-Zugangsdaten) bleibt unberührt und fließt nicht ein. WLAN kommt im Release nur aus der
+# Einrichtung übers Handy.
+
+# Das Gerät steuert die Lautsprecher (im Repo sonst aus, siehe Kconfig)
+CONFIG_SOKNOB_SONOS_WRITE=y
+
+# Nur Warnungen loggen; die Einstellung „Debug“ schaltet zur Laufzeit auf Info
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y
+CONFIG_LOG_MAXIMUM_LEVEL_INFO=y
+
+# Keine Entwicklungsschalter
+CONFIG_SOKNOB_BENCH=""
+# CONFIG_SOKNOB_JPEG_CHECK is not set
+# CONFIG_SOKNOB_TASK_LOG is not set
+
+# Updates über WLAN: Releases des Repos (funktioniert, sobald es öffentlich ist)
+CONFIG_SOKNOB_OTA_URL="https://github.com/timo-g/SoKnob/releases/latest/download/"

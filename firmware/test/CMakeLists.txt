@@ -1,0 +1,93 @@
+# SoKnob – Host-Tests (laufen am PC, ohne Hardware, ohne Netzwerk, ohne LVGL)
+#
+#   cmake -S firmware/test -B firmware/test/build -G Ninja
+#   cmake --build firmware/test/build
+#   ctest --test-dir firmware/test/build --output-on-failure
+
+cmake_minimum_required(VERSION 3.16)
+project(soknob_tests C)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build-Typ" FORCE)
+endif()
+
+# Fehler wie Speicherüberläufe sofort finden (AddressSanitizer / UndefinedBehaviorSanitizer)
+option(SOKNOB_SANITIZE "Tests mit Sanitizern bauen" ON)
+if(SOKNOB_SANITIZE AND CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
+  add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+  add_link_options(-fsanitize=address,undefined)
+endif()
+
+add_subdirectory(../components/soknob_sonos "${CMAKE_BINARY_DIR}/soknob_sonos")
+add_subdirectory(../components/soknob_setup "${CMAKE_BINARY_DIR}/soknob_setup")
+
+# Bildrechnung der Oberfläche (ohne LVGL)
+add_library(soknob_imgproc STATIC ../components/soknob_ui/ui_imgproc.c ../components/soknob_ui/ui_glassproc.c
+            ../components/soknob_ui/ui_cube.c ../components/soknob_ui/ui_devart.c)
+target_include_directories(soknob_imgproc PUBLIC ../components/soknob_ui/include)
+
+enable_testing()
+foreach(name test_xml test_topology test_track test_items test_gena test_smapi)
+  add_executable(${name} ${name}.c)
+  target_link_libraries(${name} PRIVATE soknob_sonos)
+  target_compile_options(${name} PRIVATE -Wall -Wextra)
+  add_test(NAME ${name} COMMAND ${name})
+endforeach()
+
+add_executable(test_imgproc test_imgproc.c)
+target_link_libraries(test_imgproc PRIVATE soknob_imgproc m)
+target_compile_options(test_imgproc PRIVATE -Wall -Wextra)
+add_test(NAME test_imgproc COMMAND test_imgproc)
+
+add_executable(test_glassproc test_glassproc.c)
+target_link_libraries(test_glassproc PRIVATE soknob_imgproc m)
+target_compile_options(test_glassproc PRIVATE -Wall -Wextra)
+add_test(NAME test_glassproc COMMAND test_glassproc)
+
+add_executable(test_devart test_devart.c)
+target_link_libraries(test_devart PRIVATE soknob_imgproc m)
+target_compile_options(test_devart PRIVATE -Wall -Wextra)
+add_test(NAME test_devart COMMAND test_devart)
+
+add_executable(test_cube test_cube.c)
+target_link_libraries(test_cube PRIVATE soknob_imgproc m)
+target_compile_options(test_cube PRIVATE -Wall -Wextra)
+add_test(NAME test_cube COMMAND test_cube)
+
+add_executable(test_i18n test_i18n.c)
+target_link_libraries(test_i18n PRIVATE soknob_i18n)
+target_compile_options(test_i18n PRIVATE -Wall -Wextra)
+target_compile_definitions(test_i18n PRIVATE SOKNOB_COMPONENTS="${CMAKE_CURRENT_SOURCE_DIR}/../components")
+add_test(NAME test_i18n COMMAND test_i18n)
+
+# WLAN-Einrichtung: Formular, DNS, HTTP-Kopf, Ablauf (ohne Netz)
+add_executable(test_setup test_setup.c)
+target_link_libraries(test_setup PRIVATE soknob_setup)
+target_compile_options(test_setup PRIVATE -Wall -Wextra)
+add_test(NAME test_setup COMMAND test_setup)
+
+add_executable(test_update test_update.c)
+target_link_libraries(test_update PRIVATE soknob_setup)
+target_compile_options(test_update PRIVATE -Wall -Wextra)
+add_test(NAME test_update COMMAND test_update)
+
+# Akkuanzeige: Sichtbarkeit, Füllstand, Warnung (ohne LVGL)
+add_executable(test_battery test_battery.c ../components/soknob_ui/ui_battery.c)
+target_include_directories(test_battery PRIVATE ../components/soknob_ui/include)
+target_compile_options(test_battery PRIVATE -Wall -Wextra)
+add_test(NAME test_battery COMMAND test_battery)
+
+# Wischgesten: Geschwindigkeit und Weiterlaufen beim Loslassen (ohne LVGL)
+add_executable(test_gesture test_gesture.c ../components/soknob_ui/ui_gesture.c)
+target_include_directories(test_gesture PRIVATE ../components/soknob_ui/include)
+target_link_libraries(test_gesture PRIVATE m)
+target_compile_options(test_gesture PRIVATE -Wall -Wextra)
+add_test(NAME test_gesture COMMAND test_gesture)
+
+# Knopf am Gehäuse: kurz, halten (ohne LVGL)
+add_executable(test_button test_button.c ../components/soknob_ui/ui_button.c)
+target_include_directories(test_button PRIVATE ../components/soknob_ui/include)
+target_compile_options(test_button PRIVATE -Wall -Wextra)
+add_test(NAME test_button COMMAND test_button)

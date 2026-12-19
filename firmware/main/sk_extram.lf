@@ -1,0 +1,24 @@
+# Linker-Fragment: Wo landen die statischen Variablen?
+#
+# Oberfläche und Sonos-Kern haben zusammen rund 200 KB statische Daten (Zustandskopien, Listen,
+# Cover-Verwaltung). Im internen RAM (rund 500 KB, davon viel für System und DMA) wäre dafür kein
+# Platz. Mit dieser Datei legt der Linker ihren .bss-Abschnitt (mit 0 vorbelegte Variablen) ins
+# PSRAM (32 MB). Der Code selbst bleibt unverändert und plattformunabhängig.
+# Voraussetzung: CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y (sdkconfig.defaults).
+
+# Eigenes Schema: der normale .bss-Abschnitt kommt ins PSRAM („extern_ram“). Das vordefinierte
+# Schema extram_bss erfasst nur Variablen, die im Code mit EXT_RAM_BSS_ATTR markiert sind.
+[scheme:sk_bss_extram]
+entries:
+  bss -> extern_ram
+  common -> extern_ram
+
+[mapping:soknob_ui_extram]
+archive: libsoknob_ui.a
+entries:
+  * (sk_bss_extram)
+
+[mapping:soknob_sonos_extram]
+archive: libsoknob_sonos.a
+entries:
+  * (sk_bss_extram)
