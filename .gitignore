@@ -9,3 +9,12 @@
 tools/lv_port_pc_vscode/
 
 .vscode
+
+# Lokal, nicht im Repo (Regeln für Claude, Stand, Plan, Notizen, Emulator, Zugangsdaten)
+/CLAUDE.md
+/STATUS.md
+/PLAN.md
+/Notes/
+/tools/
+firmware/sdkconfig
+firmware/sdkconfig.old
