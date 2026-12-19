@@ -24,6 +24,13 @@ menu "SoKnob"
             („Nur lesen: … nicht gesendet“). An: das Gerät steuert die Lautsprecher.
             Im Repo bewusst aus; zum Steuern lokal einschalten.
 
+    config SOKNOB_HAPTIC
+        bool "Vibrationsmotor"
+        default n
+        help
+            Kurze Impulse beim Drehen und Tippen. Vorerst aus: langes, schnelles Drehen mit
+            vielen Impulsen ließ das Gerät abstürzen (Interrupt-Watchdog im PWM-Treiber).
+
     config SOKNOB_MAX_VOLUME
         int "Höchstlautstärke (harte Obergrenze)"
         range 1 100

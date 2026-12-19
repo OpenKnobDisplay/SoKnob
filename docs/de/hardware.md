@@ -17,7 +17,7 @@ Board-Beschreibung von Waveshare (Komponente `waveshare_boards`) und eigenen Mes
 | Power/Akku | AXP2101 | I²C 0x34 (Bus des Touch); Ladestand, USB, Ausschalten |
 | WLAN | ESP32 als Funk-Coprozessor | über esp-extconn; **nur 2,4 GHz**, kein Modem-Sleep |
 | Uhr, Lage | PCF85063 (RTC), QMI8658 (IMU) | noch nicht genutzt (Uhrzeit kommt per SNTP) |
-| Vibration | Vibrationsmotor | kurze Impulse als Rückmeldung |
+| Vibration | Vibrationsmotor | kurze Impulse als Rückmeldung; vorerst aus (menuconfig „Vibrationsmotor“), weil viele Impulse beim langen Drehen zum Absturz führten |
 | Konsole | USB-UART CH343 | 115200 Baud, GPIO37/38; am Mac `/dev/cu.usbmodem…` |
 
 ## Flacher bauen („tieferlegen“, optional)

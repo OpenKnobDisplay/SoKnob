@@ -45,6 +45,12 @@
 
 static const char *TAG = "soknob";
 
+#ifdef CONFIG_SOKNOB_HAPTIC /* menuconfig „Vibrationsmotor“; vorerst aus (Absturz bei vielen Impulsen) */
+#define HAPTIC_ON 1
+#else
+#define HAPTIC_ON 0
+#endif
+
 /* Bis die Oberfläche steht: dunkel. Danach regelt die UI die Helligkeit (Einstellung, Dimmen,
  * Standby) über sk_board_set_level und blendet dabei weich auf. */
 #define START_BRIGHTNESS 0
@@ -431,14 +437,14 @@ void app_main(void)
     log_memory("Display bereit");
 
     /* LVGL läuft schon in seinem eigenen Task: vor jedem Zugriff die Sperre nehmen */
-    if (sk_haptic_init() != ESP_OK) ESP_LOGW(TAG, "Vibrationsmotor nicht verfügbar");
+    if (HAPTIC_ON && sk_haptic_init() != ESP_OK) ESP_LOGW(TAG, "Vibrationsmotor nicht verfügbar");
     bool has_power = sk_power_init() == ESP_OK; /* Akku (AXP2101) am I2C-Bus des Touch */
     pthread_stacks_in_psram("cover", PRIO_COVER); /* ui_init startet den Cover-Thread */
     fonts_fill();
     const ui_config_t cfg = {
         .fonts = s_fonts,
         .set_brightness = sk_board_set_level,
-        .haptic = sk_haptic_pulse,
+        .haptic = HAPTIC_ON ? sk_haptic_pulse : NULL,
         .battery = has_power ? sk_power_read : NULL,
         .settings_read = sk_settings_read, /* Einstellungen im NVS (sk_settings.c) */
         .settings_write = sk_settings_write,

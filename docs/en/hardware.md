@@ -17,7 +17,7 @@ board description (component `waveshare_boards`) and our own measurements on the
 | Power/battery | AXP2101 | I²C 0x34 (touch bus); charge level, USB, power off |
 | Wi-Fi | ESP32 as radio coprocessor | via esp-extconn; **2.4 GHz only**, no modem sleep |
 | Clock, motion | PCF85063 (RTC), QMI8658 (IMU) | not used yet (time comes via SNTP) |
-| Vibration | vibration motor | short pulses as feedback |
+| Vibration | vibration motor | short pulses as feedback; off for now (menuconfig "Vibrationsmotor"), because many pulses during long turning crashed the device |
 | Console | USB-UART CH343 | 115200 baud, GPIO37/38; on a Mac `/dev/cu.usbmodem…` |
 
 ## Building it flatter ("lowering", optional)

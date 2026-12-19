@@ -11,6 +11,10 @@ with a release installed update over Wi-Fi (Settings → Update).
 - Separate brightness for battery power (default 50 %). The settings show "Brightness (USB)" or
   "Brightness (battery)" for the current power source; plugging USB in or out switches within a second.
 
+### Fixed
+- Turning the ring for a long time no longer crashes the device. The vibration motor is off for now
+  (menuconfig option `SOKNOB_HAPTIC`, default off) until its driver handles many pulses safely.
+
 ### Changed
 - The soft shade behind title and artist on bright covers is tinted in the accent color instead of grey.
 - Setting names in the settings list are white instead of grey (better readable on glass and bright covers).
