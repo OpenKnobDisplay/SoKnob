@@ -563,8 +563,8 @@ gleich auf die nächste Version erhöhen (z. B. `0.1.1`), damit Entwicklungsstä
 **GitHub Actions** (`.github/workflows/`, ähnlich einem Skript, das GitHub bei jedem Push auf eigenen
 Rechnern ausführt):
 
-- `ci.yml` bei jedem Push auf `main`, bei Pull Requests und von Hand: Host-Tests,
-  Simulator und Firmware (Docker-Container `espressif/idf:v6.1.1`).
+- `ci.yml` bei Push auf `main` und Pull Requests, wenn sich `firmware/` (ohne `*.md`) oder `ci.yml`
+  ändert, sonst von Hand: Host-Tests, Simulator und Firmware (Docker-Container `espressif/idf:v6.1.1`).
 - `release.yml` bei einem Tag `v*` (`git tag v0.2.0 && git push origin v0.2.0`): baut mit `release.sh`
   und legt alle Dateien als GitHub-Release ab. Tags mit Bindestrich (`v0.2.0-rc1`) werden Vorabversionen
   und gelten nicht als „latest“. Bei öffentlichem Repo zusätzlich: Web-Flasher auf GitHub Pages (siehe oben).

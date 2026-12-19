@@ -6,14 +6,17 @@
 #   - Simulator bauen (LVGL + SDL2)
 #   - Firmware für den ESP32-P4 bauen (ESP-IDF im Docker-Container von Espressif)
 # Öffentliche Repositories: kostenlos. Private: zählt gegen die freien Minuten des Accounts.
-# Start: bei jedem Push auf main, bei Pull Requests und von Hand (GitHub → Actions → CI → „Run workflow“
-# oder `gh workflow run ci.yml`). Pull Requests von Erstbeitragenden laufen erst nach Freigabe.
+# Start: bei Push auf main und bei Pull Requests, wenn sich firmware/ (außer *.md) oder diese Datei ändert;
+# reine Doku-Änderungen lösen keinen Lauf aus. Von Hand: GitHub → Actions → CI → „Run workflow“ oder
+# `gh workflow run ci.yml`. Pull Requests von Erstbeitragenden laufen erst nach Freigabe.
 name: CI
 
 on:
   push:
     branches: [main]
+    paths: ["firmware/**", "!firmware/**/*.md", ".github/workflows/ci.yml"]
   pull_request:
+    paths: ["firmware/**", "!firmware/**/*.md", ".github/workflows/ci.yml"]
   workflow_dispatch:
 
 permissions:
