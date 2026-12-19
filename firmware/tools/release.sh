@@ -71,7 +71,7 @@ off() { # Adresse einer Datei aus flash_args (z. B. 0x10000) als Dezimalzahl
 BOOT=$(off bootloader.bin); PT=$(off partition-table.bin); OTA=$(off ota_data_initial.bin); APP=$(off soknob.bin)
 
 # Zusammengefügt für esptool (eine Datei ab Adresse 0). Achtung: löscht dabei WLAN und Einstellungen
-(cd "$BUILD" && python -m esptool --chip esp32p4 merge-bin -o "$OUT/soknob-$VERSION-komplett.bin" @flash_args)
+(cd "$BUILD" && python -m esptool --chip esp32p4 merge-bin -o "$OUT/soknob-$VERSION-full.bin" @flash_args)
 
 cat > "$OUT/manifest.json" <<JSON
 {

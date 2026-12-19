@@ -15,7 +15,8 @@
 1. Open the **web flasher** at <https://timo-g.github.io/SoKnob/> in Chrome or Edge. It always installs the
    latest release. Building yourself: `bash firmware/tools/release.sh serve`, then <http://localhost:8000>.
 2. Connect the device via USB, choose **Install**, then pick the serial port (macOS: `cu.usbmodem…`).
-3. On the first installation confirm "Erase device". This takes a few minutes.
+3. On the first installation confirm "Erase device". Installing takes about 5 minutes; the installer
+   says 2 minutes, but this device needs longer.
 
 If the computer does not detect the device: **hold BOOT, plug in, release** (download mode) and try again.
 Do not use a USB hub, and close other programs that keep the serial port open.
@@ -23,7 +24,7 @@ Do not use a USB hub, and close other programs that keep the serial port open.
 Without a browser, use `esptool` (Python):
 
 ```bash
-esptool --chip esp32p4 write-flash 0 soknob-<version>-komplett.bin
+esptool --chip esp32p4 write-flash 0 soknob-<version>-full.bin
 ```
 
 This merged image erases Wi-Fi and settings.

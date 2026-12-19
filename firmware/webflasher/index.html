@@ -3,11 +3,11 @@
      SPDX-License-Identifier: Apache-2.0
      Web-Flasher (ESP Web Tools). firmware/tools/release.sh setzt die Version ein und legt die Seite neben
      manifest.json und die Firmware-Dateien. Web Serial braucht https:// oder http://localhost. -->
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SoKnob installieren</title>
+  <title>Install SoKnob</title>
   <script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
   <style>
     :root { color-scheme: dark; --bg: #08080a; --panel: #141417; --text: #f5f5f7; --dim: #96969c; --accent: #34d399; }
@@ -28,30 +28,32 @@
 <body>
 <main>
   <h1><b>So</b>Knob</h1>
-  <p class="ver">Firmware @VERSION@ · Waveshare ESP32-P4 Knob (AMOLED 1,75")</p>
+  <p class="ver">Firmware @VERSION@ · Waveshare ESP32-P4 Knob (AMOLED 1.75")</p>
 
   <div class="card">
     <ol>
-      <li>Gerät per USB-C an diesen Rechner anschließen (ohne USB-Hub).</li>
-      <li>Auf „Installieren“ klicken und den seriellen Anschluss wählen (USB Single Serial / CH343).</li>
-      <li><b>Erstinstallation:</b> „Gerät löschen“ bestätigen. <b>Update:</b> nicht löschen – dann bleiben WLAN,
-        Einstellungen und Spotify-Anmeldung erhalten.</li>
-      <li>Nach dem Neustart führt das Gerät durch die WLAN-Einrichtung (QR-Code mit dem Handy scannen).</li>
+      <li>Connect the device to this computer via USB-C (no USB hub).</li>
+      <li>Click “Install” and choose the serial port (USB Single Serial / CH343).</li>
+      <li><b>First installation:</b> confirm “Erase device”. <b>Update:</b> do not erase – Wi-Fi, settings and
+        the Spotify sign-in are kept.</li>
+      <li>Installing takes about 5 minutes (the installer says 2 minutes; this device needs longer).
+        Keep the page in front and do not unplug the device.</li>
+      <li>After the restart the device guides you through the Wi-Fi setup (scan the QR code with your phone).</li>
     </ol>
   </div>
 
   <esp-web-install-button manifest="manifest.json">
-    <button slot="activate">Installieren</button>
-    <span slot="unsupported">Dieser Browser kann keine Geräte per USB ansprechen. Bitte Chrome oder Edge am Computer verwenden.</span>
-    <span slot="not-allowed">Die Seite muss über https:// oder http://localhost geöffnet werden.</span>
+    <button slot="activate">Install</button>
+    <span slot="unsupported">This browser cannot talk to USB devices. Please use Chrome or Edge on a computer.</span>
+    <span slot="not-allowed">This page must be opened via https:// or http://localhost.</span>
   </esp-web-install-button>
 
   <p class="dim" style="margin-top:28px">
-    Erkennt der Rechner das Gerät nicht: BOOT-Taste halten, einstecken, loslassen, dann erneut versuchen.<br>
-    Ohne Browser: <code>esptool --chip esp32p4 write-flash 0 soknob-@VERSION@-komplett.bin</code>
-    (löscht WLAN und Einstellungen).<br>
-    Lizenzen: <a href="licenses/">licenses/</a> · Prüfsummen: <a href="SHA256SUMS">SHA256SUMS</a><br>
-    SoKnob ist ein unabhängiges Projekt und steht in keiner Verbindung zu Sonos, Inc.
+    Device not detected: hold the BOOT button, plug in, release, then try again.<br>
+    Without a browser: <code>esptool --chip esp32p4 write-flash 0 soknob-@VERSION@-full.bin</code>
+    (erases Wi-Fi and settings).<br>
+    Licenses: <a href="licenses/">licenses/</a> · Checksums: <a href="SHA256SUMS">SHA256SUMS</a><br>
+    SoKnob is an independent project and is not affiliated with Sonos, Inc.
   </p>
 </main>
 </body>

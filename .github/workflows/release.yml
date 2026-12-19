@@ -61,7 +61,7 @@ jobs:
           DIST="firmware/dist/${TAG#v}"
           PAGES_DIR="$RUNNER_TEMP/pages"
           mkdir -p "$PAGES_DIR"
-          # Seite, Manifest und genau die Teile, die manifest.json nennt (ohne das große Komplettabbild)
+          # Seite, Manifest und genau die Teile, die manifest.json nennt (ohne das große Komplettabbild soknob-*-full.bin)
           cp "$DIST/index.html" "$DIST/manifest.json" "$PAGES_DIR/"
           for f in bootloader.bin partition-table.bin ota_data_initial.bin soknob.bin; do cp "$DIST/$f" "$PAGES_DIR/"; done
           cp -r "$DIST/licenses" "$PAGES_DIR/"

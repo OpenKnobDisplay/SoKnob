@@ -15,9 +15,10 @@
 1. Den **Web-Flasher** unter <https://timo-g.github.io/SoKnob/> in Chrome oder Edge öffnen. Er installiert
    immer das neueste Release. Wer selbst baut: `bash firmware/tools/release.sh serve`, dann
    <http://localhost:8000>.
-2. Gerät per USB anschließen und **Installieren** wählen, dann den seriellen Anschluss auswählen
+2. Gerät per USB anschließen und **Install** wählen, dann den seriellen Anschluss auswählen
    (macOS: `cu.usbmodem…`).
-3. Bei der ersten Installation „Gerät löschen“ bestätigen. Das dauert einige Minuten.
+3. Bei der ersten Installation „Erase device“ (Gerät löschen) bestätigen. Die Installation dauert etwa
+   5 Minuten; der Installer nennt 2 Minuten, dieses Gerät braucht länger. Die Seite ist englisch.
 
 Erkennt der Computer das Gerät nicht: **BOOT-Taste halten, einstecken, loslassen** (Download-Modus), dann
 erneut versuchen. Kein USB-Hub, andere Programme mit offenem seriellem Anschluss schließen.
@@ -25,7 +26,7 @@ erneut versuchen. Kein USB-Hub, andere Programme mit offenem seriellem Anschluss
 Ohne Browser geht es mit `esptool` (Python):
 
 ```bash
-esptool --chip esp32p4 write-flash 0 soknob-<version>-komplett.bin
+esptool --chip esp32p4 write-flash 0 soknob-<version>-full.bin
 ```
 
 Die zusammengefügte Datei löscht dabei WLAN und Einstellungen.
