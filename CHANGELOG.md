@@ -7,13 +7,11 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+## [0.1.2] – 2026-12-19
+
 ### Added
 - Separate brightness for battery power (default 50 %). The settings show "Brightness (USB)" or
   "Brightness (battery)" for the current power source; plugging USB in or out switches within a second.
-
-### Fixed
-- Turning the ring for a long time no longer crashes the device. The vibration motor is off for now
-  (menuconfig option `SOKNOB_HAPTIC`, default off) until its driver handles many pulses safely.
 
 ### Changed
 - The soft shade behind title and artist on bright covers is tinted in the accent color instead of grey.
@@ -22,6 +20,10 @@ with a release installed update over Wi-Fi (Settings → Update).
   sign-in and browsing. SoKnob no longer presents itself like a Sonos controller there.
 - The web flasher on GitHub Pages also offers `SHA256SUMS`, as linked on the page.
 - CI runs on every push and pull request that changes the firmware.
+
+### Fixed
+- Turning the ring for a long time no longer crashes the device. The vibration motor is off for now
+  (menuconfig option `SOKNOB_HAPTIC`, default off) until its driver handles many pulses safely.
 
 ## [0.1.1] – 2026-12-19
 
@@ -51,6 +53,7 @@ First public release.
   rollback, battery symbol and low-battery warning.
 - Web flasher, release images and license texts.
 
-[Unreleased]: https://github.com/timo-g/SoKnob/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/timo-g/SoKnob/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/timo-g/SoKnob/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/timo-g/SoKnob/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/timo-g/SoKnob/releases/tag/v0.1.0
