@@ -461,6 +461,8 @@ void scr_opts_ota_poll(void); /* Update-Zustand abholen (UI-Takt) */
 #define UI_HOME_AFTER_MS 30000 /* ohne Bedienung zurück zur Wiedergabe (HOME_AFTER_SEC im Emulator) */
 #define UI_UPDATE_MIN_BATTERY 30 /* % Akku, ab denen ohne USB ein Update startet */
 bool ui_power_ok_for_update(void);
+/** Letzte Akkumessung (alle BATT_POLL_MS); false = kein Akku-Chip oder noch keine gültige Messung. */
+bool ui_battery_last(ui_battery_t *out);
 void scr_actions_create(lv_obj_t *parent);
 
 /** Karussell: Einträge über Rückruf, damit Räume und Musik dieselbe Ansicht nutzen. */

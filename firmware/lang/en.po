@@ -11,6 +11,18 @@ msgstr ""
 msgid "  ·  ‹ › Raum wechseln"
 msgstr "  ·  ‹ › Switch room"
 
+#: components/soknob_ui/scr_opts.c
+msgid "%d %%"
+msgstr "%d %%"
+
+#: components/soknob_ui/scr_opts.c
+msgid "%d %% · lädt"
+msgstr "%d %% · charging"
+
+#: components/soknob_ui/scr_opts.c
+msgid "%d %% · USB"
+msgstr "%d %% · USB"
+
 #: components/soknob_ui/scr_status.c
 msgid "%d Lautsprecher gefunden"
 msgstr "%d speakers found"
@@ -94,6 +106,10 @@ msgstr "Polling"
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Abspielen"
 msgstr "Play"
+
+#: components/soknob_ui/scr_opts.c
+msgid "Akku"
+msgstr "Battery"
 
 #: components/soknob_ui/ui_app.c
 msgid "Akku fast leer"
@@ -446,6 +462,10 @@ msgstr "Tiles"
 #: components/soknob_ui/scr_opts.c
 msgid "Karussell"
 msgstr "Carousel"
+
+#: components/soknob_ui/scr_opts.c
+msgid "Kein Akku"
+msgstr "No battery"
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Kein erreichbarer Raum"

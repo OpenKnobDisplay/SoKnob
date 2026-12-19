@@ -34,6 +34,23 @@ static void test_visibility(void)
     CHECK(!ui_battery_view(&b, true).show); /* kein Akku */
 }
 
+static void test_mode(void)
+{
+    ui_battery_t b = bat(true, false, 80);
+    CHECK(ui_battery_mode(&b, true) == UI_BATT_DISCHARGING);
+    CHECK(ui_battery_mode(&b, false) == UI_BATT_NONE); /* Messung fehlgeschlagen */
+    b = bat(true, true, 80);
+    CHECK(ui_battery_mode(&b, true) == UI_BATT_CHARGING);
+    b.charging = false;
+    CHECK(ui_battery_mode(&b, true) == UI_BATT_USB); /* voll am USB */
+    b = bat(false, true, 0);
+    CHECK(ui_battery_mode(&b, true) == UI_BATT_NONE); /* kein Akku */
+    b = bat(true, false, 130);
+    CHECK(ui_battery_percent(&b) == 100);
+    b = bat(true, false, -5);
+    CHECK(ui_battery_percent(&b) == 0);
+}
+
 static void test_fill_and_low(void)
 {
     ui_battery_t b = bat(true, false, 1);
@@ -77,6 +94,7 @@ static void test_warn_once(void)
 int main(void)
 {
     test_visibility();
+    test_mode();
     test_fill_and_low();
     test_warn_once();
     if (s_fail) {

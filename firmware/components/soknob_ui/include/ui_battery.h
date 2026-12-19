@@ -25,6 +25,19 @@ typedef struct {
 /** Anzeige aus dem gemessenen Stand. ok = false: Messung fehlgeschlagen (Symbol aus). */
 ui_battery_view_t ui_battery_view(const ui_battery_t *b, bool ok);
 
+/** Zustand für die Einstellung „Akku“ (Text in scr_opts.c). */
+typedef enum {
+    UI_BATT_NONE = 0, /* kein Akku oder Messung fehlgeschlagen */
+    UI_BATT_DISCHARGING, /* Akkubetrieb */
+    UI_BATT_CHARGING,    /* USB, lädt */
+    UI_BATT_USB,         /* USB, lädt nicht (voll) */
+} ui_battery_mode_t;
+
+ui_battery_mode_t ui_battery_mode(const ui_battery_t *b, bool ok);
+
+/** Ladestand 0–100 (begrenzt). */
+int ui_battery_percent(const ui_battery_t *b);
+
 /** true genau einmal, wenn der Akku im Akkubetrieb auf UI_BATTERY_WARN % fällt. armed: Zustand des
  * Aufrufers, anfangs true. */
 bool ui_battery_warn(const ui_battery_t *b, bool ok, bool *armed);

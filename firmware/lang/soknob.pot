@@ -11,6 +11,18 @@ msgstr ""
 msgid "  ·  ‹ › Raum wechseln"
 msgstr ""
 
+#: components/soknob_ui/scr_opts.c
+msgid "%d %%"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "%d %% · lädt"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "%d %% · USB"
+msgstr ""
+
 #: components/soknob_ui/scr_status.c
 msgid "%d Lautsprecher gefunden"
 msgstr ""
@@ -93,6 +105,10 @@ msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Abspielen"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "Akku"
 msgstr ""
 
 #: components/soknob_ui/ui_app.c
@@ -445,6 +461,10 @@ msgstr ""
 
 #: components/soknob_ui/scr_opts.c
 msgid "Karussell"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "Kein Akku"
 msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c

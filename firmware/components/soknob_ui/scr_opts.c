@@ -9,6 +9,7 @@
  * beim Antippen direkt. Die Liste gleitet wie alle Listen über eine Feder.
  */
 #include "sk_setup.h"
+#include "ui_battery.h"
 #include "ui_priv.h"
 
 #include <math.h>
@@ -46,7 +47,7 @@ enum {
     /* Einstellungen */
     O_BRIGHTNESS = 1, O_ROTATION, O_MAX_VOLUME, O_DIM, O_SLEEP, O_STANDBY, O_STANDBY_BRIGHT, O_DEEP, O_DEEP_USB, O_VIEW,
     O_TRANSITION, O_DESIGN, O_ACCENT, O_ROOM_ART, O_ORIENT, O_LINK, O_LANGUAGE, O_SPOTIFY, O_WIFI, O_DEBUG,
-    O_RESET, O_VERSION, O_UPDATE,
+    O_RESET, O_VERSION, O_UPDATE, O_BATTERY,
     /* Musikoptionen */
     O_SORT, O_GROUP_TYPE, O_SHOW_RECENT, O_SHOW_FAVS, O_TRACK_STYLE, O_SHUFFLE, O_REPEAT,
     /* Klang: O_SOUND + sk_sound_key_t */
@@ -56,6 +57,25 @@ enum {
 static int s_sound_ui[SK_SND_COUNT]; /* lokal geänderte Klangwerte (bis Sonos sie bestätigt) */
 static uint16_t s_sound_ui_set;
 static char s_sound_uuid[SK_UUID_LEN];
+
+/* Akku für die Anzeige: Ladestand und Zustand in einer Zahl, damit ein Wechsel neu zeichnet */
+static int battery_value(void)
+{
+    ui_battery_t b;
+    bool ok = ui_battery_last(&b);
+    return (int)ui_battery_mode(&b, ok) * 1000 + ui_battery_percent(&b);
+}
+
+static void battery_text(int v, char *buf, size_t n)
+{
+    int p = v % 1000;
+    switch ((ui_battery_mode_t)(v / 1000)) {
+    case UI_BATT_NONE: snprintf(buf, n, "%s", TR("Kein Akku")); break;
+    case UI_BATT_DISCHARGING: snprintf(buf, n, TR("%d %%"), p); break;
+    case UI_BATT_CHARGING: snprintf(buf, n, TR("%d %% · lädt"), p); break;
+    case UI_BATT_USB: snprintf(buf, n, TR("%d %% · USB"), p); break;
+    }
+}
 
 /* ------------------------------------------------------------------ Ausrichtung (Bild drehen) */
 
@@ -230,6 +250,7 @@ int ui_opt_get(const ui_opt_t *o)
     case O_DEBUG: return ui_cfg.debug;
     case O_RESET: return reset_armed();
     case O_VERSION: return 0;
+    case O_BATTERY: return battery_value();
     case O_UPDATE: return (int)s_ota.state;
     case O_ORIENT: return s_orient;
     case O_SORT: return ui_cfg.sort;
@@ -274,6 +295,7 @@ void ui_opt_set(const ui_opt_t *o, int v)
     case O_WIFI: return;    /* Antippen öffnet die Einrichtung (scr_opts_tap) */
     case O_RESET: return;   /* Antippen, dann bestätigen (scr_opts_tap) */
     case O_VERSION: return; /* nur Anzeige */
+    case O_BATTERY: return; /* nur Anzeige */
     case O_UPDATE: return;  /* Antippen sucht bzw. installiert (scr_opts_tap) */
     case O_LANGUAGE: ui_settings_set_language(v); return;
     case O_ORIENT: orient_set(v); return;
@@ -304,7 +326,9 @@ void ui_opt_set(const ui_opt_t *o, int v)
 
 static void opt_text(const ui_opt_t *o, int v, char *buf, size_t n)
 {
-    if (o->id == O_VERSION) {
+    if (o->id == O_BATTERY) {
+        battery_text(v, buf, n);
+    } else if (o->id == O_VERSION) {
         snprintf(buf, n, "%s", s_version ? s_version : TR("Simulator"));
     } else if (o->id == O_UPDATE) {
         update_text(buf, n);
@@ -627,6 +651,7 @@ static const char *const SP_L[] = {N_("Wird geprüft"), N_("Nicht verfügbar"), 
 #define CHOICE(v, l) OPT_CHOICE, 0, 0, 1, v, l, (int)(sizeof v / sizeof v[0])
 
 static ui_opt_t SETTINGS[] = { /* nicht const: Zahl der Sprachen steht erst zur Laufzeit fest */
+    {O_BATTERY, N_("Akku"), OPT_INFO, 0, 0, 1, NULL, NULL, 0, NULL}, /* nur mit Akku (settings_shown), muss vorn stehen */
     {O_BRIGHTNESS, N_("Helligkeit"), OPT_RANGE, 10, 100, 10, NULL, NULL, 0, " %"},
     {O_ROTATION, N_("Drehmodus"), CHOICE(ROT_V, ROT_L), NULL},
     {O_MAX_VOLUME, N_("Maximallautstärke"), OPT_RANGE, 20, 100, 5, NULL, NULL, 0, NULL},
@@ -687,18 +712,35 @@ static void init_languages(void)
     }
 }
 
+/* „Akku“ steht an erster Stelle und nur, wenn der Power-Chip einen Akku meldet (der Akku ist optional).
+ * Einmal erkannt, bleibt der Eintrag bis zum Neustart, damit die Liste bei einer fehlgeschlagenen Messung
+ * nicht springt. Ohne Akku beginnt die Liste einen Eintrag später. */
+static const ui_opt_t *settings_shown(int *n)
+{
+    static bool seen;
+    ui_battery_t b;
+    if (!seen && ui_battery_last(&b) && b.present) seen = true;
+    int skip = seen ? 0 : 1;
+    *n = N_SETTINGS - skip;
+    return SETTINGS + skip;
+}
+
 void scr_settings_render(uint32_t now, float dt)
 {
     if (scr_splink_render()) return; /* Spotify verbinden */
     init_languages();
-    scr_opts_render(TR("Einstellungen"), NULL, "opts:settings", SETTINGS, N_SETTINGS, 0, 0, "", now, dt);
+    int n_opts;
+    const ui_opt_t *opts = settings_shown(&n_opts);
+    scr_opts_render(TR("Einstellungen"), NULL, "opts:settings", opts, n_opts, 0, 0, "", now, dt);
 }
 
 void scr_settings_tap(int32_t y)
 {
     if (scr_splink_active()) return;
     init_languages();
-    scr_opts_tap("opts:settings", SETTINGS, N_SETTINGS, y);
+    int n_opts;
+    const ui_opt_t *opts = settings_shown(&n_opts);
+    scr_opts_tap("opts:settings", opts, n_opts, y);
 }
 
 bool scr_settings_swipe(void)
@@ -712,7 +754,9 @@ void scr_settings_turn(int n)
 {
     if (scr_splink_active()) return;
     init_languages();
-    scr_opts_turn("opts:settings", SETTINGS, N_SETTINGS, n);
+    int n_opts;
+    const ui_opt_t *opts = settings_shown(&n_opts);
+    scr_opts_turn("opts:settings", opts, n_opts, n);
 }
 
 /* ------------------------------------------------------------------ Player (langes Drücken) */

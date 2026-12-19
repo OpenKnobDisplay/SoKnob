@@ -488,6 +488,14 @@ static void battery_create(void)
 }
 
 static int s_batt_percent = 100; /* letzter Ladestand (100 ohne Akku oder ohne Messung) */
+static ui_battery_t s_batt_last;  /* letzte Messung für die Einstellung „Akku“ */
+static bool s_batt_ok;
+
+bool ui_battery_last(ui_battery_t *out)
+{
+    *out = s_batt_last;
+    return s_read_battery && s_batt_polled && s_batt_ok;
+}
 
 /* Genug Strom für ein Update über WLAN? Am USB immer, am Akku erst ab UI_UPDATE_MIN_BATTERY % (bricht der
  * Strom beim Schreiben ab, startet das alte Programm, aber das Update ist verloren) */
@@ -504,6 +512,8 @@ static void step_battery(uint32_t now)
         s_batt_t = now;
         ui_battery_t b = {0};
         bool ok = s_read_battery(&b);
+        s_batt_last = b;
+        s_batt_ok = ok;
         s_on_battery = ok && b.present && !b.usb;
         s_batt_percent = ok && b.present ? b.percent : 100;
         if (ui_battery_warn(&b, ok, &s_batt_armed)) ui_toast(TR("Akku fast leer"));

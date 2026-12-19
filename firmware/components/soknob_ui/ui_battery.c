@@ -16,6 +16,18 @@ static bool on_battery(const ui_battery_t *b, bool ok)
     return ok && b->present && !b->usb;
 }
 
+ui_battery_mode_t ui_battery_mode(const ui_battery_t *b, bool ok)
+{
+    if (!ok || !b->present) return UI_BATT_NONE;
+    if (!b->usb) return UI_BATT_DISCHARGING;
+    return b->charging ? UI_BATT_CHARGING : UI_BATT_USB;
+}
+
+int ui_battery_percent(const ui_battery_t *b)
+{
+    return clamp_percent(b->percent);
+}
+
 ui_battery_view_t ui_battery_view(const ui_battery_t *b, bool ok)
 {
     ui_battery_view_t v = {0};
