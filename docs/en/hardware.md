@@ -23,11 +23,11 @@ board description (component `waveshare_boards`) and our own measurements on the
 ## Building it flatter ("lowering", optional)
 
 SoKnob does not use the built-in speaker. If you can solder, you can make the device flatter:
-**desolder the speaker's JST connector on the underside of the board**, then the bottom housing part with
-the speaker is no longer needed and the device becomes much slimmer.
+**desolder the speaker's JST connector on the insulated board on the underside**, then the bottom housing
+part with the speaker is no longer needed and the device becomes much slimmer. The optional battery is not
+affected.
 
 - For experienced solderers only: the board is densely populated, too much heat can damage nearby parts.
-- Check first what else sits in your bottom part (e.g. the optional battery) and where it can go instead.
 - Hardware modifications are at your own risk and may affect Waveshare's warranty.
 
 ## Flash layout

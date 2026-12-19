@@ -23,12 +23,11 @@ Board-Beschreibung von Waveshare (Komponente `waveshare_boards`) und eigenen Mes
 ## Flacher bauen („tieferlegen“, optional)
 
 SoKnob nutzt den eingebauten Lautsprecher nicht. Wer löten kann, kann das Gerät deshalb flacher machen:
-Den **JST-Stecker des Lautsprechers auf der Unterseite der Platine entlöten**, dann braucht man das
-Gehäuse-Unterteil mit dem Lautsprecher nicht mehr und bekommt ein deutlich flacheres Gerät.
+Den **JST-Stecker des Lautsprechers auf der isolierten Platine an der Unterseite entlöten**, dann braucht
+man das Gehäuse-Unterteil mit dem Lautsprecher nicht mehr und bekommt ein deutlich flacheres Gerät. Der
+optionale Akku ist davon nicht betroffen.
 
 - Nur für Geübte: Die Platine ist dicht bestückt, zu viel Hitze kann benachbarte Bauteile beschädigen.
-- Vorher prüfen, was im eigenen Unterteil sonst noch sitzt (z. B. der optionale Akku) und wo es danach
-  Platz findet.
 - Eingriffe in die Hardware geschehen auf eigene Gefahr und können die Gewährleistung von Waveshare
   berühren.
 
