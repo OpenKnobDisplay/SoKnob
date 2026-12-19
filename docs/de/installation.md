@@ -12,8 +12,9 @@
 
 ## 1. Firmware aufspielen
 
-1. Auf der Release-Seite des Repositorys die neueste Version öffnen und den **Web-Flasher** starten
-   (oder `index.html` aus dem Release lokal über `http://localhost` öffnen).
+1. Den **Web-Flasher** unter <https://timo-g.github.io/SoKnob/> in Chrome oder Edge öffnen. Er installiert
+   immer das neueste Release. Wer selbst baut: `bash firmware/tools/release.sh serve`, dann
+   <http://localhost:8000>.
 2. Gerät per USB anschließen und **Installieren** wählen, dann den seriellen Anschluss auswählen
    (macOS: `cu.usbmodem…`).
 3. Bei der ersten Installation „Gerät löschen“ bestätigen. Das dauert einige Minuten.

@@ -17,8 +17,8 @@ ohne Cloud und ohne Konto.
 
 ## Installieren
 
-Fertige Firmware liegt bei jedem [Release](../../releases): Der Web-Flasher (Chrome oder Edge, USB-Kabel)
-oder `esptool` schreibt sie aufs Gerät. Danach öffnet das Gerät einen eigenen Hotspot; über den QR-Code am
+Fertige Firmware liegt bei jedem [Release](../../releases). Am einfachsten installiert sie der
+[Web-Flasher](https://timo-g.github.io/SoKnob/) (Chrome oder Edge, USB-Kabel), alternativ `esptool`. Danach öffnet das Gerät einen eigenen Hotspot; über den QR-Code am
 Display richtet man mit dem Handy das WLAN ein (nur 2,4 GHz). Spätere Versionen kommen über WLAN
 (Einstellungen → Update). Selbst bauen: [firmware/README.md](firmware/README.md).
 

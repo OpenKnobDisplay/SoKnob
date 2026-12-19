@@ -5,6 +5,10 @@
 # GitHub-Release ab. Das Gerät findet Updates unter …/releases/latest/download/ota.json (main/sk_ota.c).
 #
 #   git tag v0.2.0 && git push origin v0.2.0
+#
+# Web-Flasher auf GitHub Pages (https://timo-g.github.io/SoKnob/): nur bei öffentlichem Repo und fertigem
+# Release (Tag ohne „-“). Einmalig einschalten: GitHub → Settings → Pages → Source „GitHub Actions“.
+# Solange das Repo privat ist, werden die Pages-Schritte übersprungen (Pages für private Repos kostet).
 name: Release
 
 on:
@@ -13,6 +17,10 @@ on:
 
 permissions:
   contents: write # Release anlegen
+
+env:
+  # Web-Flasher veröffentlichen? (öffentliches Repo, keine Vorabversion)
+  PAGES: ${{ !github.event.repository.private && !contains(github.ref_name, '-') }}
 
 jobs:
   release:
@@ -45,3 +53,36 @@ jobs:
           [[ "$TAG" == *-* ]] && PRE="--prerelease" # v0.2.0-rc1: Vorabversion, nicht „latest“
           gh release create "$TAG" --title "SoKnob $TAG" --generate-notes $PRE \
             "$DIST"/*.bin "$DIST/ota.json" "$DIST/manifest.json" "$DIST/SHA256SUMS" "$RUNNER_TEMP/licenses.zip"
+      - name: Web-Flasher für GitHub Pages zusammenstellen
+        if: env.PAGES == 'true'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          DIST="firmware/dist/${TAG#v}"
+          PAGES_DIR="$RUNNER_TEMP/pages"
+          mkdir -p "$PAGES_DIR"
+          # Seite, Manifest und genau die Teile, die manifest.json nennt (ohne das große Komplettabbild)
+          cp "$DIST/index.html" "$DIST/manifest.json" "$PAGES_DIR/"
+          for f in bootloader.bin partition-table.bin ota_data_initial.bin soknob.bin; do cp "$DIST/$f" "$PAGES_DIR/"; done
+          cp -r "$DIST/licenses" "$PAGES_DIR/"
+          touch "$PAGES_DIR/.nojekyll" # Dateien unverändert ausliefern
+      - name: Web-Flasher hochladen
+        if: env.PAGES == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/pages
+
+  pages:
+    # Veröffentlichen ist ein eigener Job mit eigenen Rechten (Umgebung „github-pages“)
+    needs: release
+    if: ${{ !github.event.repository.private && !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

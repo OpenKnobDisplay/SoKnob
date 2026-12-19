@@ -545,6 +545,12 @@ WLAN-Zugangsdaten) nach `firmware/dist/<version>/`: Einzelteile und `manifest.js
 eine zusammengefügte Datei für `esptool`, `ota.json` für Updates, Prüfsummen und Lizenztexte. Mit `serve`
 startet zusätzlich der Web-Flasher unter http://localhost:8000.
 
+**Web-Flasher im Netz:** Der Release-Workflow legt bei jedem fertigen Release (Tag ohne „-“) Flasher-Seite,
+`manifest.json` und die Einzelteile auf GitHub Pages: <https://timo-g.github.io/SoKnob/>. Release-Dateien
+selbst kann eine Webseite nicht laden (Weiterleitung ohne CORS-Freigabe), deshalb der eigene Ort. Pages
+funktioniert nur bei öffentlichem Repo; einmalig einschalten unter Settings → Pages → Source „GitHub
+Actions“. Bei privatem Repo überspringt der Workflow diese Schritte.
+
 **Versionsnummern** (Semantic Versioning, `firmware/cmake/version.cmake`): `firmware/version.txt` enthält die
 nächste Version, z. B. `0.1.0`. Trägt der Commit den Tag `v0.1.0`, heißt das Programm `0.1.0`; jeder andere
 Stand heißt `0.1.0-dev.N` (N Commits seit dem letzten Tag) und gilt als Vorabversion, also älter als 0.1.0.
@@ -556,11 +562,11 @@ gleich auf die nächste Version erhöhen (z. B. `0.1.1`), damit Entwicklungsstä
 **GitHub Actions** (`.github/workflows/`, ähnlich einem Skript, das GitHub bei jedem Push auf eigenen
 Rechnern ausführt):
 
-- `ci.yml` bei jedem Push und Pull Request: Host-Tests, Simulator, Firmware (Docker-Container
-  `espressif/idf:v6.1.1`) und pyflakes für den Emulator.
+- `ci.yml` (vorerst nur von Hand, im öffentlichen Repo bei jedem Push und Pull Request): Host-Tests,
+  Simulator und Firmware (Docker-Container `espressif/idf:v6.1.1`).
 - `release.yml` bei einem Tag `v*` (`git tag v0.2.0 && git push origin v0.2.0`): baut mit `release.sh`
   und legt alle Dateien als GitHub-Release ab. Tags mit Bindestrich (`v0.2.0-rc1`) werden Vorabversionen
-  und gelten nicht als „latest“.
+  und gelten nicht als „latest“. Bei öffentlichem Repo zusätzlich: Web-Flasher auf GitHub Pages (siehe oben).
 
 **Update über WLAN (OTA):** Einstellungen → „Update“. Tippen sucht unter der Update-Adresse
 (menuconfig → SoKnob → `SOKNOB_OTA_URL`, z. B. `https://github.com/<name>/<repo>/releases/latest/download/`)
