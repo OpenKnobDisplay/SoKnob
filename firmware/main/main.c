@@ -22,6 +22,7 @@
 #include "freertos/task.h"
 #include "lvgl.h"
 #include "sk_settings.h"
+#include "sk_http.h"
 #include "sk_smapi.h"
 #include "sk_board.h"
 #include "sk_irqwatch.h"
@@ -414,6 +415,7 @@ void app_main(void)
     char elf[17];
     esp_app_get_elf_sha256(elf, sizeof elf);
     ESP_LOGW(TAG, "SoKnob %s (%s) startet", esp_app_get_description()->version, elf);
+    sk_http_set_version(esp_app_get_description()->version); /* Kennung „SoKnob/<version>“ für alle Anfragen */
     heap_caps_register_failed_alloc_callback(alloc_failed);
     ESP_ERROR_CHECK(sk_board_init());
     lv_display_t *disp = sk_board_display_start();

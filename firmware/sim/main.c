@@ -18,6 +18,7 @@
 #include "ui.h"
 #include "ui_theme.h"
 #include "ui_script.h"
+#include "sk_http.h"
 #include "sk_sonos_task.h"
 #include "sim_demo.h"
 #include "sim_net.h"
@@ -272,6 +273,7 @@ int main(int argc, char **argv)
     sk_sonos_config_t sonos = {0};
     const char *settings = NULL, *tokens = NULL;
     char settings_buf[512], tokens_buf[512], dir[480];
+    sk_http_set_version(SOKNOB_VERSION); /* Kennung „SoKnob/<version>“ für alle Anfragen */
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--shot") && i + 1 < argc) {
             s_shot_path = argv[++i];

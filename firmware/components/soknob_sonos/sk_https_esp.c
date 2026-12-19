@@ -63,7 +63,7 @@ int sk_https_request(const char *method, const char *url, const char *headers, c
         .user_data = &sink,
         .crt_bundle_attach = esp_crt_bundle_attach,
         .max_redirection_count = 3,
-        .user_agent = "SoKnob/0.1",
+        .user_agent = sk_http_user_agent(),
     };
     esp_http_client_handle_t c = esp_http_client_init(&cfg);
     if (!c) return SK_ERR_NET;

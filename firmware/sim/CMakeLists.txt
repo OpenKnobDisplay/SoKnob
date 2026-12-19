@@ -75,7 +75,11 @@ if(SOKNOB_SIM_PROF)
   target_sources(soknob_sim PRIVATE sim_prof.c)
 endif()
 target_link_libraries(soknob_sim PRIVATE soknob_ui lvgl m pthread)
-# Schriften: im Simulator direkt die Inter-Dateien des Python-Emulators
+# Version wie auf dem Gerät (version.txt + git), für die Kennung der Anfragen
+include("${FW_DIR}/cmake/version.cmake")
+sk_firmware_version(SOKNOB_SIM_VERSION)
+# Schriften: Inter aus firmware/fonts
 target_compile_definitions(soknob_sim PRIVATE
+  SOKNOB_VERSION="${SOKNOB_SIM_VERSION}"
   SOKNOB_FONT_DIR="${REPO_DIR}/firmware/fonts"
   SOKNOB_DEMO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/demo")

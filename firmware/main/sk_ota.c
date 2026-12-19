@@ -31,6 +31,7 @@
 #include "lvgl.h"
 #include "sdkconfig.h"
 #include "sk_board.h"
+#include "sk_http.h"
 #include "sk_update.h"
 
 #include <pthread.h>
@@ -86,7 +87,7 @@ static void http_config(esp_http_client_config_t *cfg, const char *url)
     cfg->buffer_size_tx = HTTP_BUF_TX;
     cfg->max_redirection_count = 5;
     cfg->keep_alive_enable = true;
-    cfg->user_agent = "SoKnob-OTA";
+    cfg->user_agent = sk_http_user_agent();
 }
 
 /* ------------------------------------------------------------------ Suchen */

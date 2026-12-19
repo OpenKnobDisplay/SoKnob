@@ -23,8 +23,20 @@
 #include <sys/time.h>
 #include <unistd.h>
 
-#define USER_AGENT "SoKnob/0.1"
+#define PROJECT_URL "https://github.com/timo-g/SoKnob"
 #define HEADER_MAX (16 * 1024)
+
+static char s_user_agent[96] = "SoKnob (+" PROJECT_URL ")";
+
+void sk_http_set_version(const char *version)
+{
+    if (version && version[0]) snprintf(s_user_agent, sizeof s_user_agent, "SoKnob/%s (+%s)", version, PROJECT_URL);
+}
+
+const char *sk_http_user_agent(void)
+{
+    return s_user_agent;
+}
 
 typedef struct {
     char host[128];
@@ -169,9 +181,9 @@ static int request_once(const char *method, const char *url, const char *headers
     }
     char head[1024];
     int hl = snprintf(head, sizeof head,
-                      "%s %s HTTP/1.1\r\nHost: %s:%s\r\nUser-Agent: " USER_AGENT
+                      "%s %s HTTP/1.1\r\nHost: %s:%s\r\nUser-Agent: %s"
                       "\r\nConnection: close\r\nContent-Length: %zu\r\n%s\r\n",
-                      method, u.path, u.host, u.port, body_len, headers ? headers : "");
+                      method, u.path, u.host, u.port, s_user_agent, body_len, headers ? headers : "");
     if (hl <= 0 || (size_t)hl >= sizeof head || send_all(fd, head, (size_t)hl) != 0 ||
         (body_len && send_all(fd, body, body_len) != 0)) {
         close(fd);

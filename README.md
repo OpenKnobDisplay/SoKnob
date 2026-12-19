@@ -69,8 +69,9 @@ Was das bedeutet:
   nicht beim Support von Sonos oder Spotify.
 - **Schnittstellen.** SoKnob nutzt die Schnittstellen, die Sonos-Lautsprecher im Heimnetz für Steuergeräte
   anbieten (UPnP/SOAP auf Port 1400, SSDP, GENA-Ereignisse), sowie für Spotify die Musikdienst-Schnittstelle
-  des in Sonos verknüpften Kontos (SMAPI; die Anmeldung bestätigt der Nutzer selbst, SoKnob meldet sich
-  dabei wie eine Sonos-Steuerung an). Diese Schnittstellen sind von Sonos für Drittgeräte nicht offiziell
+  des in Sonos verknüpften Kontos (SMAPI; die Anmeldung bestätigt der Nutzer selbst). SoKnob gibt sich
+  dabei nicht als Sonos-Gerät aus: Alle Anfragen tragen die Kennung `SoKnob/<Version>` mit Link zu diesem
+  Projekt. Diese Schnittstellen sind von Sonos für Drittgeräte nicht offiziell
   dokumentiert oder zugesichert; sie können sich ohne Ankündigung ändern oder gesperrt werden, und SoKnob
   kann dann ganz oder teilweise aufhören zu funktionieren. Es wird keine Software von Sonos oder Spotify
   mitgeliefert.

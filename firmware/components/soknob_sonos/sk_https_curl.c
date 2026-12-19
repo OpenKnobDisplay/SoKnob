@@ -88,7 +88,7 @@ int sk_https_request(const char *method, const char *url, const char *headers, c
     curl_easy_setopt(c, CURLOPT_MAXREDIRS, 3L);
     curl_easy_setopt(c, CURLOPT_TIMEOUT_MS, (long)timeout_ms);
     curl_easy_setopt(c, CURLOPT_NOSIGNAL, 1L); /* threadsicher ohne Signale */
-    curl_easy_setopt(c, CURLOPT_USERAGENT, "SoKnob/0.1");
+    curl_easy_setopt(c, CURLOPT_USERAGENT, sk_http_user_agent());
     curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, on_data);
     curl_easy_setopt(c, CURLOPT_WRITEDATA, &sink);
     CURLcode rc = curl_easy_perform(c);

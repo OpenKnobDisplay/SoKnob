@@ -33,6 +33,13 @@ int sk_http_request(const char *method, const char *url, const char *headers, co
 void sk_http_free(sk_http_resp_t *resp);
 
 /**
+ * Kennung (User-Agent) aller Anfragen: „SoKnob/<version> (+https://github.com/timo-g/SoKnob)“, ohne
+ * Vorgabe nur „SoKnob (+…)“. Einmal beim Start setzen, bevor Tasks Anfragen stellen.
+ */
+void sk_http_set_version(const char *version);
+const char *sk_http_user_agent(void);
+
+/**
  * Anfrage ohne Inhalt, bei der nur Status und Kopfzeilen zählen (UPnP-Abos: SUBSCRIBE liefert die
  * SID im Kopf). head bekommt die Kopfzeilen der Antwort, Zeilen mit "\r\n" getrennt.
  */

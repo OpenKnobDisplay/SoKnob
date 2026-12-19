@@ -25,7 +25,6 @@
 #define NS          "http://www.sonos.com/Services/1.1"
 #define TIMEOUT_MS  10000
 #define MAX_RESP    (2 * 1024 * 1024)
-#define USER_AGENT  "Linux UPnP/1.0 Sonos/80.1-55014 (ACR_SoKnob)"
 
 static sk_token_load_fn s_load;
 static sk_token_save_fn s_save;
@@ -200,9 +199,8 @@ static int call(sk_smapi_t *s, const char *method, const sk_arg_t *args, int n, 
         if (!body) return SK_ERR_NET;
         char headers[256];
         snprintf(headers, sizeof headers,
-                 "Content-Type: text/xml; charset=\"utf-8\"\r\nSOAPACTION: \"" NS "#%s\"\r\nUser-Agent: " USER_AGENT
-                 "\r\n",
-                 method);
+                 "Content-Type: text/xml; charset=\"utf-8\"\r\nSOAPACTION: \"" NS "#%s\"\r\n",
+                 method); /* Kennung: sk_http_user_agent(), wie bei allen Anfragen */
         sk_http_resp_t r;
         int rc = sk_https_request("POST", s->svc.uri, headers, body, strlen(body), TIMEOUT_MS, MAX_RESP, &r);
         free(body);

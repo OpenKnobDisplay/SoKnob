@@ -8,6 +8,8 @@ with a release installed update over Wi-Fi (Settings → Update).
 ## [Unreleased]
 
 ### Changed
+- All requests identify as `SoKnob/<version> (+https://github.com/timo-g/SoKnob)`, including the Spotify
+  sign-in and browsing. SoKnob no longer presents itself like a Sonos controller there.
 - The web flasher on GitHub Pages also offers `SHA256SUMS`, as linked on the page.
 - CI runs on every push and pull request that changes the firmware.
 
