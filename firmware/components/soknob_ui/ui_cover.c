@@ -15,6 +15,7 @@
 #include "ui_devart.h"
 #include "ui_glassproc.h"
 #include "ui_imgproc.h"
+#include "ui_priv.h"
 #include "ui_theme.h"
 
 #include <math.h>
@@ -251,15 +252,21 @@ static ui_cover_t *load(const char *url)
     ui_img_fill_rgb888(src, w, h, c->rgb, UI_D);
     /* Lichthof hinter Titel und Interpret: nur so stark, wie die Helligkeit dort verlangt (dunkle Cover
      * bleiben unverändert). Nur im angezeigten Bild; c->rgb (Glas, Hintergründe) bleibt das Original. */
-    float l = ui_img_luma_bright_rect(c->rgb, UI_D, UI_R - 160, UI_HALO_CY - 40,
-                                      UI_R + 160, UI_HALO_CY + 40, 3); /* Fläche unter dem Text */
-    ui_halo_t halo = {(float)UI_R, (float)UI_HALO_CY, (float)UI_HALO_RX, (float)UI_HALO_RY,
-                      l > UI_HALO_MAX_LUMA ? UI_HALO_MAX_LUMA / l : 1.0f};
-    ui_img_to_rgb565_halo(c->rgb, UI_D, UI_D, (uint16_t *)c->pixels, &halo);
     uint8_t a[3];
     c->has_accent = ui_img_vivid_color(src, w, h, a);
     c->accent = c->has_accent ? lv_color_make(a[0], a[1], a[2]) : UI_COL_ACCENT;
     free(src);
+    /* Getönt in die Akzentfarbe, die beim Laden gilt (Einstellung „Akzentfarbe“: aus dem Cover oder Grün),
+     * abgedunkelt auf UI_HALO_TINT_LUMA statt Schwarz (wirkte grau) */
+    lv_color_t ac = ui_cfg.accent == 0 ? c->accent : UI_COL_ACCENT;
+    float la = (0.2126f * ac.red + 0.7152f * ac.green + 0.0722f * ac.blue) / 255.0f;
+    float s = la > UI_HALO_TINT_LUMA ? UI_HALO_TINT_LUMA / la : 1.0f, lt = la * s;
+    float l = ui_img_luma_bright_rect(c->rgb, UI_D, UI_R - 160, UI_HALO_CY - 40,
+                                      UI_R + 160, UI_HALO_CY + 40, 3); /* Fläche unter dem Text */
+    ui_halo_t halo = {(float)UI_R, (float)UI_HALO_CY, (float)UI_HALO_RX, (float)UI_HALO_RY,
+                      l > UI_HALO_MAX_LUMA ? (UI_HALO_MAX_LUMA - lt) / (l - lt) : 1.0f,
+                      {(uint8_t)(ac.red * s), (uint8_t)(ac.green * s), (uint8_t)(ac.blue * s)}};
+    ui_img_to_rgb565_halo(c->rgb, UI_D, UI_D, (uint16_t *)c->pixels, &halo);
     set_dsc(&c->img, (const uint16_t *)c->pixels);
     return c;
 }

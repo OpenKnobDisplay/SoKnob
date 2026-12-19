@@ -25,6 +25,7 @@
 
 ui_settings_t ui_cfg = {
     .brightness = 70, /* AMOLED: helle Flächen kosten Strom, 70 % ist gut lesbar */
+    .brightness_battery = 50, /* im Akkubetrieb dunkler: hält länger */
     .rotation_mode = 1,
     .max_volume = 100,
     .dim_after = 30,
@@ -98,6 +99,7 @@ typedef struct {
 
 static const int_field_t FIELDS[] = {
     {"brightness", &ui_cfg.brightness},
+    {"brightness_battery", &ui_cfg.brightness_battery},
     {"rotation_mode", &ui_cfg.rotation_mode},
     {"max_volume", &ui_cfg.max_volume},
     {"dim_after", &ui_cfg.dim_after},

@@ -77,7 +77,8 @@ Classic design:
 
 | Setting | Meaning |
 |---|---|
-| Brightness | 10–100 %, default 70 % |
+| Battery | Display only, only if a battery is fitted: charge level in percent, on USB with "charging" or "USB" |
+| Brightness | 10–100 %, default 70 %. With a battery, separate values for USB and battery power (default 50 %); the value of the current power source applies and is shown, and it switches as soon as USB is plugged in or out. |
 | Turn mode | normal, dynamic (fast turning = bigger steps), boost |
 | Maximum volume | upper limit for all rooms |
 | Auto dim, sleep | time without input until dimmed / standby |

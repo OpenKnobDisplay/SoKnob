@@ -412,6 +412,14 @@ msgid "Helligkeit"
 msgstr ""
 
 #: components/soknob_ui/scr_opts.c
+msgid "Helligkeit (Akku)"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "Helligkeit (USB)"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
 msgid "Helligkeit Uhr"
 msgstr ""
 

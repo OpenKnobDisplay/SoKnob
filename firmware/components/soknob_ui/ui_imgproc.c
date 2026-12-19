@@ -363,7 +363,9 @@ void ui_img_to_rgb565_halo(const uint8_t *src, int w, int h, uint16_t *dst, cons
             float m = d2 < 16 ? 1 - (1 - halo->k) * expf(-2 * d2) : 1;
             const uint8_t *p = src + ((size_t)y * w + x) * 3;
             int t = FILL_BAYER[(y & 3) * 4 + (x & 3)];
-            int r = (int)(p[0] * m) + t / 2, g = (int)(p[1] * m) + t / 4, b = (int)(p[2] * m) + t / 2;
+            float tm = 1 - m; /* Anteil der Tönung */
+            int r = (int)(p[0] * m + halo->tint[0] * tm) + t / 2, g = (int)(p[1] * m + halo->tint[1] * tm) + t / 4,
+                b = (int)(p[2] * m + halo->tint[2] * tm) + t / 2;
             dst[(size_t)y * w + x] = rgb565(r > 255 ? 255 : (unsigned)r, g > 255 ? 255 : (unsigned)g,
                                             b > 255 ? 255 : (unsigned)b);
         }

@@ -76,7 +76,8 @@ Design Klassisch:
 
 | Einstellung | Bedeutung |
 |---|---|
-| Helligkeit | 10–100 %, Vorgabe 70 % |
+| Akku | Nur Anzeige, nur wenn ein Akku verbaut ist: Ladestand in Prozent, am USB mit „lädt“ bzw. „USB“ |
+| Helligkeit | 10–100 %, Vorgabe 70 %. Mit Akku getrennt für USB und Akkubetrieb (Vorgabe 50 %); es gilt und erscheint der Wert der aktuellen Stromquelle, beim Ein- oder Ausstecken wechselt er sofort. |
 | Drehmodus | Normal, Dynamisch (schnell drehen = größere Schritte), Boost |
 | Maximallautstärke | Obergrenze für alle Räume |
 | Autodimmen, Schlafmodus | nach welcher Zeit ohne Bedienung abgedunkelt bzw. Standby |

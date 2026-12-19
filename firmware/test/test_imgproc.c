@@ -218,7 +218,7 @@ TEST(halo_darkens_center_only)
     int n = 64;
     uint8_t *white = solid(n, n, 255, 255, 255);
     uint16_t *o = malloc((size_t)n * n * 2);
-    ui_halo_t h = {32, 32, 12, 6, 0.4f};
+    ui_halo_t h = {32, 32, 12, 6, 0.4f, {0, 0, 0}}; /* Tönung Schwarz */
     ui_img_to_rgb565_halo(white, n, n, o, &h);
     unsigned mid = o[32 * n + 32] >> 11, corner = o[0] >> 11;
     CHECK(mid >= 11 && mid <= 13); /* 0,4 × 31 */
@@ -227,6 +227,20 @@ TEST(halo_darkens_center_only)
     ui_img_to_rgb565_halo(white, n, n, o, &h);
     CHECK_INT(o[32 * n + 32] >> 11, 31);
     free(white);
+    free(o);
+}
+
+TEST(halo_tints_towards_color)
+{
+    int n = 64;
+    uint8_t *black = solid(n, n, 0, 0, 0);
+    uint16_t *o = malloc((size_t)n * n * 2);
+    ui_halo_t h = {32, 32, 12, 6, 0.0f, {0, 0, 248}}; /* Mitte ganz Tönung (Blau) */
+    ui_img_to_rgb565_halo(black, n, n, o, &h);
+    CHECK((o[32 * n + 32] & 0x1F) >= 30);        /* Blau in der Mitte */
+    CHECK((o[32 * n + 32] >> 11) <= 1);          /* kein Rot */
+    CHECK((o[0] & 0x1F) <= 1);                   /* außen unverändert schwarz */
+    free(black);
     free(o);
 }
 
@@ -305,6 +319,7 @@ int main(void)
     RUN(rgb565_plain_and_dither);
     RUN(vgrad_dithered);
     RUN(halo_darkens_center_only);
+    RUN(halo_tints_towards_color);
     RUN(luma_bright_weights_highlights);
     return TEST_RESULT();
 }

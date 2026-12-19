@@ -188,7 +188,8 @@ void ui_dirty(void);
 typedef enum { STANDBY_OFF = 0, STANDBY_ANALOG, STANDBY_DIGITAL } ui_standby_t;
 
 typedef struct {
-    int brightness;    /* 10–100 % */
+    int brightness;    /* 10–100 %, am USB (und ohne Akku) */
+    int brightness_battery; /* 10–100 %, im Akkubetrieb */
     int rotation_mode; /* 0 Normal, 1 Dynamisch, 2 Boost */
     int max_volume;    /* 20–100 */
     int dim_after;     /* Sekunden, 0 = aus */
@@ -461,6 +462,10 @@ void scr_opts_ota_poll(void); /* Update-Zustand abholen (UI-Takt) */
 #define UI_HOME_AFTER_MS 30000 /* ohne Bedienung zurück zur Wiedergabe (HOME_AFTER_SEC im Emulator) */
 #define UI_UPDATE_MIN_BATTERY 30 /* % Akku, ab denen ohne USB ein Update startet */
 bool ui_power_ok_for_update(void);
+/** Akkubetrieb (Akku da, kein USB-Strom) laut letzter Messung. */
+bool ui_on_battery(void);
+/** Die gerade gültige Helligkeit: ui_cfg.brightness_battery im Akkubetrieb, sonst ui_cfg.brightness. */
+int *ui_brightness_cfg(void);
 /** Letzte Akkumessung (alle BATT_POLL_MS); false = kein Akku-Chip oder noch keine gültige Messung. */
 bool ui_battery_last(ui_battery_t *out);
 void scr_actions_create(lv_obj_t *parent);

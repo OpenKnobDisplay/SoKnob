@@ -49,10 +49,12 @@ float ui_img_luma_bright(const uint8_t *rgb, size_t n, int step);
 /** Wie ui_img_luma_bright, aber nur im Rechteck [x0,x1)×[y0,y1) eines w breiten Bilds. */
 float ui_img_luma_bright_rect(const uint8_t *rgb, int w, int x0, int y0, int x1, int y1, int step);
 
-/** Weicher dunkler Lichthof (Ellipse um cx,cy mit Halbachsen rx,ry): in der Mitte Faktor k (0…1),
- *  zum Rand flach auslaufend auf 1. k ≥ 1 = kein Lichthof. */
+/** Weicher dunkler Lichthof (Ellipse um cx,cy mit Halbachsen rx,ry): in der Mitte bleibt der Anteil k
+ *  (0…1) des Bilds, der Rest ist die Tönung tint (RGB; {0,0,0} = Schwarz); zum Rand flach auslaufend.
+ *  k ≥ 1 = kein Lichthof. */
 typedef struct {
     float cx, cy, rx, ry, k;
+    uint8_t tint[3];
 } ui_halo_t;
 
 /** Wie ui_img_to_rgb565 (mit Raster), dabei den Lichthof einrechnen (halo darf NULL sein). */

@@ -7,7 +7,13 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+### Added
+- Separate brightness for battery power (default 50 %). The settings show "Brightness (USB)" or
+  "Brightness (battery)" for the current power source; plugging USB in or out switches within a second.
+
 ### Changed
+- The soft shade behind title and artist on bright covers is tinted in the accent color instead of grey.
+- Setting names in the settings list are white instead of grey (better readable on glass and bright covers).
 - All requests identify as `SoKnob/<version> (+https://github.com/timo-g/SoKnob)`, including the Spotify
   sign-in and browsing. SoKnob no longer presents itself like a Sonos controller there.
 - The web flasher on GitHub Pages also offers `SHA256SUMS`, as linked on the page.

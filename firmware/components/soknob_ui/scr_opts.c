@@ -58,6 +58,16 @@ static int s_sound_ui[SK_SND_COUNT]; /* lokal geänderte Klangwerte (bis Sonos s
 static uint16_t s_sound_ui_set;
 static char s_sound_uuid[SK_UUID_LEN];
 
+/* Hat das Gerät einen Akku? Einmal erkannt, gilt es bis zum Neustart (eine fehlgeschlagene Messung soll
+ * weder die Liste springen lassen noch die Beschriftung der Helligkeit wechseln). */
+static bool battery_seen(void)
+{
+    static bool seen;
+    ui_battery_t b;
+    if (!seen && ui_battery_last(&b) && b.present) seen = true;
+    return seen;
+}
+
 /* Akku für die Anzeige: Ladestand und Zustand in einer Zahl, damit ein Wechsel neu zeichnet */
 static int battery_value(void)
 {
@@ -229,7 +239,7 @@ static void orient_set(int v)
 int ui_opt_get(const ui_opt_t *o)
 {
     switch (o->id) {
-    case O_BRIGHTNESS: return ui_cfg.brightness;
+    case O_BRIGHTNESS: return *ui_brightness_cfg(); /* USB oder Akku, je nach Stromquelle */
     case O_ROTATION: return ui_cfg.rotation_mode;
     case O_MAX_VOLUME: return ui_cfg.max_volume;
     case O_DIM: return ui_cfg.dim_after;
@@ -273,7 +283,7 @@ void ui_opt_set(const ui_opt_t *o, int v)
 {
     int *cfg = NULL;
     switch (o->id) {
-    case O_BRIGHTNESS: cfg = &ui_cfg.brightness; break;
+    case O_BRIGHTNESS: cfg = ui_brightness_cfg(); break;
     case O_ROTATION: cfg = &ui_cfg.rotation_mode; break;
     case O_MAX_VOLUME:
         cfg = &ui_cfg.max_volume;
@@ -322,6 +332,16 @@ void ui_opt_set(const ui_opt_t *o, int v)
     }
     *cfg = v;
     ui_settings_save();
+}
+
+/* Angezeigte Bezeichnung. Die Helligkeit gilt je Stromquelle; mit Akku steht dabei, welche gerade gilt.
+ * (o->label bleibt der Schlüssel fürs Bearbeiten, ui_editing.) */
+static const char *opt_label(const ui_opt_t *o)
+{
+    if (o->id == O_BRIGHTNESS && battery_seen()) {
+        return ui_on_battery() ? TR("Helligkeit (Akku)") : TR("Helligkeit (USB)");
+    }
+    return TR(o->label);
 }
 
 static void opt_text(const ui_opt_t *o, int v, char *buf, size_t n)
@@ -402,7 +422,7 @@ void scr_opts_create(lv_obj_t *parent)
     s_empty = ui_label(s_root, 19, UI_FONT_SEMIBOLD, UI_COL_GREY);
     ui_label_center(s_empty, UI_R - 10, 42, false);
     for (int i = 0; i < ROW_POOL; i++) s_rows[i] = ui_label(s_root, 17, UI_FONT_REGULAR, UI_COL_LIGHT);
-    s_label = ui_label(s_root, 17, UI_FONT_SEMIBOLD, UI_COL_GREY);
+    s_label = ui_label(s_root, 19, UI_FONT_SEMIBOLD, UI_COL_WHITE); /* weiß: grau war auf Glas und hellen Covern schlecht lesbar */
     s_value = ui_label(s_root, 38, UI_FONT_SEMIBOLD, UI_COL_WHITE);
     s_track = ui_plain(s_root);
     lv_obj_set_style_bg_color(s_track, UI_COL_TRACK, 0);
@@ -513,7 +533,7 @@ void scr_opts_render(const char *title, const char *subtitle, const char *key, c
             bool editing = ui_editing == o->label;
             ui_vis(s_label, false);
             ui_vis(s_value, false);
-            ui_text(s_label, TR(o->label));
+            ui_text(s_label, opt_label(o));
             ui_label_center(s_label, iy - 62, 42, false);
             opt_text(o, v, buf, sizeof buf);
             ui_text(s_value, buf);
@@ -541,7 +561,7 @@ void scr_opts_render(const char *title, const char *subtitle, const char *key, c
             lv_obj_t *r = s_rows[i % ROW_POOL];
             char t[64];
             opt_text(o, v, t, sizeof t);
-            snprintf(buf, sizeof buf, "%s   %s", TR(o->label), t);
+            snprintf(buf, sizeof buf, "%s   %s", opt_label(o), t);
             ui_vis(r, false);
             ui_text(r, buf);
             ui_color(r, fabsf(off) < 1.3f ? UI_COL_LIGHT : UI_COL_DIM);
@@ -693,7 +713,7 @@ bool ui_opt_clock_preview(char *line, size_t n)
         if (o->label != ui_editing || (o->id != O_STANDBY && o->id != O_STANDBY_BRIGHT)) continue;
         char v[48];
         opt_text(o, ui_opt_get(o), v, sizeof v);
-        snprintf(line, n, "%s: %s", TR(o->label), v);
+        snprintf(line, n, "%s: %s", opt_label(o), v);
         return true;
     }
     return false;
@@ -717,10 +737,7 @@ static void init_languages(void)
  * nicht springt. Ohne Akku beginnt die Liste einen Eintrag später. */
 static const ui_opt_t *settings_shown(int *n)
 {
-    static bool seen;
-    ui_battery_t b;
-    if (!seen && ui_battery_last(&b) && b.present) seen = true;
-    int skip = seen ? 0 : 1;
+    int skip = battery_seen() ? 0 : 1;
     *n = N_SETTINGS - skip;
     return SETTINGS + skip;
 }

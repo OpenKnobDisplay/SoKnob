@@ -31,7 +31,7 @@
 #define FADE_OUT_MS  350  /* Standby: erst die Wiedergabe ausblenden, dann die Uhr */
 #define ACCENT_SPEED 5.0f /* Akzentfarbe gleitet zur Farbe des Covers (1/s) */
 /* Akkuanzeige oben in der Mitte über dem Raumnamen (dort ist der Kreis noch ~120 px breit) */
-#define BATT_POLL_MS 5000 /* so oft den Akkustand lesen (I2C, ~0,2 ms) */
+#define BATT_POLL_MS 1000 /* so oft den Akkustand lesen (I2C, ~0,2 ms); USB an/ab wirkt so binnen 1 s auf die Helligkeit */
 #define BATT_W       24   /* Gehäuse ohne Pluspol */
 #define BATT_H       12
 #define BATT_Y       9
@@ -379,7 +379,7 @@ static float brightness_goal(uint32_t now)
         return clock_level();
     }
     if (s_preview) return clock_level(); /* Vorschau in der Helligkeit der Uhr */
-    float b = 0.05f + 0.95f * powf(ui_cfg.brightness / 100.0f, 1.6f);
+    float b = 0.05f + 0.95f * powf(*ui_brightness_cfg() / 100.0f, 1.6f);
     return b * (s_dimmed ? DIM_LEVEL : 1.0f);
 }
 
@@ -388,6 +388,16 @@ static bool s_on_battery; /* letzte Messung der Akkuanzeige: Akku da, kein USB-S
 static bool on_battery(void)
 {
     return s_on_battery;
+}
+
+bool ui_on_battery(void)
+{
+    return s_on_battery;
+}
+
+int *ui_brightness_cfg(void)
+{
+    return s_on_battery ? &ui_cfg.brightness_battery : &ui_cfg.brightness;
 }
 
 static void step_deep(uint32_t now)

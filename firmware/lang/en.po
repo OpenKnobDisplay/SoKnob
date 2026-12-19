@@ -412,6 +412,14 @@ msgid "Helligkeit"
 msgstr "Brightness"
 
 #: components/soknob_ui/scr_opts.c
+msgid "Helligkeit (Akku)"
+msgstr "Brightness (battery)"
+
+#: components/soknob_ui/scr_opts.c
+msgid "Helligkeit (USB)"
+msgstr "Brightness (USB)"
+
+#: components/soknob_ui/scr_opts.c
 msgid "Helligkeit Uhr"
 msgstr "Clock brightness"
 

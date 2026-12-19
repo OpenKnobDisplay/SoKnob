@@ -32,6 +32,7 @@ void lv_image_cache_drop(const void *src);
 #define UI_HALO_CY       225   /* Mitte zwischen Titel (203) und Interpret (247) */
 #define UI_HALO_RX       330   /* Halbachsen der Ellipse (Gauß, breiter als der Kreis: wirkt wie ein Schattenband) */
 #define UI_HALO_RY       105
+#define UI_HALO_TINT_LUMA 0.22f /* der Lichthof tönt in die Akzentfarbe, abgedunkelt auf diese Helligkeit */
 #define UI_COL_GLASS_SUB   lv_color_make(190, 190, 196) /* Nebentext im Glas-Design (über wechselnden Covern) */
 #define UI_COL_DIM         lv_color_make(92, 92, 98)
 #define UI_COL_TRACK       lv_color_make(58, 58, 64)
