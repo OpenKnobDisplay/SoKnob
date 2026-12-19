@@ -1,0 +1,16 @@
+<!-- SPDX-FileCopyrightText: 2026 SoKnob contributors
+     SPDX-License-Identifier: Apache-2.0
+     Schriftzug: Inter (SIL Open Font License 1.1), als Pfade. Erzeugt, nicht von Hand bearbeiten. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 120 120" role="img" aria-label="SoKnob">
+  <defs>
+    <radialGradient id="face" cx="40%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#2c2c33"/><stop offset="1" stop-color="#0c0c0f"/>
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="60" r="58" fill="#121215"/>
+  <circle cx="60" cy="60" r="57" fill="none" stroke="#2a2a30" stroke-width="2"/>
+  <path d="M26.78 93.22 A46.98 46.98 0 1 1 93.22 93.22" fill="none" stroke="#34343b" stroke-width="6.38" stroke-linecap="round"/>
+  <path d="M26.78 93.22 A46.98 46.98 0 0 1 85.17 20.33" fill="none" stroke="#34d399" stroke-width="6.38" stroke-linecap="round"/>
+  <circle cx="60" cy="60" r="34.80" fill="url(#face)"/>
+  <circle cx="72.68" cy="40.02" r="4.35" fill="#34d399"/>
+</svg>

@@ -1,4 +1,9 @@
-# **So**Knob
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-dark.svg">
+    <img src="docs/img/logo-light.svg" alt="SoKnob" height="72">
+  </picture>
+</h1>
 
 Freie Fernbedienung für Sonos-Lautsprecher auf dem **Waveshare ESP32-P4-Knob-Touch-AMOLED-1.75**: rundes
 466×466-AMOLED, Drehring, Touch, Akku. Lautstärke am Ring, Titel, Cover, Räume und Gruppen, Favoriten,
