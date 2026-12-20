@@ -30,6 +30,9 @@ foreach(git_file logs/HEAD packed-refs)
   endif()
 endforeach()
 
+# Board von KnobCore (eigene Komponente je Gerät, nicht direkt unter components/)
+set(EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/components/knobcore/boards/waveshare_esp32p4_knob")
+
 # Übersetzungen der App (lang/*.po); der Kern (components/knobcore) bringt seine eigenen mit
 set(KNOB_APP_LANG_DIR "${CMAKE_CURRENT_LIST_DIR}/lang")
 

@@ -44,7 +44,7 @@ affected.
 - PSRAM bandwidth limits full-screen animations to about 25–30 fps; menus run smoother.
 - Covers are decoded in hardware; glass effects are precomputed once per cover.
 - The display needs core 0 within ~1.1 ms to restart its DMA. Long interrupt locks (e.g. large `realloc`)
-  make it flash turquoise; `main/sk_realloc.c` avoids that.
+  make it flash turquoise; `components/knobcore/boards/waveshare_esp32p4_knob/sk_realloc.c` avoids that.
 
 ## Power
 

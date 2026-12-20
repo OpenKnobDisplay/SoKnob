@@ -45,7 +45,7 @@ optionale Akku ist davon nicht betroffen.
 - Die Bandbreite des PSRAM begrenzt Vollbild-Animationen auf etwa 25–30 Bilder/s; Menüs laufen flüssiger.
 - Cover werden per Hardware dekodiert; Glas-Effekte werden einmal je Cover vorberechnet.
 - Das Display braucht Kern 0 innerhalb von ~1,1 ms für den DMA-Neustart. Lange Interruptsperren
-  (z. B. große `realloc`) lassen es türkis aufblitzen; dafür gibt es `main/sk_realloc.c`.
+  (z. B. große `realloc`) lassen es türkis aufblitzen; dafür gibt es `components/knobcore/boards/waveshare_esp32p4_knob/sk_realloc.c`.
 
 ## Energie
 

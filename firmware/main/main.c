@@ -432,6 +432,7 @@ void app_main(void)
     esp_app_get_elf_sha256(elf, sizeof elf);
     ESP_LOGW(TAG, "SoKnob %s (%s) startet", esp_app_get_description()->version, elf);
     sk_http_set_version(esp_app_get_description()->version); /* Kennung „SoKnob/<version>“ für alle Anfragen */
+    sk_ota_set_user_agent(sk_http_user_agent());               /* auch für Updates */
     heap_caps_register_failed_alloc_callback(alloc_failed);
     sk_pm_init(); /* Takt fest auf voll, bis der Standby ihn senkt */
     ESP_ERROR_CHECK(sk_board_init());
@@ -499,6 +500,9 @@ void app_main(void)
         .font_regular_len = s_fonts[1].size,
         .font_semibold = s_fonts[2].data,
         .font_semibold_len = s_fonts[2].size,
+        .hostname = "soknob",                /* soknob-<MAC> im Router */
+        .online = sk_sonos_set_online,       /* ohne IP wartet die Lautsprechersuche */
+        .roam_grace = sk_sonos_net_grace,    /* Wechsel des Access Points: kurz keine Fehlermeldung */
     };
     if (sk_wifi_start(&web) != ESP_OK) {
         ESP_LOGE(TAG, "WLAN startet nicht"); /* Oberfläche und Sonos-Task laufen trotzdem */

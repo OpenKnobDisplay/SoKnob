@@ -17,12 +17,15 @@
 
 #include "esp_err.h"
 
-/** Schriften für die Einrichtungsseite (dieselben wie am Display). */
+/** Schriften für die Einrichtungsseite (dieselben wie am Display) und Anbindung der App. */
 typedef struct {
     const void *font_regular;
     size_t font_regular_len;
     const void *font_semibold;
     size_t font_semibold_len;
+    const char *hostname;               /* Anfang des Hostnamens im Router, z. B. "soknob" → soknob-<MAC> */
+    void (*online)(bool on);            /* IP da bzw. weg (z. B. Suche nach Geräten anhalten); NULL = egal */
+    void (*roam_grace)(uint32_t ms);    /* gleich kurz getrennt (Wechsel des Access Points); NULL = egal */
 } sk_wifi_web_t;
 
 /** WLAN starten (kehrt sofort zurück; Verbinden, Wiederverbinden und Einrichtung im Hintergrund). */

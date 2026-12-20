@@ -12,7 +12,7 @@ Bei neuen oder aktualisierten Komponenten diese Liste anpassen.
 | ESP-IDF (inkl. FreeRTOS, lwIP, mbedTLS, NVS, Treiber) | 6.1.1 | Apache-2.0; enthaltene Fremdteile u. a. MIT (FreeRTOS), BSD-3-Clause (lwIP), Apache-2.0 (mbedTLS) | Espressif |
 | `esp_driver_ppa` (gepatchte Kopie, `components/esp_driver_ppa`) | aus ESP-IDF 6.1.1 | Apache-2.0 | Espressif, geändert |
 | LVGL (inkl. lodepng, TJpgDec, stb_truetype/Tiny TTF, qrcodegen) | 9.6.0 | MIT (lodepng: zlib, TJpgDec: eigene freie Lizenz, stb: MIT/Public Domain, qrcodegen: MIT) | lvgl/lvgl |
-| Schrift Inter (Light, Regular, SemiBold, Bold; im Logo `docs/img/logo-*.svg` als Pfade) | – | SIL Open Font License 1.1 (`firmware/fonts/OFL.txt`) | The Inter Project Authors |
+| Schrift Inter (Light, Regular, SemiBold, Bold; im Logo `docs/img/logo-*.svg` als Pfade) | – | SIL Open Font License 1.1 (`firmware/components/knobcore/fonts/OFL.txt`) | The Inter Project Authors |
 | esp_lvgl_adapter | 0.7.3 | Apache-2.0 | Espressif |
 | esp_lv_decoder | 0.5.1 | Apache-2.0 | Espressif |
 | esp_lv_fs | 1.0.1 | Apache-2.0 | Espressif |

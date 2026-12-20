@@ -31,7 +31,6 @@
 #include "lvgl.h"
 #include "sdkconfig.h"
 #include "sk_board.h"
-#include "sk_http.h"
 #include "sk_update.h"
 
 #include <pthread.h>
@@ -53,6 +52,7 @@ static const char *TAG = "ota";
 
 static pthread_mutex_t s_lock = PTHREAD_MUTEX_INITIALIZER;
 static ui_ota_t s_st = {.state = UI_OTA_IDLE};
+static char s_user_agent[96]; /* Kennung der Anfragen (sk_ota_set_user_agent) */
 static sk_update_info_t s_found; /* zuletzt gefundene Version (UI_OTA_AVAILABLE) */
 static bool s_running;           /* ein Task arbeitet */
 
@@ -87,7 +87,7 @@ static void http_config(esp_http_client_config_t *cfg, const char *url)
     cfg->buffer_size_tx = HTTP_BUF_TX;
     cfg->max_redirection_count = 5;
     cfg->keep_alive_enable = true;
-    cfg->user_agent = sk_http_user_agent();
+    cfg->user_agent = s_user_agent[0] ? s_user_agent : NULL;
 }
 
 /* ------------------------------------------------------------------ Suchen */
@@ -262,6 +262,11 @@ void sk_ota_status(ui_ota_t *out)
     *out = s_st;
     pthread_mutex_unlock(&s_lock);
     if (!url_configured()) out->state = UI_OTA_OFF;
+}
+
+void sk_ota_set_user_agent(const char *ua)
+{
+    snprintf(s_user_agent, sizeof s_user_agent, "%s", ua ? ua : "");
 }
 
 bool sk_ota_busy(void)

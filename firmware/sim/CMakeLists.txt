@@ -84,8 +84,8 @@ target_link_libraries(soknob_sim PRIVATE soknob_ui lvgl m pthread)
 # Version wie auf dem Gerät (version.txt + git), für die Kennung der Anfragen
 include("${FW_DIR}/cmake/version.cmake")
 sk_firmware_version(SOKNOB_SIM_VERSION)
-# Schriften: Inter aus firmware/fonts
+# Schriften: Inter aus components/knobcore/fonts
 target_compile_definitions(soknob_sim PRIVATE
   SOKNOB_VERSION="${SOKNOB_SIM_VERSION}"
-  SOKNOB_FONT_DIR="${REPO_DIR}/firmware/fonts"
+  SOKNOB_FONT_DIR="${FW_DIR}/components/knobcore/fonts"
   SOKNOB_DEMO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/demo")

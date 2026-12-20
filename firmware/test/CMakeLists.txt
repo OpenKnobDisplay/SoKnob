@@ -93,8 +93,8 @@ target_include_directories(test_button PRIVATE ../components/knobcore/ui/include
 target_compile_options(test_button PRIVATE -Wall -Wextra)
 add_test(NAME test_button COMMAND test_button)
 
-# Akkuprotokoll: Ringpuffer und CSV (ohne Netz, main/sk_plog.c)
-add_executable(test_plog test_plog.c ../main/sk_plog.c)
-target_include_directories(test_plog PRIVATE ../main)
+# Akkuprotokoll: Ringpuffer und CSV (ohne Netz, Board sk_plog.c)
+add_executable(test_plog test_plog.c ../components/knobcore/boards/waveshare_esp32p4_knob/sk_plog.c)
+target_include_directories(test_plog PRIVATE ../components/knobcore/boards/waveshare_esp32p4_knob)
 target_compile_options(test_plog PRIVATE -Wall -Wextra)
 add_test(NAME test_plog COMMAND test_plog)

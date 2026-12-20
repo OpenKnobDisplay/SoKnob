@@ -5,7 +5,7 @@
 Schreibt docs/img/logo-dark.svg (helle Schrift), logo-light.svg (dunkle Schrift) und icon.svg.
 Braucht fontTools (pip install fonttools), am besten in einer eigenen venv:
 
-    python3 firmware/tools/logo.py firmware/fonts docs/img
+    python3 firmware/tools/logo.py firmware/components/knobcore/fonts docs/img
 """
 import math
 import sys

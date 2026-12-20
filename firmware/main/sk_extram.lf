@@ -1,9 +1,10 @@
 # Linker-Fragment: Wo landen die statischen Variablen?
 #
-# Oberfläche und Sonos-Kern haben zusammen rund 200 KB statische Daten (Zustandskopien, Listen,
+# Die App SoKnob (Oberfläche und Sonos-Kern) hat rund 200 KB statische Daten (Zustandskopien, Listen,
 # Cover-Verwaltung). Im internen RAM (rund 500 KB, davon viel für System und DMA) wäre dafür kein
 # Platz. Mit dieser Datei legt der Linker ihren .bss-Abschnitt (mit 0 vorbelegte Variablen) ins
-# PSRAM (32 MB). Der Code selbst bleibt unverändert und plattformunabhängig.
+# PSRAM (32 MB). Der Code selbst bleibt unverändert und plattformunabhängig. Die Oberfläche des Kerns
+# legt KnobCore selbst ins PSRAM (knob_extram.lf im Board).
 # Voraussetzung: CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y (sdkconfig.defaults).
 
 # Eigenes Schema: der normale .bss-Abschnitt kommt ins PSRAM („extern_ram“). Das vordefinierte

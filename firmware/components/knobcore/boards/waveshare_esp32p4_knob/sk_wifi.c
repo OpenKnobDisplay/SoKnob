@@ -45,7 +45,6 @@
 #include "nvs_flash.h"
 #include "sk_settings.h"
 #include "sk_setup.h"
-#include "sk_sonos_task.h"
 
 static const char *TAG = "sk_wifi";
 
@@ -56,6 +55,7 @@ static const char *TAG = "sk_wifi";
 #define SCAN_RECORDS    32  /* Treffer je Einzelsuche */
 #define SCAN_GROUP      2   /* Kanäle am Stück bei offenem Hotspot (ESP-IDF empfiehlt bis 4) */
 #define SCAN_PAUSE_MS   150 /* danach so lange auf dem Hotspot-Kanal bleiben (ESP-IDF: 120) */
+static sk_wifi_web_t s_web; /* Schriften und Haken der App (sk_wifi_start) */
 #define SK_BOOT_RETRIES 2          /* Neustarts, wenn der Coprozessor nicht hochkommt */
 #define SK_BOOT_MAGIC   0x534B5746u /* „SKWF“: Zähler unten ist gültig */
 #define AP_CHANNEL      6          /* Kanal des Hotspots, solange kein Router verbunden ist */
@@ -459,7 +459,7 @@ static void roam_task(void *arg)
             continue;
         }
         ESP_LOGW(TAG, "Wechsle Access Point: %d → %d dBm (Kanal %u)", ap.rssi, rssi, ch);
-        sk_sonos_net_grace(ROAM_GRACE_MS);
+        if (s_web.roam_grace) s_web.roam_grace(ROAM_GRACE_MS);
         esp_wifi_disconnect(); /* sk_net meldet „getrennt“ und verbindet nach 1 s neu (stärkster AP) */
     }
 }
@@ -595,7 +595,7 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
             err = SK_NET_ERR_TIMEOUT; /* „verlassen“, ohne dass wir es wollten */
         }
         ESP_LOGW(TAG, "Getrennt, Grund %u (%s)", d->reason, err ? sk_net_err_name(err) : "selbst getrennt");
-        sk_sonos_set_online(false);
+        if (s_web.online) s_web.online(false);
         sk_net_event(SK_EV_DISCONNECTED, err);
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         const ip_event_got_ip_t *e = data;
@@ -616,7 +616,7 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         }
         s_own_leave = false;
         xEventGroupSetBits(s_events, BIT_CONNECTED);
-        sk_sonos_set_online(true);
+        if (s_web.online) s_web.online(true);
         sk_net_event(SK_EV_GOT_IP, 0);
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_AP_STACONNECTED) {
         count_phones(+1);
@@ -670,7 +670,9 @@ esp_err_t sk_wifi_start(const sk_wifi_web_t *web)
 {
     s_events = xEventGroupCreate();
     ESP_RETURN_ON_FALSE(s_events, ESP_ERR_NO_MEM, TAG, "Event-Group");
-    sk_sonos_set_online(false); /* bis zur ersten IP: Lautsprechersuche wartet */
+    s_web = *web;
+    if (!s_web.hostname) s_web.hostname = "knob";
+    if (s_web.online) s_web.online(false); /* bis zur ersten IP: z. B. Lautsprechersuche wartet */
     uint8_t hint[7];
     if (sk_hint_ap_load(hint) && hint[6] >= 1 && hint[6] <= 14) { /* erstes Verbinden ohne Suchlauf */
         memcpy(s_last_bssid, hint, 6);
@@ -686,16 +688,16 @@ esp_err_t sk_wifi_start(const sk_wifi_web_t *web)
     s_sta_netif = netif;
 
     ESP_RETURN_ON_ERROR(coprocessor_start(), TAG, "Coprozessor startet nicht");
-    /* Hostname „soknob-<MAC>“ (Kleinbuchstaben, ohne Doppelpunkte): so heißt das Gerät im Router
-     * und lässt sich von anderen SoKnob unterscheiden. Muss vor dem Start (DHCP) gesetzt sein. */
+    /* Hostname „<hostname>-<MAC>“, z. B. soknob-… (Kleinbuchstaben, ohne Doppelpunkte): so heißt das Gerät
+     * im Router und lässt sich von anderen unterscheiden. Muss vor dem Start (DHCP) gesetzt sein. */
     const uint8_t *mac = esp_extconn_get_mac();
     if (mac) {
         char host[32];
-        snprintf(host, sizeof host, "soknob-%02x%02x%02x%02x%02x%02x", mac[0], mac[1], mac[2], mac[3], mac[4],
-                 mac[5]);
+        snprintf(host, sizeof host, "%.12s-%02x%02x%02x%02x%02x%02x", s_web.hostname, mac[0], mac[1], mac[2],
+                 mac[3], mac[4], mac[5]);
         ESP_RETURN_ON_ERROR(esp_netif_set_hostname(netif, host), TAG, "Hostname");
         snprintf(s_id, sizeof s_id, "%02X%02X", mac[4], mac[5]);
-        ESP_LOGI(TAG, "Coprozessor bereit, Hostname soknob-…%02x%02x", mac[4], mac[5]);
+        ESP_LOGI(TAG, "Coprozessor bereit, Hostname %s-…%02x%02x", s_web.hostname, mac[4], mac[5]);
     } else {
         uint8_t r[2];
         esp_fill_random(r, sizeof r);

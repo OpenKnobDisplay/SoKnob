@@ -21,3 +21,6 @@ void sk_ota_status(ui_ota_t *out);
 void sk_ota_start(bool install);
 /** Lädt oder schreibt gerade? */
 bool sk_ota_busy(void);
+
+/** Kennung der Anfragen (User-Agent), z. B. „SoKnob/0.3.1 (+https://…)“; leer = Vorgabe von ESP-IDF. */
+void sk_ota_set_user_agent(const char *ua);

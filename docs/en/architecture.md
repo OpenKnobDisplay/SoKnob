@@ -16,17 +16,19 @@ firmware/
 ├── components/          platform independent (device, simulator, tests)
 │   ├── soknob_sonos/   Sonos core: HTTP, XML, SOAP, SSDP, GENA events, topology, Spotify (SMAPI), Sonos task
 │   ├── knobcore/       core without an app: ui/ (shell, glass, settings), setup/ (Wi-Fi setup,
-│   │                   update logic), i18n/ (languages), base/ (time, addresses)
+│   │                   update logic), i18n/ (languages), base/ (time, addresses), fonts/ (Inter),
+│   │                   boards/waveshare_esp32p4_knob/ (device only: display/touch, ring, button,
+│   │                   battery, Wi-Fi, OTA, NVS)
 │   ├── soknob_ui/      the SoKnob app with LVGL: screens, covers, navigation
 │   └── esp_driver_ppa/  patched copy of the ESP-IDF PPA driver
-├── main/                device only: board, display/touch, ring, button, battery, Wi-Fi, OTA, NVS
+├── main/                device only: starts the SoKnob app (Sonos task), cover decoder (JPEG hardware)
 ├── sim/                 PC only: SDL window, simulated Wi-Fi setup
 ├── test/                host tests (CTest, with AddressSanitizer)
 └── lang/                translations (en.po)
 ```
 
-**Rule:** nothing under `components/` knows the hardware. Platform code lives in `sk_platform_*`,
-`sk_https_*`, `sim/` and `main/`. This keeps the logic testable on a PC and the UI viewable in the simulator
+**Rule:** nothing under `components/` knows the hardware, except the boards in
+`components/knobcore/boards/`. Platform code lives there, in `sk_platform_*`, `sk_https_*`, `sim/` and `main/`. This keeps the logic testable on a PC and the UI viewable in the simulator
 without a device.
 
 ## Tasks and data flow
@@ -45,7 +47,7 @@ without a device.
 - **Cover thread:** loads covers (HTTP/HTTPS), decodes JPEG in hardware and computes the blurred
   backgrounds for the glass design once per cover.
 - **`sk_net`:** Wi-Fi connection and setup state machine, with a driver for device or simulator.
-- **OTA task:** only while searching or updating (`main/sk_ota.c`).
+- **OTA task:** only while searching or updating (`components/knobcore/boards/waveshare_esp32p4_knob/sk_ota.c`).
 
 ## Key decisions
 
