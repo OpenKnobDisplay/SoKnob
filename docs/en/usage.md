@@ -87,6 +87,7 @@ Classic design:
 | View in this room | cover or text |
 | Transition ↑↓ | 3D cube or slide |
 | Language, design, accent colour | German/English; classic or glass; colour from the cover or fixed (green, blue, violet, pink, red, orange, yellow) |
+| Text size | normal or large (titles and lists) |
 | Room display | drawn devices or tiles |
 | Order, group by type, recently played, favourites, track lists | music selection |
 | Spotify, Wi-Fi | start login / Wi-Fi setup |
@@ -94,12 +95,13 @@ Classic design:
 | Connection | events or polling (display only) |
 | Debug | show frame rate and load, verbose log |
 | Factory reset | erase everything (tap twice) |
-| Version, update | running version; search for and install updates |
+| Version, update | running version; search for and install updates. The device searches once after start; if a new version is ready, "Update" moves to the top of the list and a dot in the accent colour appears at the top of the playback screen |
 
 ## Standby and power
 
 - After the set time the display goes dark or shows a slim clock. It moves a few pixels every minute
-  (AMOLED burn-in protection). The first input only wakes the device.
+  (AMOLED burn-in protection). With a battery, the charge level in percent is shown too (updated once a
+  minute). The first input only wakes the device.
 - **Power off on battery:** if no music plays in the device's own room for a long time in standby, the
   device switches off completely. The case button switches it on again (restart, settings are kept). On USB
   it stays on.

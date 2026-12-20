@@ -145,6 +145,7 @@ static lv_obj_t *text(lv_obj_t *parent, int size, ui_font_weight_t w, lv_color_t
 /* Zentrierte Zeile auf Kreisbreite (text_center im Emulator); x = Mitte, zu lang: Lauftext */
 static void line(lv_obj_t *l, int32_t x, int32_t y, int32_t size, int32_t margin, ui_font_weight_t w)
 {
+    size = ui_text_px(size); /* Einstellung „Textgröße“ */
     const lv_font_t *f = ui_font(size, w);
     if (lv_obj_get_style_text_font(l, 0) != f) lv_obj_set_style_text_font(l, f, 0);
     int32_t cw = ui_chord_width(y, margin), cw2 = ui_chord_width(y + size, margin);

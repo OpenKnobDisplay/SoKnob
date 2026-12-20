@@ -15,7 +15,7 @@ msgstr ""
 msgid "%d %%"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/scr_opts.c components/soknob_ui/scr_standby.c
 msgid "%d %% · lädt"
 msgstr ""
 
@@ -385,6 +385,10 @@ msgstr ""
 
 #: components/soknob_ui/scr_status.c
 msgid "Gleiches WLAN wie die Lautsprecher?"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "Groß"
 msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
@@ -877,6 +881,10 @@ msgstr ""
 
 #: components/soknob_ui/scr_opts.c
 msgid "Surround-Pegel"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "Textgröße"
 msgstr ""
 
 #: components/soknob_ui/scr_opts.c

@@ -15,7 +15,7 @@ msgstr "  ·  ‹ › Switch room"
 msgid "%d %%"
 msgstr "%d %%"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/scr_opts.c components/soknob_ui/scr_standby.c
 msgid "%d %% · lädt"
 msgstr "%d %% · charging"
 
@@ -386,6 +386,10 @@ msgstr "Glass"
 #: components/soknob_ui/scr_status.c
 msgid "Gleiches WLAN wie die Lautsprecher?"
 msgstr "Same Wi-Fi as the speakers?"
+
+#: components/soknob_ui/scr_opts.c
+msgid "Groß"
+msgstr "Large"
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Gruppe"
@@ -878,6 +882,10 @@ msgstr "Surround"
 #: components/soknob_ui/scr_opts.c
 msgid "Surround-Pegel"
 msgstr "Surround level"
+
+#: components/soknob_ui/scr_opts.c
+msgid "Textgröße"
+msgstr "Text size"
 
 #: components/soknob_ui/scr_opts.c
 msgid "Tippen installiert"

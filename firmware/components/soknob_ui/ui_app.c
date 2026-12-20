@@ -34,6 +34,7 @@
 #define BATT_W       24   /* Gehäuse ohne Pluspol */
 #define BATT_H       12
 #define BATT_Y       9
+#define UPD_DOT      8    /* Punkt „Update bereit“ */
 #define BATT_COL_LOW lv_color_make(255, 90, 80)
 
 ui_ctx_t ui;
@@ -51,7 +52,7 @@ static float s_level = 0; /* angezeigte Helligkeit 0–1 (blendet beim Start wei
 static float s_accent[3]; /* gleitende Akzentfarbe */
 static char s_last_room[SK_UUID_LEN];
 static bool (*s_read_battery)(ui_battery_t *out); /* Gerät: AXP2101; NULL = kein Akku */
-static lv_obj_t *s_batt, *s_batt_fill;
+static lv_obj_t *s_batt, *s_batt_fill, *s_upd_dot; /* s_upd_dot: Update bereit (oben auf der Wiedergabe) */
 static ui_battery_view_t s_batt_view;
 static uint32_t s_batt_t;
 static bool s_batt_polled, s_batt_armed = true;
@@ -478,6 +479,12 @@ static void battery_create(void)
     lv_obj_set_size(s_batt_fill, 1, BATT_H - 8);
     lv_obj_set_hidden(s_batt_fill, true);
     lv_obj_set_hidden(s_batt, true);
+
+    s_upd_dot = ui_plain(lv_layer_top());
+    lv_obj_set_size(s_upd_dot, UPD_DOT, UPD_DOT);
+    lv_obj_set_style_radius(s_upd_dot, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_opa(s_upd_dot, LV_OPA_COVER, 0);
+    lv_obj_set_hidden(s_upd_dot, true);
 }
 
 static int s_batt_percent = 100; /* letzter Ladestand (100 ohne Akku oder ohne Messung) */
@@ -523,6 +530,20 @@ static void step_battery(uint32_t now)
     /* im Standby aus: steht sonst stundenlang an derselben Stelle (Einbrennen) */
     bool show = s_batt_view.show && !s_sleeping;
     if (lv_obj_is_hidden(s_batt) == show) lv_obj_set_hidden(s_batt, !show);
+}
+
+/* Update bereit: kleiner Punkt in der Akzentfarbe oben auf der Wiedergabe (rechts neben dem Akkusymbol,
+ * ohne Akkusymbol mittig), bis installiert ist. Im Standby aus (Einbrennen). */
+static void step_update_dot(void)
+{
+    bool show = scr_opts_update_ready() && !s_sleeping && ui_nav_screen() == SCR_NOW;
+    if (show) {
+        bool batt = !lv_obj_is_hidden(s_batt);
+        lv_obj_set_pos(s_upd_dot, batt ? UI_R + (BATT_W + 3) / 2 + 6 : UI_R - UPD_DOT / 2,
+                       BATT_Y + (BATT_H - UPD_DOT) / 2);
+        ui_bg(s_upd_dot, ui.accent);
+    }
+    if (lv_obj_is_hidden(s_upd_dot) == show) lv_obj_set_hidden(s_upd_dot, !show);
 }
 
 /* ------------------------------------------------------------------ Takt */
@@ -641,6 +662,7 @@ static void tick_cb(lv_timer_t *t)
     }
     step_power(now, dt);
     step_battery(now);
+    step_update_dot();
     scr_opts_ota_poll();
     ui_frames_tick(t0);
     /* ruhig, sobald das Bild im Standby steht (Helligkeit angekommen, keine Vorschau, kein Hinweis) */

@@ -112,6 +112,7 @@ static const int_field_t FIELDS[] = {
     {"transition", &ui_cfg.transition},
     {"design", &ui_cfg.design},
     {"accent", &ui_cfg.accent},
+    {"text_size", &ui_cfg.text_size},
     {"room_art", &ui_cfg.room_art},
     {"sort", &ui_cfg.sort},
     {"group_by_type", &ui_cfg.group_by_type},
@@ -366,6 +367,11 @@ static const lv_color_t ACCENTS[] = {
     LV_COLOR_MAKE(250, 204, 21),  /* Gelb */
 };
 #define N_ACCENTS ((int)(sizeof ACCENTS / sizeof ACCENTS[0]))
+
+int ui_text_px(int size)
+{
+    return ui_cfg.text_size ? (size * 115 + 50) / 100 : size;
+}
 
 lv_color_t ui_col_accent(void)
 {

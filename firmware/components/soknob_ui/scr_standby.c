@@ -26,6 +26,7 @@ static const char *const MONTHS[] = {N_("Jan."), N_("Feb."), N_("März"), N_("Ap
 static lv_obj_t *s_root, *s_face, *s_caption[2]; /* Vorschau in den Einstellungen */
 static lv_obj_t *s_digits[5], *s_date;            /* digital */
 static lv_obj_t *s_analog, *s_ticks[60], *s_hour, *s_min, *s_hub, *s_hub_hole, *s_day;
+static lv_obj_t *s_batt; /* Ladestand in %, nur mit Akku; wandert mit der Uhr, neu einmal pro Minute */
 static lv_point_precise_t s_hour_pts[2], s_min_pts[2];
 static int s_view = -1, s_last_minute = -1;
 
@@ -76,6 +77,8 @@ void scr_standby_create(lv_obj_t *parent)
     }
     s_date = ui_label(s_face, 19, UI_FONT_REGULAR, SOFT);
     ui_label_center(s_date, UI_R + 62, 42, false);
+    s_batt = ui_label(s_face, 17, UI_FONT_REGULAR, SOFT);
+    lv_obj_set_hidden(s_batt, true);
 
     /* analog: Minutenstriche, Zeiger, Nabe */
     s_analog = ui_plain(s_face);
@@ -146,6 +149,16 @@ static void draw(void)
     lv_obj_set_hidden(s_analog, !analog);
     for (int i = 0; i < 5; i++) lv_obj_set_hidden(s_digits[i], analog);
     lv_obj_set_hidden(s_date, analog);
+    /* Akku: digital unter dem Datum, analog über der Nabe (gegenüber dem Wochentag) */
+    ui_battery_t b;
+    bool batt = ui_battery_last(&b) && b.present;
+    lv_obj_set_hidden(s_batt, !batt);
+    if (batt) {
+        if (b.charging) snprintf(buf, sizeof buf, TR("%d %% · lädt"), b.percent);
+        else snprintf(buf, sizeof buf, "%d %%", b.percent);
+        ui_text(s_batt, buf);
+        ui_label_center(s_batt, analog ? UI_R - 104 : UI_R + 94, 42, false);
+    }
     if (analog) {
         lv_obj_set_hidden(s_hour, !valid);
         lv_obj_set_hidden(s_min, !valid);

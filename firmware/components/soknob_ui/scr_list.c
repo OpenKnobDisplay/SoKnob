@@ -292,6 +292,8 @@ void scr_list_carousel(const ui_listview_t *v, uint32_t now, float dt)
 
     char buf[160];
     int sel = l->sel;
+    ui_style_ptr(s_c_title, LV_STYLE_TEXT_FONT, ui_font(ui_text_px(25), UI_FONT_SEMIBOLD), 0); /* „Textgröße“ */
+    ui_style_ptr(s_c_sub, LV_STYLE_TEXT_FONT, ui_font(ui_text_px(16), UI_FONT_REGULAR), 0);
     ui_text(s_c_title, v->title_of(sel));
     ui_label_center(s_c_title, cy + 116, 42, true); /* Abstand zum Cover und zum Glasrahmen */
     ui_text(s_c_sub, v->sub_of(sel, buf, sizeof buf));
@@ -436,8 +438,8 @@ void scr_list_rows(const ui_listview_t *v, uint32_t now, float dt)
         alpha *= fade;
         bool playing = v->playing && v->playing(i);
         int32_t tx = v->tile ? x0 + size + 16 : x0 + 4, maxw = right - tx - (playing ? 26 : 6);
-        ui_style_ptr(r->title, LV_STYLE_TEXT_FONT, ui_font(step_size(21 * scale, 14), UI_FONT_SEMIBOLD), 0);
-        ui_style_ptr(r->sub, LV_STYLE_TEXT_FONT, ui_font(step_size(15 * scale, 12), UI_FONT_REGULAR), 0);
+        ui_style_ptr(r->title, LV_STYLE_TEXT_FONT, ui_font(step_size(ui_text_px(21) * scale, 14), UI_FONT_SEMIBOLD), 0);
+        ui_style_ptr(r->sub, LV_STYLE_TEXT_FONT, ui_font(step_size(ui_text_px(15) * scale, 12), UI_FONT_REGULAR), 0);
         char buf[160];
         ui_text(r->title, v->title_of(i));
         ui_text(r->sub, v->sub_of(i, buf, sizeof buf));

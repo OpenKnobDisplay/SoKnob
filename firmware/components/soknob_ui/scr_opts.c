@@ -47,7 +47,7 @@ enum {
     /* Einstellungen */
     O_BRIGHTNESS = 1, O_ROTATION, O_MAX_VOLUME, O_DIM, O_SLEEP, O_STANDBY, O_STANDBY_BRIGHT, O_OFF, O_VIEW,
     O_TRANSITION, O_DESIGN, O_ACCENT, O_ROOM_ART, O_ORIENT, O_LINK, O_LANGUAGE, O_SPOTIFY, O_WIFI, O_DEBUG,
-    O_RESET, O_VERSION, O_UPDATE, O_BATTERY,
+    O_RESET, O_VERSION, O_UPDATE, O_BATTERY, O_TEXT_SIZE,
     /* Musikoptionen */
     O_SORT, O_GROUP_TYPE, O_SHOW_RECENT, O_SHOW_FAVS, O_TRACK_STYLE, O_SHUFFLE, O_REPEAT,
     /* Klang: O_SOUND + sk_sound_key_t */
@@ -162,6 +162,11 @@ void scr_opts_ota_poll(void)
 const char *scr_opts_version(void)
 {
     return s_version;
+}
+
+bool scr_opts_update_ready(void)
+{
+    return s_ota_start && s_ota.state == UI_OTA_AVAILABLE;
 }
 
 bool scr_opts_ota_running(void)
@@ -284,6 +289,7 @@ int ui_opt_get(const ui_opt_t *o)
     case O_TRANSITION: return ui_cfg.transition;
     case O_DESIGN: return ui_cfg.design;
     case O_ACCENT: return ui_cfg.accent;
+    case O_TEXT_SIZE: return ui_cfg.text_size;
     case O_ROOM_ART: return ui_cfg.room_art;
     case O_LINK: return ui.st.link;
     case O_SPOTIFY: return ui.sp.status;
@@ -330,6 +336,7 @@ void ui_opt_set(const ui_opt_t *o, int v)
     case O_TRANSITION: cfg = &ui_cfg.transition; break;
     case O_DESIGN: cfg = &ui_cfg.design; break;
     case O_ACCENT: cfg = &ui_cfg.accent; break;
+    case O_TEXT_SIZE: cfg = &ui_cfg.text_size; break;
     case O_ROOM_ART: cfg = &ui_cfg.room_art; break;
     case O_LINK: return; /* nur Anzeige */
     case O_SPOTIFY: return; /* Antippen öffnet die Anmeldung (scr_opts_tap) */
@@ -683,6 +690,7 @@ static const char *const TRANS_L[] = {N_("3D-Würfel"), N_("Schieben")};
 static const int LANG_V[MAX_LANGS] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
 static const char *LANG_L[MAX_LANGS]; /* Sprachnamen in der eigenen Sprache, aus den Sprachdateien */
 static const char *const DESIGN_L[] = {N_("Klassisch"), N_("Glas")};
+static const char *const TEXTSIZE_L[] = {N_("Normal"), N_("Groß")};
 static const int ACCENT_V[] = {0, 1, 2, 3, 4, 5, 6, 7}; /* 0 = aus dem Cover, sonst ACCENTS in ui_settings.c */
 static const char *const ACCENT_L[] = {N_("Aus Cover"), N_("Grün"), N_("Blau"), N_("Violett"),
                                        N_("Pink"), N_("Rot"), N_("Orange"), N_("Gelb")};
@@ -723,6 +731,7 @@ static ui_opt_t SETTINGS[] = { /* nicht const: Zahl der Sprachen steht erst zur 
     {O_LANGUAGE, N_("Sprache"), OPT_CHOICE, 0, 0, 1, LANG_V, LANG_L, 1, NULL}, /* n_values: init_languages() */
     {O_DESIGN, N_("Design"), CHOICE(TWO_V, DESIGN_L), NULL},
     {O_ACCENT, N_("Akzentfarbe"), CHOICE(ACCENT_V, ACCENT_L), NULL},
+    {O_TEXT_SIZE, N_("Textgröße"), CHOICE(TWO_V, TEXTSIZE_L), NULL}, /* Titel und Listen (ui_text_px) */
     {O_ROOM_ART, N_("Raumdarstellung"), CHOICE(TWO_V, ROOMART_L), NULL},
     {O_SORT, N_("Reihenfolge"), CHOICE(TWO_V, SORT_L), NULL}, /* Musikauswahl */
     {O_GROUP_TYPE, N_("Nach Typ gruppieren"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL},
@@ -777,16 +786,30 @@ static bool battery_only(int id)
     return id == O_BATTERY || id == O_OFF;
 }
 
+/* Liegt ein Update bereit, steht „Update“ ganz oben (nach „Akku“), damit es beim Öffnen auffällt.
+ * Umgestellt wird nur, solange die Einstellungen nicht offen sind (sonst spränge die Liste). */
+static bool update_first(void)
+{
+    static bool first;
+    if (ui_nav_screen() != SCR_SETTINGS) first = scr_opts_update_ready();
+    return first;
+}
+
 static const ui_opt_t *settings_shown(int *n)
 {
-    if (battery_seen()) {
-        *n = N_SETTINGS;
-        return SETTINGS;
-    }
     static ui_opt_t shown[N_SETTINGS];
+    bool bat = battery_seen(), upd = update_first();
     int k = 0;
     for (int i = 0; i < N_SETTINGS; i++) {
-        if (!battery_only(SETTINGS[i].id)) shown[k++] = SETTINGS[i];
+        const ui_opt_t *o = &SETTINGS[i];
+        if ((!bat && battery_only(o->id)) || (upd && o->id == O_UPDATE)) continue;
+        shown[k++] = *o;
+        if (upd && o->id == O_BATTERY) shown[k++] = SETTINGS[N_SETTINGS - 1]; /* Update gleich dahinter */
+    }
+    if (upd && !bat) { /* ohne Akku ganz vorn */
+        memmove(shown + 1, shown, (size_t)k * sizeof shown[0]);
+        shown[0] = SETTINGS[N_SETTINGS - 1];
+        k++;
     }
     *n = k;
     return shown;

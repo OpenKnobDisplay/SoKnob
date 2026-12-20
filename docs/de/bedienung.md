@@ -86,6 +86,7 @@ Design Klassisch:
 | Ansicht in diesem Raum | Cover oder Titel |
 | Wechsel ↑↓ | 3D-Würfel oder Schieben |
 | Sprache, Design, Akzentfarbe | Deutsch/Englisch; Klassisch oder Glas; Farbe aus dem Cover oder fest (Grün, Blau, Violett, Pink, Rot, Orange, Gelb) |
+| Textgröße | Normal oder Groß (Titel und Listen) |
 | Raumdarstellung | gezeichnete Geräte oder Kacheln |
 | Reihenfolge, Nach Typ gruppieren, Zuletzt gespielt, Favoriten, Titellisten | Musikauswahl |
 | Spotify, WLAN | Anmeldung bzw. WLAN-Einrichtung starten |
@@ -93,12 +94,13 @@ Design Klassisch:
 | Verbindung | Events oder Abfragen (nur Anzeige) |
 | Debug | Bildrate und Auslastung anzeigen, ausführliches Log |
 | Werkseinstellungen | alles löschen (zweimal tippen) |
-| Version, Update | laufende Version; nach Updates suchen und installieren |
+| Version, Update | laufende Version; nach Updates suchen und installieren. Nach dem Start wird einmal gesucht; liegt eine neue Version bereit, steht „Update“ oben in der Liste und ein Punkt in der Akzentfarbe oben auf der Wiedergabe |
 
 ## Standby und Energie
 
 - Nach der eingestellten Zeit wird das Display dunkel oder zeigt eine schlanke Uhr. Sie wandert jede
-  Minute ein paar Pixel (Schutz gegen Einbrennen am AMOLED). Die erste Bedienung weckt nur.
+  Minute ein paar Pixel (Schutz gegen Einbrennen am AMOLED). Mit Akku steht der Ladestand in Prozent dabei
+  (einmal pro Minute aktualisiert). Die erste Bedienung weckt nur.
 - **Ausschalten im Akkubetrieb:** Läuft im Standby lange im eigenen Raum keine Musik, schaltet das Gerät
   ganz aus. Die Gehäusetaste schaltet es wieder ein (Neustart, die Einstellungen bleiben). Am USB bleibt es an.
 - Ungenutzte Bauteile (Verstärker, Audio-Chips) sind immer aus; „Display aus“ legt auch das Panel schlafen.

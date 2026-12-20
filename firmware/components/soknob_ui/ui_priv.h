@@ -201,6 +201,7 @@ typedef struct {
     int transition;    /* 0 Würfel, 1 Schieben (vertikale Wechsel) */
     int design;        /* 0 Klassisch, 1 Glas */
     int accent;        /* 0 aus Cover, sonst feste Farbe (ui_col_accent: 1 Grün, 2 Blau …) */
+    int text_size;     /* 0 Normal, 1 Groß (Titel und Listen, ui_text_px) */
     int room_art;      /* 0 Geräte, 1 Kacheln */
     int sort;          /* 0 wie Sonos, 1 A–Z */
     int group_by_type; /* Favoriten nach Typ gruppieren */
@@ -460,6 +461,9 @@ void scr_opts_system_init(const char *version, void (*factory_reset)(void), void
                           void (*ota_start)(bool install));
 void scr_opts_ota_poll(void); /* Update-Zustand abholen (UI-Takt) */
 bool scr_opts_ota_running(void); /* Update lädt oder startet gleich neu */
+bool scr_opts_update_ready(void); /* neuere Version gefunden, noch nicht installiert */
+/** Schriftgröße für Titel und Listen nach der Einstellung „Textgröße“ (Groß: +15 %). */
+int ui_text_px(int size);
 const char *scr_opts_version(void); /* Version der Firmware, NULL = Simulator */
 #define UI_HOME_AFTER_MS 30000 /* ohne Bedienung zurück zur Wiedergabe (HOME_AFTER_SEC im Emulator) */
 #define UI_UPDATE_MIN_BATTERY 30 /* % Akku, ab denen ohne USB ein Update startet */
