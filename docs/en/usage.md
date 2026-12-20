@@ -104,6 +104,9 @@ Classic design:
 - After the set time the display goes dark or shows a slim clock. It moves a few pixels every minute
   (AMOLED burn-in protection). With a battery, the charge level in percent is shown too (updated once a
   minute). The first input only wakes the device.
+- **Wi-Fi on battery:** if no music plays in the device's own room in standby, the device switches the radio
+  chip off completely after 30 s. When woken it is back on the network within a few seconds ("Connecting to
+  Wi-Fi …"). While music plays, Wi-Fi stays on.
 - **Power off on battery:** if no music plays in the device's own room for a long time in standby, the
   device switches off completely. The case button switches it on again (restart, settings are kept). On USB
   it stays on.

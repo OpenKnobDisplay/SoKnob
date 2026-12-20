@@ -467,6 +467,7 @@ void app_main(void)
         .version = esp_app_get_description()->version, /* aus git describe beim Bauen */
         .factory_reset = factory_reset,
         .power_save = power_save,
+        .radio_off = sk_net_pause, /* Funkchip im Standby ganz aus (sk_wifi.c drv_radio) */
         .save_on_usb = SAVE_ON_USB,
         .power_off = power_off,
         .restart = esp_restart,

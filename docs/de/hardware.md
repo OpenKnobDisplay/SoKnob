@@ -15,8 +15,8 @@ Board-Beschreibung von Waveshare (Komponente `waveshare_boards`) und eigenen Mes
 | Drehring | zwei getrennte Taster | GPIO20 (rechts), GPIO21 (links), 2 ms Entprellung |
 | Gehäusetaste | – | GPIO2, gedrückt HIGH; der Power-Chip schaltet nach 6 s hart aus |
 | Power/Akku | AXP2101 | I²C 0x34 (Bus des Touch); Ladestand, USB, Ausschalten |
-| WLAN | ESP32 als Funk-Coprozessor | über esp-extconn; **nur 2,4 GHz**, kein Modem-Sleep |
-| Uhr, Lage | PCF85063 (RTC), QMI8658 (IMU) | noch nicht genutzt (Uhrzeit kommt per SNTP) |
+| WLAN | ESP32 als Funk-Coprozessor | über esp-extconn (eigene Kopie); **nur 2,4 GHz**, kein Modem-Sleep; im Standby ganz aus |
+| Uhr, Lage | PCF85063 (RTC), QMI8658 (IMU) | RTC ungenutzt (Uhrzeit per SNTP, läuft im Standby weiter); IMU weckt beim Anheben (Interrupt) |
 | Vibration | Vibrationsmotor | kurze Impulse als Rückmeldung; vorerst aus (menuconfig „Vibrationsmotor“), weil viele Impulse beim langen Drehen zum Absturz führten |
 | Konsole | USB-UART CH343 | 115200 Baud, GPIO37/38; am Mac `/dev/cu.usbmodem…` |
 
@@ -53,8 +53,12 @@ optionale Akku ist davon nicht betroffen.
   einmal pro Minute.
 - Display aus: Panel nach 2 s im Schlafmodus (Befehl SLPIN). Verstärker (GPIO53) und Audio-Chips ES8389/ES7210
   werden beim Start stillgelegt.
-- Akkubetrieb: nach einstellbarer Zeit ohne Musik im eigenen Raum ganz aus (AXP2101). Ein eigener Tiefschlaf
-  (WLAN aus, Prozessor an) sparte zu wenig (~130 mA) und wurde entfernt.
+- Akkubetrieb, Standby: Takt 100 MHz (Uhr) bzw. 40 MHz (Display aus), WLAN im Funk-Sparmodus. 30 s nach dem
+  Ende der Musik im eigenen Raum hält der P4 den Funkchip über dessen Enable-Pin (GPIO54) im Reset; das war
+  der größte Verbraucher (am USB gemessen 20–50 mA → unter 10 mA). Beim Wecken startet er neu (~1,5 s, eigene
+  Kopie von esp-extconn, siehe `components/esp-extconn/SOKNOB.md`), dann direkt zum letzten Access Point und
+  zur letzten IP (~1,5 s).
+- Akkubetrieb: nach einstellbarer Zeit ohne Musik im eigenen Raum ganz aus (AXP2101).
 - Offen: Light-Sleep des Prozessors, Display-Datenstrom anhalten.
 
 ## Flashen und Logs

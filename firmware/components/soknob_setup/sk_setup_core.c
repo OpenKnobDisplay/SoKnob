@@ -321,6 +321,7 @@ const char *sk_net_state_name(sk_net_state_t s)
     case SK_NET_SETUP:      return "setup";
     case SK_NET_TESTING:    return "testing";
     case SK_NET_DONE:       return "done";
+    case SK_NET_PAUSED:     return "paused";
     }
     return "?";
 }
@@ -520,6 +521,22 @@ unsigned sk_net_step(sk_net_t *m, const sk_net_ev_t *ev)
         m->ap_open = false;
         m->ap_retry_pending = true;
         m->ap_retry_at_ms = now + SK_NET_AP_RETRY_MS;
+        break;
+
+    case SK_EV_PAUSE:
+        if (m->state != SK_NET_CONNECTING && m->state != SK_NET_CONNECTED) break;
+        a |= SK_ACT_STA_STOP | SK_ACT_RADIO_OFF;
+        m->sta_up = false;
+        m->failing = false;
+        m->retry_pending = false;
+        enter(m, SK_NET_PAUSED, now);
+        break;
+
+    case SK_EV_RESUME:
+        if (m->state != SK_NET_PAUSED) break;
+        a |= SK_ACT_RADIO_ON | SK_ACT_CONNECT_SAVED;
+        m->retry_ms = SK_NET_RETRY_MIN_MS;
+        enter(m, SK_NET_CONNECTING, now);
         break;
 
     case SK_EV_TICK:

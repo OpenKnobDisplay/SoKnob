@@ -80,6 +80,10 @@ typedef struct {
      * auch, wenn im Standby USB ein- oder ausgesteckt wird. Im LVGL-Task, kurz halten. Gerät:
      * Funk-Sparmodus. NULL = nichts zu tun. */
     void (*power_save)(bool on);
+    /* Funkchip ganz aus (true) bzw. wieder an (false): beim Sparen, sobald im Raum UI_RADIO_OFF_MS lang
+     * keine Musik lief; Wecken schaltet ihn an. Im LVGL-Task, kurz halten (Gerät: sk_net_pause, das
+     * eigentliche Schalten läuft im WLAN-Thread). NULL = nichts zu tun. */
+    void (*radio_off)(bool off);
     bool save_on_usb; /* Entwicklung: Sparen auch am USB (zum Messen); sonst nur im Akkubetrieb */
     /* Knopf halten → Menü: Gerät ausschalten bzw. neu starten (Einstellungen sind vorher gespeichert).
      * NULL = nicht möglich (Simulator). */

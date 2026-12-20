@@ -25,6 +25,9 @@ with a release installed update over Wi-Fi (Settings → Update).
   40 MHz with the display off (roughly a third less standby current).
 - Without Wi-Fi the start screen says "Connecting to Wi-Fi …" instead of "No speakers found" or "No
   reachable room"; the speaker search starts as soon as Wi-Fi is connected.
+- On battery power in standby, the Wi-Fi chip is switched off completely 30 s after the music in the
+  device's own room stops (it was the largest standby consumer). Waking brings it back within a few seconds;
+  while music plays, Wi-Fi stays on. The automatic power-off still counts from the end of the music.
 
 ### Fixed
 - No white flash of the display at startup: the panel now starts dark and lights up with the first image.

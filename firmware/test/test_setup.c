@@ -227,6 +227,29 @@ TEST(flow_saved_retry)
     CHECK_INT(step(&m, SK_EV_TICK, 0, 10000), SK_ACT_CONNECT_SAVED);
 }
 
+TEST(flow_pause_resume)
+{
+    sk_net_t m = {0};
+    step(&m, SK_EV_BOOT, 1, 0);
+    step(&m, SK_EV_GOT_IP, 0, 1000);
+    CHECK_INT(step(&m, SK_EV_PAUSE, 0, 2000), SK_ACT_STA_STOP | SK_ACT_RADIO_OFF);
+    CHECK_INT(m.state, SK_NET_PAUSED);
+    /* Trennen und lange Zeit: kein Wiederholen, kein Hotspot */
+    CHECK_INT(step(&m, SK_EV_DISCONNECTED, SK_NET_ERR_TIMEOUT, 2100), 0);
+    CHECK_INT(step(&m, SK_EV_TICK, 0, 2000 + 2 * SK_NET_AUTO_SETUP_MS), 0);
+    CHECK_INT(m.state, SK_NET_PAUSED);
+    CHECK_INT(step(&m, SK_EV_RESUME, 0, 400000), SK_ACT_RADIO_ON | SK_ACT_CONNECT_SAVED);
+    CHECK_INT(m.state, SK_NET_CONNECTING);
+    CHECK_INT(step(&m, SK_EV_GOT_IP, 0, 403000), 0);
+    CHECK_INT(m.state, SK_NET_CONNECTED);
+    /* in der Einrichtung: Pause ohne Wirkung */
+    sk_net_t s2 = {0};
+    step(&s2, SK_EV_BOOT, 0, 0);
+    CHECK_INT(step(&s2, SK_EV_PAUSE, 0, 100), 0);
+    CHECK_INT(s2.state, SK_NET_SETUP);
+    CHECK_INT(step(&s2, SK_EV_RESUME, 0, 200), 0);
+}
+
 TEST(flow_wrong_password)
 {
     sk_net_t m = {0};
@@ -347,6 +370,7 @@ int main(void)
     RUN(http_parse_requests);
     RUN(flow_first_setup);
     RUN(flow_saved_retry);
+    RUN(flow_pause_resume);
     RUN(flow_wrong_password);
     RUN(flow_test_timeout);
     RUN(flow_auto_setup_and_phone_pause);

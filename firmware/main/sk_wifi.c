@@ -35,6 +35,7 @@
 #include "esp_pthread.h"
 #include "esp_random.h"
 #include "esp_system.h"
+#include "esp_timer.h"
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
@@ -446,6 +447,40 @@ static void roam_task(void *arg)
     }
 }
 
+/* Standby (sk_net_pause, WLAN-Thread): Funkchip ganz aus, über seinen Enable-Pin im Reset (stromlos;
+ * gemessen ~20–50 mA weniger am USB). Wieder an: Chip neu starten und Firmware laden (~1,5 s), danach
+ * verbindet sk_net. esp-extconn kann das erst in der eigenen Kopie (components/esp-extconn). */
+static bool s_radio_off;
+
+static void drv_radio(bool on)
+{
+    if (!on) {
+        if (s_radio_off) return;
+        s_sta_busy = false;
+        esp_wifi_stop();
+        esp_extconn_power_off();
+        s_radio_off = true;
+        ESP_LOGW(TAG, "Funkchip aus (Standby)");
+        return;
+    }
+    if (!s_radio_off) return;
+    int64_t t0 = esp_timer_get_time();
+    esp_err_t err = ESP_FAIL;
+    for (int i = 0; i < 3 && err != ESP_OK; i++) {
+        err = esp_extconn_restart();
+        if (err != ESP_OK) ESP_LOGW(TAG, "Funkchip startet nicht (Versuch %d)", i + 1);
+    }
+    if (err != ESP_OK) {
+        /* Rückfall: ohne Funk wäre das Gerät nutzlos; ein Neustart bringt ihn sicher hoch */
+        ESP_LOGE(TAG, "Funkchip startet nicht – Neustart");
+        vTaskDelay(pdMS_TO_TICKS(200));
+        esp_restart();
+    }
+    s_radio_off = false;
+    err = esp_wifi_start();
+    ESP_LOGW(TAG, "Funkchip an nach %lld ms (%s)", (esp_timer_get_time() - t0) / 1000, esp_err_to_name(err));
+}
+
 static const sk_net_driver_t DRIVER = {
     .load = drv_load,
     .save = drv_save,
@@ -458,6 +493,7 @@ static const sk_net_driver_t DRIVER = {
     .random = drv_random,
     .device_id = drv_device_id,
     .link_info = drv_link_info,
+    .radio = drv_radio,
 };
 
 /* ------------------------------------------------------------------ Ereignisse */

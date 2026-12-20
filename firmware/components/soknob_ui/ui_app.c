@@ -233,6 +233,15 @@ static void update_power_save(void);
  * zog noch ~130 mA und sparte gegenüber „Display aus“ kaum (Messung 20.12.). */
 static uint32_t s_quiet_t; /* zuletzt Bedienung oder Musik */
 
+/* Beim Sparen den Funkchip ganz abschalten (~20–50 mA), sobald im Raum so lange keine Musik lief. Solange
+ * Musik läuft, bleibt er an: Nur so erfährt das Gerät, wann sie endet (Ausschalten nach off_after). Ohne
+ * Funk ändert sich room_playing nicht mehr, die Zeit bis zum Ausschalten läuft also einfach weiter. */
+#define UI_RADIO_OFF_MS 30000
+static void (*s_radio_off)(bool off);
+static bool s_saving_now;   /* update_power_save: gerade wird gespart */
+static uint32_t s_radio_t;  /* zuletzt nicht gespart oder Musik */
+static bool s_radio_is_off;
+
 /* Menü des Knopfs (ui_input_button): 0 = ausschalten, 1 = neu starten */
 static void power_action(int arg)
 {
@@ -407,6 +416,7 @@ static void update_power_save(void)
 {
     static bool saving;
     bool want = s_sleeping && (s_on_battery || s_save_on_usb);
+    s_saving_now = want;
     if (want == saving || !s_power_save) return;
     saving = want;
     s_power_save(want);
@@ -422,8 +432,19 @@ int *ui_standby_cfg(void)
     return s_on_battery ? &ui_cfg.standby_battery : &ui_cfg.standby;
 }
 
+static void step_radio(uint32_t now)
+{
+    if (!s_saving_now || ui.st.room_playing) s_radio_t = now;
+    bool off = s_saving_now && lv_tick_diff(now, s_radio_t) >= UI_RADIO_OFF_MS;
+    if (off == s_radio_is_off || !s_radio_off) return;
+    s_radio_is_off = off;
+    printf("[ui] Funkchip %s\n", off ? "aus (Standby ohne Musik)" : "an");
+    s_radio_off(off);
+}
+
 static void step_off(uint32_t now)
 {
+    step_radio(now);
     if (!s_sleeping || ui.st.room_playing) s_quiet_t = now;
     /* Aus zieht fast nichts; Einschalten mit der Gehäusetaste startet neu (Einstellungen bleiben) */
     if (s_sleeping && ui_cfg.off_after && on_battery() && s_power_off &&
@@ -724,6 +745,7 @@ bool ui_init(const ui_config_t *cfg)
     s_power_off = cfg->power_off;
     s_restart = cfg->restart;
     s_power_save = cfg->power_save;
+    s_radio_off = cfg->radio_off;
     s_save_on_usb = cfg->save_on_usb;
     scr_opts_rotation_init(cfg->rotation, cfg->set_rotation);
     scr_opts_system_init(cfg->version, cfg->factory_reset, cfg->ota_status, cfg->ota_start);

@@ -15,8 +15,8 @@ board description (component `waveshare_boards`) and our own measurements on the
 | Rotary ring | two separate switches | GPIO20 (right), GPIO21 (left), 2 ms debounce |
 | Case button | – | GPIO2, HIGH when pressed; the power chip switches off hard after 6 s |
 | Power/battery | AXP2101 | I²C 0x34 (touch bus); charge level, USB, power off |
-| Wi-Fi | ESP32 as radio coprocessor | via esp-extconn; **2.4 GHz only**, no modem sleep |
-| Clock, motion | PCF85063 (RTC), QMI8658 (IMU) | not used yet (time comes via SNTP) |
+| Wi-Fi | ESP32 as radio coprocessor | via esp-extconn (own copy); **2.4 GHz only**, no modem sleep; fully off in standby |
+| Clock, motion | PCF85063 (RTC), QMI8658 (IMU) | RTC unused (time via SNTP, keeps running in standby); the IMU wakes the device when lifted (interrupt) |
 | Vibration | vibration motor | short pulses as feedback; off for now (menuconfig "Vibrationsmotor"), because many pulses during long turning crashed the device |
 | Console | USB-UART CH343 | 115200 baud, GPIO37/38; on a Mac `/dev/cu.usbmodem…` |
 
@@ -51,8 +51,12 @@ affected.
 - Standby: tasks wait for events, rendering and touch run slower, speaker discovery only once a minute.
 - Display off: panel in sleep mode after 2 s (SLPIN command). Amplifier (GPIO53) and the ES8389/ES7210 audio
   chips are shut down at start.
+- Battery power, standby: 100 MHz clock (clock face) or 40 MHz (display off), Wi-Fi power save. 30 s after the
+  music in the device's own room stops, the P4 holds the radio chip in reset via its enable pin (GPIO54); it was
+  the largest consumer (measured on USB: 20–50 mA → below 10 mA). On wake it restarts (~1.5 s, own copy of
+  esp-extconn, see `components/esp-extconn/SOKNOB.md`), then connects straight to the last access point and IP
+  (~1.5 s).
 - Battery power: switches off completely (AXP2101) after a set time without music in the device's own room.
-  A separate deep sleep (Wi-Fi off, processor on) saved too little (~130 mA) and was removed.
 - Open: processor light sleep, stopping the display data stream.
 
 ## Flashing and logs

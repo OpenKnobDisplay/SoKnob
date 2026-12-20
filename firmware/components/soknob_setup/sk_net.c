@@ -76,6 +76,11 @@ void sk_net_forget(void)
     sk_net_event(SK_EV_FORGET, 0);
 }
 
+void sk_net_pause(bool pause)
+{
+    sk_net_event(pause ? SK_EV_PAUSE : SK_EV_RESUME, 0);
+}
+
 bool sk_net_submit(const sk_wifi_creds_t *c)
 {
     pthread_mutex_lock(&s_lock);
@@ -180,6 +185,14 @@ static void run(unsigned a)
     const sk_net_driver_t *d = s_cfg.drv;
     sk_wifi_creds_t c;
     if (a & SK_ACT_STA_STOP) d->sta_stop();
+    if ((a & SK_ACT_RADIO_OFF) && d->radio) {
+        d->radio(false);
+        printf("[wlan] Funk aus (Standby)\n");
+    }
+    if ((a & SK_ACT_RADIO_ON) && d->radio) {
+        d->radio(true);
+        printf("[wlan] Funk an\n");
+    }
     if (a & SK_ACT_ERASE) {
         d->erase();
         pthread_mutex_lock(&s_lock);
@@ -294,7 +307,7 @@ static void *net_main(void *arg)
             poll_link();
         }
         pthread_mutex_lock(&s_lock);
-        bool calm = s_m.state == SK_NET_CONNECTED && !s_m.ap_open;
+        bool calm = (s_m.state == SK_NET_CONNECTED || s_m.state == SK_NET_PAUSED) && !s_m.ap_open;
         if (s_qlen == 0) sk_cond_wait_ms(&s_ev_cond, &s_lock, calm ? CALM_MS : LOOP_MS);
         pthread_mutex_unlock(&s_lock);
     }

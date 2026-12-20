@@ -103,6 +103,9 @@ Design Klassisch:
 - Nach der eingestellten Zeit wird das Display dunkel oder zeigt eine schlanke Uhr. Sie wandert jede
   Minute ein paar Pixel (Schutz gegen Einbrennen am AMOLED). Mit Akku steht der Ladestand in Prozent dabei
   (einmal pro Minute aktualisiert). Die erste Bedienung weckt nur.
+- **WLAN im Akkubetrieb:** Läuft im Standby im eigenen Raum keine Musik, schaltet das Gerät nach 30 s den
+  Funkchip ganz ab. Beim Wecken ist es nach wenigen Sekunden wieder im Netz („Verbinde mit WLAN …“). Solange
+  Musik läuft, bleibt das WLAN an.
 - **Ausschalten im Akkubetrieb:** Läuft im Standby lange im eigenen Raum keine Musik, schaltet das Gerät
   ganz aus. Die Gehäusetaste schaltet es wieder ein (Neustart, die Einstellungen bleiben). Am USB bleibt es an.
 - Ungenutzte Bauteile (Verstärker, Audio-Chips) sind immer aus; „Display aus“ legt auch das Panel schlafen.
