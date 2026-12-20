@@ -32,6 +32,7 @@
 #include "sk_power.h"
 #include "sk_imu.h"
 #include "sk_periph.h"
+#include "sk_pm.h"
 #include "sk_powerlog.h"
 #include "sk_profile.h"
 #include "sk_setup.h"
@@ -416,6 +417,13 @@ static void alloc_failed(size_t size, uint32_t caps, const char *function_name)
     esp_backtrace_print(12);
 }
 
+/* UI: Sparen im Standby an/aus (nur Akkubetrieb, mit SOKNOB_SAVE_ON_USB auch am USB) */
+static void power_save(bool on)
+{
+    sk_wifi_power_save(on);
+    sk_pm_set_saving(on); /* Takt sinkt erst, wenn auch das Panel schläft */
+}
+
 void app_main(void)
 {
     /* auch im Release-Log; die Prüfsumme des Programms ordnet einen Entwicklungsstand eindeutig zu */
@@ -424,6 +432,7 @@ void app_main(void)
     ESP_LOGW(TAG, "SoKnob %s (%s) startet", esp_app_get_description()->version, elf);
     sk_http_set_version(esp_app_get_description()->version); /* Kennung „SoKnob/<version>“ für alle Anfragen */
     heap_caps_register_failed_alloc_callback(alloc_failed);
+    sk_pm_init(); /* Takt fest auf voll, bis der Standby ihn senkt */
     ESP_ERROR_CHECK(sk_board_init());
     lv_display_t *disp = sk_board_display_start();
     if (!disp) {
@@ -457,7 +466,7 @@ void app_main(void)
         .set_rotation = sk_board_set_rotation_and_restart,
         .version = esp_app_get_description()->version, /* aus git describe beim Bauen */
         .factory_reset = factory_reset,
-        .power_save = sk_wifi_power_save,
+        .power_save = power_save,
         .save_on_usb = SAVE_ON_USB,
         .power_off = power_off,
         .restart = esp_restart,

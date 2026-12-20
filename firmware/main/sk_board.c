@@ -8,6 +8,7 @@
  * einrichten, Display registrieren, dann „lcd_touch“ als Eingabegerät, zuletzt den LVGL-Task starten.
  */
 #include "sk_board.h"
+#include "sk_pm.h"
 
 #include <stdio.h>
 
@@ -250,7 +251,9 @@ static void panel_sleep(bool sleep)
     if (sleep) {
         esp_lcd_panel_io_tx_param(s_lcd->io_handle, LCD_CMD_DISPOFF, NULL, 0);
         esp_lcd_panel_io_tx_param(s_lcd->io_handle, LCD_CMD_SLPIN, NULL, 0);
+        sk_pm_panel_asleep(true); /* jetzt darf der Takt sinken (Standby, Akku) */
     } else {
+        sk_pm_panel_asleep(false); /* voller Takt, bevor das Panel wieder Bilder zeigt */
         esp_lcd_panel_io_tx_param(s_lcd->io_handle, LCD_CMD_SLPOUT, NULL, 0);
         vTaskDelay(pdMS_TO_TICKS(120)); /* Panel braucht nach Sleep Out 120 ms */
         esp_lcd_panel_io_tx_param(s_lcd->io_handle, LCD_CMD_DISPON, NULL, 0);

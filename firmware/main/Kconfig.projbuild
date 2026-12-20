@@ -159,11 +159,20 @@ menu "SoKnob"
             (WIFI_PS_MIN_MODEM); bei Bedienung ist er wieder ganz wach. Spart Strom, Meldungen der
             Lautsprecher kommen im Standby etwas später an.
 
+    config SOKNOB_PM_STANDBY
+        bool "Takt im Standby senken (Display aus)"
+        depends on PM_ENABLE
+        default y
+        help
+            Schläft das Panel im Standby (Display aus), laufen die Kerne mit 40 statt 400 MHz;
+            vor dem Wecken des Panels wieder mit vollem Takt. Wie der Funk-Sparmodus nur im
+            Akkubetrieb (bzw. mit SOKNOB_SAVE_ON_USB). Braucht Power-Management (PM_ENABLE).
+
     config SOKNOB_SAVE_ON_USB
         bool "Sparmaßnahmen auch am USB (Entwicklung, Messen)"
         default n
         help
-            Die Sparmaßnahmen im Standby (Funk-Sparmodus) gelten sonst nur im Akkubetrieb. Mit
+            Die Sparmaßnahmen im Standby (Funk-Sparmodus, Takt) gelten sonst nur im Akkubetrieb. Mit
             dieser Option auch am USB, damit sie sich am USB-Messgerät prüfen lassen. Im Release aus.
 
     config SOKNOB_POWERLOG

@@ -5,7 +5,7 @@
 # erzeugt daraus beim Konfigurieren C-Tabellen; sk_board.c greift über Gerätenamen darauf zu.
 
 set(SK_BOARD_NAME "esp32_p4_knob_touch_amoled_1_75")
-set(main_srcs main.c sk_board.c sk_button.c sk_imu.c sk_irqwatch.c sk_jpeg.c sk_knob.c sk_lv_mem.c sk_ota.c sk_periph.c sk_plog.c sk_power.c sk_powerlog.c sk_profile.c sk_realloc.c sk_settings.c
+set(main_srcs main.c sk_board.c sk_button.c sk_imu.c sk_irqwatch.c sk_jpeg.c sk_knob.c sk_lv_mem.c sk_ota.c sk_periph.c sk_plog.c sk_pm.c sk_power.c sk_powerlog.c sk_profile.c sk_realloc.c sk_settings.c
               sk_time.c sk_wifi.c)
 set(main_includes .)
 
@@ -51,7 +51,7 @@ idf_component_register(
   REQUIRES esp_board_manager esp_codec_dev esp_lcd esp_lcd_touch esp_lvgl_adapter
            esp_driver_i2c esp_driver_i2s lvgl soknob_ui soknob_sonos soknob_setup
   PRIV_REQUIRES esp_lcd_co5300 esp_lcd_touch_cst9217 esp-extconn esp_wifi esp_netif esp_event
-                nvs_flash esp_timer pthread app_update esp_app_format esp_https_ota esp_http_client mbedtls esp_driver_gpio esp_driver_ledc esp_driver_jpeg esp_driver_gptimer lwip)
+                nvs_flash esp_timer pthread app_update esp_app_format esp_https_ota esp_http_client mbedtls esp_driver_gpio esp_driver_ledc esp_driver_jpeg esp_driver_gptimer esp_pm lwip)
 
 # Der Board Manager findet die erzeugten Tabellen über Linker-Abschnitte. Ohne WHOLE_ARCHIVE
 # würfe der Linker sie als „unbenutzt“ weg.
