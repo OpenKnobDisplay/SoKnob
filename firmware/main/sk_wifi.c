@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * sk_wifi.c – WLAN über den Funk-Coprozessor: Treiber für die Einrichtung (soknob_setup).
+ * sk_wifi.c – WLAN über den Funk-Coprozessor: Treiber für die Einrichtung (knobcore/setup).
  *
  * Den Ablauf (verbinden, wiederholen, Hotspot für die Einrichtung) steuert sk_net.c plattformunabhängig.
  * Hier steht nur, was ESP-IDF-spezifisch ist (ESP-IDF arbeitet mit Ereignissen, ähnlich Callbacks in Tkinter):

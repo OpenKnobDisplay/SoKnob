@@ -49,7 +49,7 @@ idf_component_register(
   EMBED_FILES "${font_dir}/Inter-Light.ttf" "${font_dir}/Inter-Regular.ttf"
               "${font_dir}/Inter-SemiBold.ttf" "${font_dir}/Inter-Bold.ttf"
   REQUIRES esp_board_manager esp_codec_dev esp_lcd esp_lcd_touch esp_lvgl_adapter
-           esp_driver_i2c esp_driver_i2s lvgl soknob_ui soknob_sonos soknob_setup
+           esp_driver_i2c esp_driver_i2s lvgl knobcore soknob_ui soknob_sonos
   PRIV_REQUIRES esp_lcd_co5300 esp_lcd_touch_cst9217 esp-extconn esp_wifi esp_netif esp_event
                 nvs_flash esp_timer pthread app_update esp_app_format esp_https_ota esp_http_client mbedtls esp_driver_gpio esp_driver_ledc esp_driver_jpeg esp_driver_gptimer esp_pm lwip)
 

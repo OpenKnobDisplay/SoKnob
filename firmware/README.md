@@ -7,9 +7,9 @@ Verweise auf `emulator.py`, `screens/…` usw. im Code beziehen sich auf ihn.
 ```
 firmware/
 ├── components/
-│   ├── soknob_i18n/    Sprachauswahl: liest die Sprachdateien aus lang/
+│   ├── knobcore/       Kern ohne App (künftig Repo KnobCore): base/, i18n/, setup/, ui/
 │   ├── soknob_sonos/   Sonos-Kern: HTTP, XML, SOAP, SSDP, Topologie, Titel, Sonos-Task
-│   └── soknob_ui/      Oberfläche: core/ (Kern, Bausteine, Glas) und soknob/ (die App)
+│   └── soknob_ui/      die App SoKnob: Screens, Cover, Navigation (Modul des Kerns)
 ├── lang/                Sprachdateien (gettext .po), siehe lang/README.md
 ├── sim/                 PC-Simulator: SDL-Fenster, Maus = Touch, Mausrad = Drehring
 ├── test/                Host-Tests (Parser, Bildrechnung; laufen am PC, ohne Netz)
@@ -17,7 +17,7 @@ firmware/
 ```
 
 Alles unter `components/` ist derselbe Code für PC und ESP32-P4. Plattformabhängig sind nur
-`sk_platform_posix.c` / `sk_platform_esp.c` (Zeit, eigene IP-Adressen), `sk_https_curl.c` /
+`knobcore/base/sk_platform_posix.c` / `sk_platform_esp.c` (Zeit, eigene IP-Adressen), `sk_https_curl.c` /
 `sk_https_esp.c` (HTTPS) und der Ordner `sim/`.
 Später kommen `components/soknob_input` und `main/` (ESP-IDF-Projekt) dazu.
 
@@ -84,7 +84,7 @@ firmware/sim/build/soknob_sim --settings /tmp/test.ini \
 
 Schritte: `wait MS`, `tap X Y`, `long X Y` (langes Drücken), `hold` (3 s halten → Standby), `button` bzw. `button hold` (Gehäusetaste kurz bzw. gehalten), `turn N`,
 `key up|down|left|right|enter|back|play|mute|view|rotation`, `press X Y`/`move X Y`/`release` (Finger),
-`shot DATEI.png`, `echo NAME`, `quit`. Die Abläufe stecken in `components/soknob_ui/core/ui_script.c` und
+`shot DATEI.png`, `echo NAME`, `quit`. Die Abläufe stecken in `components/knobcore/ui/ui_script.c` und
 laufen auf dem Gerät genauso (siehe „Bildzeiten messen“).
 
 ### Bildzeiten messen (Simulator und Gerät)
@@ -229,7 +229,7 @@ Bildrate am Gerät (Messung 18.12. mit Cover, Glas-Design):
 - Messzeile `[bilder]` zeigt zusätzlich „UI-Takt“. Für Messläufe mit Cover den Startraum in menuconfig
   setzen (`SOKNOB_START_ROOM`), sonst wählt das Gerät ohne laufende Wiedergabe oft einen Raum ohne Titel.
 
-Neue `.c`-Dateien in `soknob_ui` sammelt CMake per Muster ein; danach einmal neu konfigurieren
+Neue `.c`-Dateien in `soknob_ui` und `knobcore/ui` sammelt CMake per Muster ein; danach einmal neu konfigurieren
 (erste Zeile oben), sonst fehlen sie beim Linken.
 
 `sonos_cli`: ohne Argumente alle Gruppen einmal anzeigen; `--ip IP` falls die Suche nichts findet;
@@ -305,14 +305,15 @@ bei Spotify (`https://i.scdn.co/…`), `/getaa` am Lautsprecher liefert dafür n
 HTTPS-GET: am PC über libcurl, auf dem Gerät über `esp_http_client` mit dem Zertifikatspaket von ESP-IDF
 (`CONFIG_MBEDTLS_CERTIFICATE_BUNDLE`). SOAP im Heimnetz bleibt unverschlüsselt.
 
-## Oberfläche (`soknob_ui`)
+## Oberfläche (`knobcore/ui` und `soknob_ui`)
 
 Die Oberfläche besteht aus zwei Teilen:
 
-- **`core/`** ist der Kern (später das eigene Repo KnobCore): Rahmen, Einstellungsspeicher, Bausteine,
-  Glas-Design, Wertelisten, Mehr-Menü, Standby und WLAN-Einrichtung. Er kennt keine App, kein Sonos und
-  keine Cover.
-- **`soknob/`** ist die App SoKnob. Sie hängt sich als Modul in den Kern (`ui_module.h`): eine Tabelle von
+- **`components/knobcore`** ist der Kern (später das eigene Repo KnobCore). `ui/` enthält Rahmen,
+  Einstellungsspeicher, Bausteine, Glas-Design, Wertelisten, Mehr-Menü, Standby und die Anzeige der
+  WLAN-Einrichtung; daneben liegen `base/` (Zeit, Adressen), `i18n/` (Sprachen) und `setup/`
+  (WLAN-Einrichtung, Update-Logik). Er kennt keine App, kein Sonos und keine Cover.
+- **`components/soknob_ui`** ist die App SoKnob. Sie hängt sich als Modul in den Kern (`ui_module.h`): eine Tabelle von
   Funktionen für Aufbau, Takt, Drehring, Schlafen und Wecken. Die Firmware und der Simulator geben sie in
   `ui_config_t.module` an (`sok_module()`).
 
@@ -321,11 +322,12 @@ Was der Kern vom Inhalt braucht, holt er über Haken, die das Modul beim Start s
 Kacheln (`ui_tile_set_loader`), die Kopfzeile der Wertelisten (`scr_opts_set_header`) und die Akzentfarbe.
 Eigene Einstellungen meldet ein Modul als Abschnitt an (`ui_settings_register`); die Datei bleibt ein Text.
 
-Der Simulator baut den Kern als eigene Bibliothek, die die Header von SoKnob und vom Sonos-Kern nicht sieht.
+Der Simulator baut den Kern als eigene Bibliotheken (`knob_base`, `knob_i18n`, `knob_setup`, `knob_ui`),
+die die Header von SoKnob und vom Sonos-Kern nicht sehen.
 Greift der Kern doch darauf zu, bricht der Bau ab. Ein Rahmenprogramm mit mehreren Apps (HomeKnob) kann so
 später denselben Kern mit eigenen Modulen nutzen.
 
-**Kern (`core/`)**
+**Kern (`knobcore/ui`)**
 
 | Datei | Inhalt | Emulator |
 |---|---|---|
@@ -344,7 +346,7 @@ später denselben Kern mit eigenen Modulen nutzen.
 | `ui_lists.c` | Trefferkreise, Listen mit Feder, Easing, verzögertes Ausblenden | `screens/common.py` |
 | `scr_wifi.c` | WLAN-Einrichtung über dem Inhalt | – |
 
-**App SoKnob (`soknob/`)**
+**App SoKnob (`soknob_ui`)**
 
 | Datei | Inhalt | Emulator |
 |---|---|---|
@@ -459,7 +461,7 @@ Bands liegt ein weicher Randschatten darunter, auf dem Gerät aus zehn Bögen st
 - Bis 16 px Bewegung zählt als Tippen (vorher 10), weil der Finger auf der kleinen Fläche leicht wandert.
 - Kleinste Schrift 14–15 px statt 12–13 px (Zeiten, Hinweise, Modusanzeige, Untertitel).
 
-**Sprachen** (`components/soknob_i18n`, Einstellungen → Sprache): Der Quelltext ist Deutsch. Sichtbare
+**Sprachen** (`components/knobcore/i18n`, Einstellungen → Sprache): Der Quelltext ist Deutsch. Sichtbare
 Texte stehen als `TR("…")` im Code, in statischen Tabellen als `N_("…")` und werden bei der Anzeige mit
 `TR()` übersetzt. Übersetzungen sind gettext-Dateien in `firmware/lang/` (`en.po`), damit sie mit üblichen
 Werkzeugen (Poedit, Weblate) gepflegt werden können; Anleitung in `lang/README.md`. Beim Bauen erzeugt
@@ -506,7 +508,7 @@ Abweichungen vom Emulator (bewusst):
 - PNG-Cover: Die LodePNG-Kopie in LVGL liefert einen `lv_draw_buf_t` statt roher Pixel; der Dekoder
   rechnet das um (vorher erschienen PNG-Cover als Pixelmüll).
 
-## WLAN-Einrichtung (`soknob_setup`)
+## WLAN-Einrichtung (`knobcore/setup`)
 
 Ohne gespeichertes WLAN, oder nach Einstellungen → „WLAN“ antippen, öffnet das Gerät einen eigenen
 Hotspot „SoKnob-XXXX“ (XXXX aus der MAC) mit zufälligem Passwort und zeigt dazu einen QR-Code:
@@ -621,7 +623,7 @@ Ladestand) steht oben in der Mitte über dem Raumnamen, aber nur im Akkubetrieb 
 USB). Ab 15 % wird die Füllung rot, bei 10 % kommt einmal der Hinweis „Akku fast leer“ (erneut erst,
 wenn der Akku über 15 % lag oder USB dran war). Im Standby ist das Symbol aus (Einbrennen).
 
-- `components/soknob_ui/core/ui_battery.c`: was gezeigt wird (ohne LVGL, Host-Test `test_battery`);
+- `components/knobcore/ui/ui_battery.c`: was gezeigt wird (ohne LVGL, Host-Test `test_battery`);
   gezeichnet und alle 5 s abgefragt in `ui_app.c` über `ui_config_t.battery`.
 - `main/sk_power.c`: liest den Power-Chip AXP2101 (I2C 0x34, Bus des Touch mitbenutzt). Register wie
   in der Werks-Firmware: 0x00 (USB, Akku erkannt), 0x01 (lädt), 0xA4 (Ladestand in %). Der Ladestand

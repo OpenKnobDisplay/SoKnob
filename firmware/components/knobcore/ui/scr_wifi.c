@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * scr_wifi.c – WLAN-Einrichtung am Display (Ablauf in soknob_setup, sk_setup.h).
+ * scr_wifi.c – WLAN-Einrichtung am Display (Ablauf in knobcore/setup, sk_setup.h).
  *
  * Liegt über allem, solange eingerichtet wird (Hotspot offen, neue Daten werden ausprobiert, Erfolg):
  *   - Hotspot offen, kein Handy: QR-Code zum Verbinden mit dem Hotspot (WIFI:…), darunter Name und

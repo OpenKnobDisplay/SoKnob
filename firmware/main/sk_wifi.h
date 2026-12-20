@@ -6,7 +6,7 @@
  *
  * Der ESP32-P4 hat kein eigenes WLAN. Ein zweiter Chip auf dem Board (ein ESP32) übernimmt den Funk;
  * esp-extconn stellt darüber dieselbe esp_wifi-API bereit wie bei einem ESP32 mit WLAN.
- * Zugangsdaten kommen aus der Einrichtung übers Handy (soknob_setup, gespeichert im NVS); für die
+ * Zugangsdaten kommen aus der Einrichtung übers Handy (knobcore/setup, gespeichert im NVS); für die
  * Entwicklung weiter auch aus menuconfig (Menü „SoKnob“), solange nichts gespeichert ist.
  */
 #pragma once

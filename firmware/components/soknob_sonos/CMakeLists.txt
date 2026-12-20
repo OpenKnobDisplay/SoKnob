@@ -19,17 +19,17 @@ set(SONOS_SRCS
 
 if(ESP_PLATFORM)
   idf_component_register(
-    SRCS ${SONOS_SRCS} sk_platform_esp.c sk_https_esp.c
+    SRCS ${SONOS_SRCS} sk_https_esp.c
     INCLUDE_DIRS include
-    REQUIRES soknob_i18n lwip pthread esp_timer esp_netif esp_http_client mbedtls)
+    REQUIRES knobcore lwip pthread esp_timer esp_netif esp_http_client mbedtls)
 else()
-  if(NOT TARGET soknob_i18n)
-    add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../soknob_i18n" "${CMAKE_CURRENT_BINARY_DIR}/../soknob_i18n")
+  if(NOT TARGET knob_base)
+    add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../knobcore" "${CMAKE_CURRENT_BINARY_DIR}/../knobcore")
   endif()
-  add_library(soknob_sonos STATIC ${SONOS_SRCS} sk_platform_posix.c sk_https_curl.c)
+  add_library(soknob_sonos STATIC ${SONOS_SRCS} sk_https_curl.c)
   target_include_directories(soknob_sonos PUBLIC include)
   find_package(Threads REQUIRED)
-  target_link_libraries(soknob_sonos PUBLIC Threads::Threads soknob_i18n)
+  target_link_libraries(soknob_sonos PUBLIC Threads::Threads knob_base knob_i18n)
   # HTTPS (Spotify-Cover, Spotify über SMAPI) über libcurl, falls vorhanden
   find_package(CURL QUIET)
   if(CURL_FOUND)
