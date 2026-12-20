@@ -7,6 +7,8 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+## [0.3.1] – 2026-12-20
+
 ### Fixed
 - Waking from standby could hang on the start screen without Wi-Fi until the device restarted: data still
   queued for the switched-off Wi-Fi chip disturbed its restart. Waking now connects at once.
@@ -116,7 +118,8 @@ First public release.
   rollback, battery symbol and low-battery warning.
 - Web flasher, release images and license texts.
 
-[Unreleased]: https://github.com/timo-g/SoKnob/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/timo-g/SoKnob/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/timo-g/SoKnob/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/timo-g/SoKnob/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/timo-g/SoKnob/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/timo-g/SoKnob/compare/v0.1.1...v0.1.2
