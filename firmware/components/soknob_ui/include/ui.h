@@ -122,6 +122,13 @@ void ui_input_hold(void); /* 3 s halten: Standby */
  *  Ausschalten/Neu starten. */
 void ui_input_button(ui_btn_event_t ev);
 
+/** Lagesensor („Anheben weckt“, Gerät): ui_motion_available(true), sobald er läuft; dann erscheint die
+ *  Einstellung. ui_motion_wanted: jetzt abfragen (Standby und Einstellung an). ui_input_motion: Bewegung
+ *  erkannt, ganz wecken. Alle drei im LVGL-Kontext (Sperre). */
+void ui_motion_available(bool on);
+bool ui_motion_wanted(void);
+void ui_input_motion(void);
+
 /** Betriebsmodus für das Akkuprotokoll (Gerät, sk_powerlog.c). */
 typedef enum {
     UI_PM_ACTIVE = 0, /* Bedienung, volle Helligkeit */

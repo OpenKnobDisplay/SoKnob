@@ -37,6 +37,7 @@ ui_settings_t ui_cfg = {
     .transition = 0,
     .design = 1, /* Glas-Design als Vorgabe (Emulator: classic) */
     .accent = 0,
+    .lift_wake = 1,
     .room_art = 0,
     .sort = 0,
     .group_by_type = 0,
@@ -113,6 +114,7 @@ static const int_field_t FIELDS[] = {
     {"design", &ui_cfg.design},
     {"accent", &ui_cfg.accent},
     {"text_size", &ui_cfg.text_size},
+    {"lift_wake", &ui_cfg.lift_wake},
     {"room_art", &ui_cfg.room_art},
     {"sort", &ui_cfg.sort},
     {"group_by_type", &ui_cfg.group_by_type},

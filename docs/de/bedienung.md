@@ -87,6 +87,7 @@ Design Klassisch:
 | Wechsel ↑↓ | 3D-Würfel oder Schieben |
 | Sprache, Design, Akzentfarbe | Deutsch/Englisch; Klassisch oder Glas; Farbe aus dem Cover oder fest (Grün, Blau, Violett, Pink, Rot, Orange, Gelb) |
 | Textgröße | Normal oder Groß (Titel und Listen) |
+| Anheben weckt | Im Schlafmodus weckt Anheben oder Bewegen das Gerät ganz auf (Lagesensor, der selbst meldet; der Prozessor fragt nichts ab) |
 | Raumdarstellung | gezeichnete Geräte oder Kacheln |
 | Reihenfolge, Nach Typ gruppieren, Zuletzt gespielt, Favoriten, Titellisten | Musikauswahl |
 | Spotify, WLAN | Anmeldung bzw. WLAN-Einrichtung starten |

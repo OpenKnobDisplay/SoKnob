@@ -47,7 +47,7 @@ enum {
     /* Einstellungen */
     O_BRIGHTNESS = 1, O_ROTATION, O_MAX_VOLUME, O_DIM, O_SLEEP, O_STANDBY, O_STANDBY_BRIGHT, O_OFF, O_VIEW,
     O_TRANSITION, O_DESIGN, O_ACCENT, O_ROOM_ART, O_ORIENT, O_LINK, O_LANGUAGE, O_SPOTIFY, O_WIFI, O_DEBUG,
-    O_RESET, O_VERSION, O_UPDATE, O_BATTERY, O_TEXT_SIZE,
+    O_RESET, O_VERSION, O_UPDATE, O_BATTERY, O_TEXT_SIZE, O_LIFT,
     /* Musikoptionen */
     O_SORT, O_GROUP_TYPE, O_SHOW_RECENT, O_SHOW_FAVS, O_TRACK_STYLE, O_SHUFFLE, O_REPEAT,
     /* Klang: O_SOUND + sk_sound_key_t */
@@ -290,6 +290,7 @@ int ui_opt_get(const ui_opt_t *o)
     case O_DESIGN: return ui_cfg.design;
     case O_ACCENT: return ui_cfg.accent;
     case O_TEXT_SIZE: return ui_cfg.text_size;
+    case O_LIFT: return ui_cfg.lift_wake;
     case O_ROOM_ART: return ui_cfg.room_art;
     case O_LINK: return ui.st.link;
     case O_SPOTIFY: return ui.sp.status;
@@ -337,6 +338,7 @@ void ui_opt_set(const ui_opt_t *o, int v)
     case O_DESIGN: cfg = &ui_cfg.design; break;
     case O_ACCENT: cfg = &ui_cfg.accent; break;
     case O_TEXT_SIZE: cfg = &ui_cfg.text_size; break;
+    case O_LIFT: cfg = &ui_cfg.lift_wake; break;
     case O_ROOM_ART: cfg = &ui_cfg.room_art; break;
     case O_LINK: return; /* nur Anzeige */
     case O_SPOTIFY: return; /* Antippen öffnet die Anmeldung (scr_opts_tap) */
@@ -726,6 +728,7 @@ static ui_opt_t SETTINGS[] = { /* nicht const: Zahl der Sprachen steht erst zur 
     /* Akkubetrieb: im Standby ganz aus (Power-Chip), wenn im Raum so lange keine Musik lief; einschalten
      * mit der Gehäusetaste */
     {O_OFF, N_("Ausschalten (Akku)"), CHOICE(OFF_V, OFF_L), NULL},
+    {O_LIFT, N_("Anheben weckt"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL}, /* nur mit Lagesensor */
     {O_VIEW, N_("Ansicht in diesem Raum"), CHOICE(TWO_V, VIEW_L), NULL},
     {O_TRANSITION, N_("Wechsel ↑↓"), CHOICE(TWO_V, TRANS_L), NULL},
     {O_LANGUAGE, N_("Sprache"), OPT_CHOICE, 0, 0, 1, LANG_V, LANG_L, 1, NULL}, /* n_values: init_languages() */
@@ -802,7 +805,8 @@ static const ui_opt_t *settings_shown(int *n)
     int k = 0;
     for (int i = 0; i < N_SETTINGS; i++) {
         const ui_opt_t *o = &SETTINGS[i];
-        if ((!bat && battery_only(o->id)) || (upd && o->id == O_UPDATE)) continue;
+        if ((!bat && battery_only(o->id)) || (upd && o->id == O_UPDATE) || (o->id == O_LIFT && !ui_motion_present()))
+            continue;
         shown[k++] = *o;
         if (upd && o->id == O_BATTERY) shown[k++] = SETTINGS[N_SETTINGS - 1]; /* Update gleich dahinter */
     }

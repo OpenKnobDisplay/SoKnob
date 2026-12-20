@@ -30,6 +30,7 @@
 #include "sk_ota.h"
 #include "sk_button.h"
 #include "sk_power.h"
+#include "sk_imu.h"
 #include "sk_periph.h"
 #include "sk_powerlog.h"
 #include "sk_profile.h"
@@ -464,6 +465,10 @@ void app_main(void)
     log_memory("Oberfläche bereit");
     if (sk_knob_start() != ESP_OK) ESP_LOGE(TAG, "Drehring startet nicht");
     if (sk_button_start() != ESP_OK) ESP_LOGE(TAG, "Knopf startet nicht"); /* nach dem Drehring (ISR-Dienst) */
+    if (sk_imu_start() && sk_board_lock(-1)) { /* Lagesensor: Anheben weckt im Standby */
+        ui_motion_available(true);
+        sk_board_unlock();
+    }
     sk_profile_start(); /* nur mit CONFIG_LV_USE_PROFILER_BUILTIN, sonst leer */
 
     /* WLAN: gespeichertes Netz verbinden oder Einrichtung übers Handy anbieten (Hotspot + Seite).

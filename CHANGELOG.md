@@ -10,6 +10,7 @@ with a release installed update over Wi-Fi (Settings → Update).
 ### Added
 - More accent colors: besides the cover color and green, blue, violet, pink, red, orange and yellow.
 - "Text size" setting: normal or large titles and lists.
+- "Lift to wake": in standby, lifting or moving the device wakes it (motion sensor interrupt, on by default).
 - The standby clock shows the battery level in percent (devices with a battery, updated once a minute).
 - A ready update stays visible: "Update" moves to the top of the settings and a small dot in the accent
   color appears at the top of the playback screen.

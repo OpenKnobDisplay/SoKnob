@@ -88,6 +88,7 @@ Classic design:
 | Transition ↑↓ | 3D cube or slide |
 | Language, design, accent colour | German/English; classic or glass; colour from the cover or fixed (green, blue, violet, pink, red, orange, yellow) |
 | Text size | normal or large (titles and lists) |
+| Lift to wake | in standby, lifting or moving the device wakes it fully (the motion sensor reports by itself; the processor does not poll) |
 | Room display | drawn devices or tiles |
 | Order, group by type, recently played, favourites, track lists | music selection |
 | Spotify, Wi-Fi | start login / Wi-Fi setup |

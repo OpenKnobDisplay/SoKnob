@@ -301,6 +301,33 @@ void ui_standby_enter(bool by_hold)
 
 static void set_calm(bool calm);
 
+static bool s_motion; /* Lagesensor läuft */
+
+void ui_motion_available(bool on)
+{
+    s_motion = on;
+}
+
+bool ui_motion_present(void)
+{
+    return s_motion;
+}
+
+bool ui_motion_wanted(void)
+{
+    return s_motion && ui_cfg.lift_wake && s_sleeping;
+}
+
+bool ui_wake(void);
+
+/* Bewegung: ganz wach, auch aus „Display aus“ per Halten (dort weckt Tippen erst zur Uhr) */
+void ui_input_motion(void)
+{
+    if (!ui_motion_wanted()) return;
+    s_sleep_view = 0;
+    ui_wake();
+}
+
 bool ui_wake(void)
 {
     set_calm(false);
