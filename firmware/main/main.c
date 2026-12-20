@@ -54,6 +54,12 @@ static const char *TAG = "soknob";
 #define HAPTIC_ON 0
 #endif
 
+#ifdef CONFIG_SOKNOB_SAVE_ON_USB /* menuconfig: Sparmaßnahmen im Standby auch am USB (Entwicklung, Messen) */
+#define SAVE_ON_USB true
+#else
+#define SAVE_ON_USB false
+#endif
+
 /* Bis die Oberfläche steht: dunkel. Danach regelt die UI die Helligkeit (Einstellung, Dimmen,
  * Standby) über sk_board_set_level und blendet dabei weich auf. */
 #define START_BRIGHTNESS 0
@@ -451,6 +457,8 @@ void app_main(void)
         .set_rotation = sk_board_set_rotation_and_restart,
         .version = esp_app_get_description()->version, /* aus git describe beim Bauen */
         .factory_reset = factory_reset,
+        .power_save = sk_wifi_power_save,
+        .save_on_usb = SAVE_ON_USB,
         .power_off = power_off,
         .restart = esp_restart,
         .ota_status = sk_ota_status, /* Update über WLAN (sk_ota.c) */

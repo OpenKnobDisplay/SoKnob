@@ -31,6 +31,9 @@ esp_err_t sk_wifi_start(const sk_wifi_web_t *web);
 /** Warten, bis eine IP-Adresse da ist. false nach Ablauf von timeout_ms. */
 bool sk_wifi_wait_connected(uint32_t timeout_ms);
 
+/** Standby: Funk-Sparmodus an (true) bzw. aus (Kconfig SOKNOB_WIFI_PS_STANDBY). */
+void sk_wifi_power_save(bool on);
+
 /** WLAN vergessen (wie „vergessen“ in der Einrichtung): Zugangsdaten löschen und auch die aus menuconfig
  *  nicht mehr nehmen. Beim nächsten Start kommt die Einrichtung. */
 void sk_wifi_erase_creds(void);

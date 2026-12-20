@@ -610,8 +610,8 @@ esp_err_t sk_wifi_start(const sk_wifi_web_t *web)
     ESP_RETURN_ON_ERROR(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_event, NULL), TAG, "Ereignisse");
     ESP_RETURN_ON_ERROR(esp_wifi_set_mode(WIFI_MODE_STA), TAG, "Modus");
     ESP_RETURN_ON_ERROR(esp_wifi_start(), TAG, "Start");
-    /* Stromsparen aus: Sonos-Events (eingehende HTTP-Meldungen) kommen sonst verzögert an.
-     * Gerät läuft vorerst an USB; Energiesparen folgt in Phase E. */
+    /* Im Betrieb kein Funk-Sparmodus: Sonos-Events (eingehende HTTP-Meldungen) kämen sonst verzögert an.
+     * Im Standby schaltet sk_wifi_power_save ihn ein. */
     esp_wifi_set_ps(WIFI_PS_NONE);
     /* Erst verbinden, wenn der Treiber läuft (STA_START) */
     xEventGroupWaitBits(s_events, BIT_STA_STARTED, pdFALSE, pdTRUE, pdMS_TO_TICKS(3000));
@@ -642,6 +642,19 @@ esp_err_t sk_wifi_start(const sk_wifi_web_t *web)
     ESP_RETURN_ON_FALSE(started, ESP_FAIL, TAG, "Ablauf-Thread");
     xTaskCreate(roam_task, "wlan_roam", 4096, NULL, 3, NULL); /* interner Stack (ruft den WLAN-Treiber) */
     return ESP_OK;
+}
+
+void sk_wifi_power_save(bool on)
+{
+#if CONFIG_SOKNOB_WIFI_PS_STANDBY
+    /* MIN_MODEM: Der Funk schläft zwischen den Beacons des Routers (DTIM) und wacht zu jedem auf; die
+     * Verbindung bleibt, Pakete kommen bis ~100–300 ms später an. Im Standby egal. */
+    esp_err_t err = esp_wifi_set_ps(on ? WIFI_PS_MIN_MODEM : WIFI_PS_NONE);
+    if (err != ESP_OK) ESP_LOGW(TAG, "Funk-Sparmodus %s: %s", on ? "an" : "aus", esp_err_to_name(err));
+    else ESP_LOGW(TAG, "Funk-Sparmodus %s", on ? "an" : "aus");
+#else
+    (void)on;
+#endif
 }
 
 bool sk_wifi_wait_connected(uint32_t timeout_ms)

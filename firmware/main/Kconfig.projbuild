@@ -151,6 +151,21 @@ menu "SoKnob"
             ~2–3 ms und lässt das Display dabei aufblitzen. Ohne diese Option zeigt das Log nur die
             Auslastung je Kern (ohne Sperre).
 
+    config SOKNOB_WIFI_PS_STANDBY
+        bool "Funk-Sparmodus im Standby"
+        default y
+        help
+            Im Standby im Akkubetrieb schläft der Funk zwischen den Beacons des Routers
+            (WIFI_PS_MIN_MODEM); bei Bedienung ist er wieder ganz wach. Spart Strom, Meldungen der
+            Lautsprecher kommen im Standby etwas später an.
+
+    config SOKNOB_SAVE_ON_USB
+        bool "Sparmaßnahmen auch am USB (Entwicklung, Messen)"
+        default n
+        help
+            Die Sparmaßnahmen im Standby (Funk-Sparmodus) gelten sonst nur im Akkubetrieb. Mit
+            dieser Option auch am USB, damit sie sich am USB-Messgerät prüfen lassen. Im Release aus.
+
     config SOKNOB_POWERLOG
         bool "Akkuprotokoll über WLAN (Laufzeitmessung, Entwicklung)"
         default n

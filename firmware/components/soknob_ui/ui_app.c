@@ -224,6 +224,9 @@ void ui_toast(const char *text)
 
 static void (*s_power_off)(void);
 static void (*s_restart)(void);
+static void (*s_power_save)(bool on);
+static bool s_save_on_usb;
+static void update_power_save(void);
 
 /* Akkubetrieb: im Standby ganz ausschalten (Power-Chip), wenn off_after lang im Raum keine Musik lief und
  * niemand bediente. Einen eigenen Tiefschlaf (Funk und Panel aus, Prozessor läuft) gibt es nicht mehr: er
@@ -275,6 +278,7 @@ static void enter_sleep(int view, bool fade)
     if (!s_sleeping) {
         s_sleeping = true;
         ui_send(SK_CMD_SLEEP, 0, 0, NULL);
+        update_power_save();
         /* Nicht sofort: sonst blitzt die Wiedergabe auf, während das Bild noch ausblendet (step_power) */
         s_home_pending = true;
     }
@@ -339,6 +343,7 @@ bool ui_wake(void)
     }
     if (s_sleeping) {
         s_sleeping = false;
+        update_power_save();
         s_sleep_view = 0;
         scr_standby_show(-1, false);
         ui_send(SK_CMD_WAKE, 0, 0, NULL);
@@ -394,6 +399,17 @@ static bool on_battery(void)
 bool ui_on_battery(void)
 {
     return s_on_battery;
+}
+
+/* Sparmaßnahmen (Gerät: Funk-Sparmodus) nur im Standby und im Akkubetrieb, mit save_on_usb auch am USB.
+ * Aufruf bei Schlafen, Wecken und jeder Akkumessung (USB im Standby ein-/ausgesteckt). */
+static void update_power_save(void)
+{
+    static bool saving;
+    bool want = s_sleeping && (s_on_battery || s_save_on_usb);
+    if (want == saving || !s_power_save) return;
+    saving = want;
+    s_power_save(want);
 }
 
 int *ui_brightness_cfg(void)
@@ -542,6 +558,7 @@ static void step_battery(uint32_t now)
         s_batt_last = b;
         s_batt_ok = ok;
         s_on_battery = ok && b.present && !b.usb;
+        update_power_save();
         s_batt_percent = ok && b.present ? b.percent : 100;
         if (ui_battery_warn(&b, ok, &s_batt_armed)) ui_toast(TR("Akku fast leer"));
         ui_battery_view_t v = ui_battery_view(&b, ok);
@@ -706,6 +723,8 @@ bool ui_init(const ui_config_t *cfg)
     s_read_battery = cfg->battery;
     s_power_off = cfg->power_off;
     s_restart = cfg->restart;
+    s_power_save = cfg->power_save;
+    s_save_on_usb = cfg->save_on_usb;
     scr_opts_rotation_init(cfg->rotation, cfg->set_rotation);
     scr_opts_system_init(cfg->version, cfg->factory_reset, cfg->ota_status, cfg->ota_start);
     bool fonts_ok = true;

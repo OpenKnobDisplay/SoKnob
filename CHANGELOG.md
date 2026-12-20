@@ -18,6 +18,10 @@ with a release installed update over Wi-Fi (Settings → Update).
 - A ready update stays visible: "Update" moves to the top of the settings and a small dot in the accent
   color appears at the top of the playback screen.
 
+### Changed
+- On battery power, Wi-Fi sleeps between the router's beacons while in standby (fewer current peaks);
+  waking up is as fast as before.
+
 ## [0.2.0] – 2026-12-20
 
 ### Added

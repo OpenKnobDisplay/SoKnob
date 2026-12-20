@@ -76,6 +76,11 @@ typedef struct {
     const char *version;
     /* Werkseinstellungen: alles Gespeicherte löschen und neu starten (Gerät). NULL = nicht möglich. */
     void (*factory_reset)(void);
+    /* Sparen an (true) bzw. aus (false): im Standby im Akkubetrieb, mit save_on_usb auch am USB. Wechselt
+     * auch, wenn im Standby USB ein- oder ausgesteckt wird. Im LVGL-Task, kurz halten. Gerät:
+     * Funk-Sparmodus. NULL = nichts zu tun. */
+    void (*power_save)(bool on);
+    bool save_on_usb; /* Entwicklung: Sparen auch am USB (zum Messen); sonst nur im Akkubetrieb */
     /* Knopf halten → Menü: Gerät ausschalten bzw. neu starten (Einstellungen sind vorher gespeichert).
      * NULL = nicht möglich (Simulator). */
     void (*power_off)(void);
