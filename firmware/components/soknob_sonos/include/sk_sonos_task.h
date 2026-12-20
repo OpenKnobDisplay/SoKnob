@@ -114,7 +114,10 @@ typedef struct {
 } sk_cmd_t;
 
 typedef struct {
-    const char *ip_hint;    /* optional: bekannte IP, falls die SSDP-Suche nichts findet */
+    const char *ip_hint;    /* optional: bekannte IP; wird vor der SSDP-Suche direkt gefragt (schneller Start) */
+    /* optional: Lautsprecher, der gerade geantwortet hat – zum Merken als ip_hint fürs nächste Mal.
+     * Aus dem Sonos-Task, nur bei Änderung. */
+    void (*save_hint)(const char *ip);
     const char *start_room; /* optional: Raumname oder UUID, der zuerst gesteuert wird */
     bool allow_write;       /* false = nur lesen (Standard für Tests) */
     int max_volume;         /* harte Obergrenze 1–100 (0 = 100): kein Raum wird lauter gestellt, auch

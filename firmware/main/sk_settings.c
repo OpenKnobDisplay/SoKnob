@@ -200,6 +200,63 @@ static void tokens_save(void *p)
     else ESP_LOGI(TAG, "Spotify-Anmeldung gespeichert");
 }
 
+/* ------------------------------------------------------------------ Hinweise für den schnellen Start */
+
+#define NS_HINT "hint"
+
+bool sk_hint_ap_load(uint8_t ap[7])
+{
+    nvs_handle_t h;
+    if (!start() || nvs_open_from_partition(PART, NS_HINT, NVS_READONLY, &h) != ESP_OK) return false;
+    size_t len = 7;
+    bool ok = nvs_get_blob(h, "ap", ap, &len) == ESP_OK && len == 7;
+    nvs_close(h);
+    return ok;
+}
+
+bool sk_hint_speaker_load(char *ip, size_t len)
+{
+    nvs_handle_t h;
+    if (!start() || nvs_open_from_partition(PART, NS_HINT, NVS_READONLY, &h) != ESP_OK) return false;
+    size_t l = len;
+    bool ok = nvs_get_str(h, "spk", ip, &l) == ESP_OK && ip[0];
+    nvs_close(h);
+    return ok;
+}
+
+typedef struct {
+    const char *key;
+    const void *data;
+    size_t len; /* 0 = Text */
+} hint_args_t;
+
+static void hint_save(void *p)
+{
+    const hint_args_t *a = p;
+    nvs_handle_t h;
+    if (!start() || nvs_open_from_partition(PART, NS_HINT, NVS_READWRITE, &h) != ESP_OK) return;
+    esp_err_t err = a->len ? nvs_set_blob(h, a->key, a->data, a->len) : nvs_set_str(h, a->key, a->data);
+    if (err == ESP_OK) err = nvs_commit(h);
+    nvs_close(h);
+    if (err != ESP_OK) ESP_LOGW(TAG, "Starthinweis %s nicht gespeichert (%s)", a->key, esp_err_to_name(err));
+}
+
+void sk_hint_ap_save(const uint8_t ap[7])
+{
+    uint8_t old[7];
+    if (sk_hint_ap_load(old) && !memcmp(old, ap, 7)) return;
+    hint_args_t a = {"ap", ap, 7};
+    sk_flash_call(hint_save, &a);
+}
+
+void sk_hint_speaker_save(const char *ip)
+{
+    char old[16];
+    if (!ip || !ip[0] || (sk_hint_speaker_load(old, sizeof old) && !strcmp(old, ip))) return;
+    hint_args_t a = {"spk", ip, 0};
+    sk_flash_call(hint_save, &a);
+}
+
 /* ------------------------------------------------------------------ Werkseinstellungen */
 
 static void erase_all(void *p);

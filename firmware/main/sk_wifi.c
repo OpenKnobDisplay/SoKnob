@@ -42,6 +42,7 @@
 #include "freertos/task.h"
 #include "nvs.h"
 #include "nvs_flash.h"
+#include "sk_settings.h"
 #include "sk_setup.h"
 #include "sk_sonos_task.h"
 
@@ -210,8 +211,9 @@ static bool find_best_ap(const char *ssid, uint8_t bssid[6], int8_t *rssi, uint8
     return best >= 0;
 }
 
-/* Zuletzt verbundener Access Point: Nach dem Wecken (Funkchip war aus) direkt dorthin, ohne Suche über
- * alle Kanäle (~1,6 s). Klappt das nicht, sucht der nächste Versuch wieder. */
+/* Zuletzt verbundener Access Point: Nach dem Wecken (Funkchip war aus) und beim Start (im Flash gemerkt,
+ * sk_hint_ap_*) direkt dorthin, ohne Suche über alle Kanäle (~1,6 s). Klappt das nicht, sucht der nächste
+ * Versuch wieder; die Suche nach einem stärkeren Access Point (Roaming) läuft wie gewohnt. */
 static uint8_t s_last_bssid[6], s_last_ch;
 static bool s_have_last, s_quick;
 
@@ -570,6 +572,10 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
             memcpy(s_last_bssid, ap.bssid, 6);
             s_last_ch = ap.primary;
             s_have_last = true;
+            uint8_t hint[7];
+            memcpy(hint, ap.bssid, 6);
+            hint[6] = ap.primary;
+            sk_hint_ap_save(hint); /* nur bei Änderung */
             ESP_LOGI(TAG, "Verbunden, IP " IPSTR ", Signal %d dBm, Kanal %d", IP2STR(&e->ip_info.ip), ap.rssi,
                      ap.primary);
         } else {
@@ -632,6 +638,12 @@ esp_err_t sk_wifi_start(const sk_wifi_web_t *web)
     s_events = xEventGroupCreate();
     ESP_RETURN_ON_FALSE(s_events, ESP_ERR_NO_MEM, TAG, "Event-Group");
     sk_sonos_set_online(false); /* bis zur ersten IP: Lautsprechersuche wartet */
+    uint8_t hint[7];
+    if (sk_hint_ap_load(hint) && hint[6] >= 1 && hint[6] <= 14) { /* erstes Verbinden ohne Suchlauf */
+        memcpy(s_last_bssid, hint, 6);
+        s_last_ch = hint[6];
+        s_have_last = s_quick = true;
+    }
 
     ESP_RETURN_ON_ERROR(nvs_start(), TAG, "NVS");
     ESP_RETURN_ON_ERROR(esp_netif_init(), TAG, "Netzwerkstapel");

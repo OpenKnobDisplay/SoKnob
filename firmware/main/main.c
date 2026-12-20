@@ -514,7 +514,12 @@ void app_main(void)
 #else
     const bool allow_write = false;
 #endif
+    /* Zuletzt antwortender Lautsprecher: direkt fragen statt 2,5 s SSDP-Suche (schneller Start) */
+    static char spk_hint[16];
+    if (!sk_hint_speaker_load(spk_hint, sizeof spk_hint)) spk_hint[0] = 0;
     const sk_sonos_config_t sonos = {
+        .ip_hint = spk_hint[0] ? spk_hint : NULL,
+        .save_hint = sk_hint_speaker_save,
         .allow_write = allow_write,
         .max_volume = CONFIG_SOKNOB_MAX_VOLUME,
         /* zuletzt gewählter Raum (Einstellungen); sonst der aus menuconfig, sonst der erste */

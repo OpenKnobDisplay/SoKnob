@@ -431,10 +431,21 @@ static void connect_sonos(void)
     char ips[SK_MAX_PLAYERS + 1][SK_IP_LEN];
     int n = 0;
     int rc = SK_ERR_NET;
-    /* Schon einmal verbunden (z. B. nach dem Wecken): erst die bekannten Lautsprecher direkt fragen, das
-     * spart die SSDP-Suche (DISCOVER_MS). Höchstens zwei, ein toter kostet eine Zeitüberschreitung. */
+    /* Schon einmal verbunden (nach dem Wecken) oder gemerkter Lautsprecher (ip_hint, nach dem Start): erst
+     * direkt fragen, das spart die SSDP-Suche (DISCOVER_MS). Höchstens zwei, ein toter kostet eine
+     * Zeitüberschreitung. */
+    if (s_n_seed == 0 && s_ip_hint[0]) {
+        strcpy(s_seed_ips[0], s_ip_hint);
+        s_n_seed = 1;
+    }
     for (int i = 0; i < s_n_seed && i < 2 && rc != 0; i++) {
         rc = sk_get_topology(s_seed_ips[i], &s_st.topo);
+        if (rc == 0 && i > 0) { /* der antwortende zuerst (wird gemerkt) */
+            char t[SK_IP_LEN];
+            memcpy(t, s_seed_ips[0], SK_IP_LEN);
+            memcpy(s_seed_ips[0], s_seed_ips[i], SK_IP_LEN);
+            memcpy(s_seed_ips[i], t, SK_IP_LEN);
+        }
     }
     if (rc == 0) {
         n = s_n_seed;
@@ -448,6 +459,12 @@ static void connect_sonos(void)
         }
         for (int i = 0; i < n && rc != 0; i++) {
             rc = sk_get_topology(ips[i], &s_st.topo);
+            if (rc == 0 && i > 0) { /* der antwortende zuerst (wird gemerkt) */
+                char t[SK_IP_LEN];
+                memcpy(t, ips[0], SK_IP_LEN);
+                memcpy(ips[0], ips[i], SK_IP_LEN);
+                memcpy(ips[i], t, SK_IP_LEN);
+            }
         }
     }
     if (rc != 0 || s_st.topo.n_groups == 0) {
@@ -458,6 +475,10 @@ static void connect_sonos(void)
     }
     s_n_seed = n < SK_MAX_PLAYERS ? n : SK_MAX_PLAYERS;
     memcpy(s_seed_ips, ips, (size_t)s_n_seed * SK_IP_LEN);
+    if (s_cfg.save_hint && strcmp(s_ip_hint, ips[0]) != 0) {
+        snprintf(s_ip_hint, sizeof s_ip_hint, "%s", ips[0]);
+        s_cfg.save_hint(s_ip_hint);
+    }
     s_st.found = count_devices();
 
     const char *wanted = s_st.room_uuid[0] ? s_st.room_uuid : start_room_uuid();
