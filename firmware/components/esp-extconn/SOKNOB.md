@@ -13,7 +13,8 @@ neu, ohne das Gerät neu zu starten.
 - `esp_extconn_power_off()` / `esp_extconn_restart()` (`include/esp_extconn.h`, `src/ext_boot.c`): Chip in
   den Reset halten bzw. wie beim Booten neu starten (Reset, SDIO neu erkennen, Firmware laden, starten).
   Während der Chip aus ist, hält der aufrufende Task die Bussperre, damit der Empfangs-Task nicht ständig
-  Lesefehler meldet.
+  Lesefehler meldet. Bis der Startbefehl gesendet ist, pausiert der Empfangs-Task (`esp_extconn_recv_hold`,
+  `src/trans_recv.c`); sonst scheiterte der Startbefehl oft am ersten Versuch.
 - `esp_extconn_sdio_relink()` (`src/ext_sdio_adapter.c`): SDIO-Verbindung neu aufbauen und die Zähler für
   gesendete und empfangene Puffer zurücksetzen (die Gegenstelle zählt nach dem Reset wieder ab 0).
 - `esp_sip_reset()` (`src/esp_sip.c`): Folgenummern und Zustand für den erneuten Start zurücksetzen.

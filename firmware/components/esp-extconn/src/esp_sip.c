@@ -224,7 +224,9 @@ esp_err_t esp_sip_bootup(uint32_t entry_addr)
      * Coprozessor schneller, ging die Antwort verloren („bootup failed“ nach 10 s). */
     boot_sem = xSemaphoreCreateCounting(1, 0);
     sip->state = SIP_PREPARE_BOOT;
-    if (esp_sip_send_cmd(SIP_CMD_BOOTUP, sizeof(struct sip_cmd_bootup), &bootcmd) == ESP_OK) {
+    esp_err_t sent = esp_sip_send_cmd(SIP_CMD_BOOTUP, sizeof(struct sip_cmd_bootup), &bootcmd);
+    esp_extconn_recv_hold(false); /* SoKnob: Empfang wieder frei (Antwort des Chips abholen) */
+    if (sent == ESP_OK) {
 #ifdef CONFIG_ESP_EXT_CONN_WIFI_ENABLE
         if (xSemaphoreTake(boot_sem, pdMS_TO_TICKS(10000)) == pdTRUE) {
             ret = ESP_OK;

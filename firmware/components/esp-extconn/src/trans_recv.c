@@ -33,6 +33,15 @@ static  SemaphoreHandle_t sdio_mutex = NULL;
 extern void sip_rx_process(uint8_t *buf, uint32_t len);
 
 /* Function 1 & 2 can not operate at the same time. The global lock is still needed */
+/* SoKnob: Beim Neustart des Chips darf der Empfangs-Task erst nach dem Startbefehl wieder auf den Bus,
+ * sonst scheitert der Startbefehl (SDIO-Timeout) */
+static volatile bool s_rx_hold;
+
+void esp_extconn_recv_hold(bool hold)
+{
+    s_rx_hold = hold;
+}
+
 void esp_extconn_sdio_lock(void)
 {
     xSemaphoreTake(sdio_mutex, portMAX_DELAY);
@@ -147,8 +156,17 @@ static void trans_recv_task(void *args)
         if (ret != ESP_OK) {
             continue;
         }
+        if (s_rx_hold) {
+            vTaskDelay(pdMS_TO_TICKS(2));
+            continue;
+        }
 
         esp_extconn_sdio_lock();
+        if (s_rx_hold) { /* wartete schon an der Sperre, als der Chip neu startete */
+            esp_extconn_sdio_unlock();
+            vTaskDelay(pdMS_TO_TICKS(2));
+            continue;
+        }
         ret = esp_extconn_sdio_get_intr(&intr_0, &intr_1);
         ESP_RETURN_ON_FALSE(ret == ESP_OK, esp_extconn_sdio_unlock(), TAG, "interrupt read failed");
         if (intr_0 == 0 && intr_1 == 0) {

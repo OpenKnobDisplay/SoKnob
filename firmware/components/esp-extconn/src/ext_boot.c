@@ -221,6 +221,7 @@ esp_err_t esp_extconn_restart(void)
         esp_extconn_sdio_lock();
     }
     s_off_locked = false;
+    esp_extconn_recv_hold(true); /* bis der Startbefehl draußen ist (esp_sip_bootup) */
     reset_2_dl_mode();
     for (int i = 0; i < 10; i++) {
         ret = sdmmc_card_init(&s_host_cfg, s_card);
@@ -242,10 +243,9 @@ esp_err_t esp_extconn_restart(void)
     }
     esp_extconn_sdio_unlock();
     if (ret == ESP_OK) {
-        /* kurz warten: direkt nach dem Laden scheiterte der Startbefehl gelegentlich (SDIO-Timeout) */
-        vTaskDelay(pdMS_TO_TICKS(20));
         ret = esp_sip_bootup(((struct esp_fw_hdr *)fw)->entry_addr);
     }
+    esp_extconn_recv_hold(false);
     ESP_LOGI(TAG, "slave restart ret 0x%X", ret);
     return ret;
 }
