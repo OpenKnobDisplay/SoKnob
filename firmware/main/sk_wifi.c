@@ -39,6 +39,7 @@
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "nvs.h"
 #include "nvs_flash.h"
@@ -468,21 +469,51 @@ static void roam_task(void *arg)
  * verbindet sk_net. esp-extconn kann das erst in der eigenen Kopie (components/esp-extconn). */
 static bool s_radio_off;
 
+/* Funkchip aus/an und Funk-Sparmodus: Beides geht über den Bus zum Chip. Die Oberfläche (LVGL-Task) darf
+ * nie warten, solange der Chip aus ist oder neu startet – ihr Befehl hinge, und er käme dem Startbefehl in
+ * die Quere (der scheiterte dann mit SDIO-Timeout). Deshalb diese Sperre: wer sie nicht sofort bekommt
+ * oder den Chip aus findet, merkt sich nur den Wunsch; drv_radio setzt ihn nach dem Start. */
+static SemaphoreHandle_t s_radio_lock;
+static volatile bool s_ps_want, s_ps_set;
+
+static void apply_ps(void)
+{
+#if CONFIG_SOKNOB_WIFI_PS_STANDBY
+    bool on = s_ps_want;
+    /* MIN_MODEM: Der Funk schläft zwischen den Beacons des Routers (DTIM) und wacht zu jedem auf; die
+     * Verbindung bleibt, Pakete kommen bis ~100–300 ms später an. Im Standby egal. */
+    esp_err_t err = esp_wifi_set_ps(on ? WIFI_PS_MIN_MODEM : WIFI_PS_NONE);
+    if (err != ESP_OK) ESP_LOGW(TAG, "Funk-Sparmodus %s: %s", on ? "an" : "aus", esp_err_to_name(err));
+    else ESP_LOGW(TAG, "Funk-Sparmodus %s", on ? "an" : "aus");
+    s_ps_set = on;
+#endif
+}
+
 static void drv_radio(bool on)
 {
+    xSemaphoreTake(s_radio_lock, portMAX_DELAY);
     if (!on) {
-        if (s_radio_off) return;
-        s_sta_busy = false;
-        esp_wifi_stop();
-        esp_extconn_power_off();
-        s_radio_off = true;
-        ESP_LOGW(TAG, "Funkchip aus (Standby)");
+        if (!s_radio_off) {
+            s_sta_busy = false;
+            esp_wifi_stop();
+            esp_extconn_power_off();
+            s_radio_off = true;
+            ESP_LOGW(TAG, "Funkchip aus (Standby)");
+        }
+        xSemaphoreGive(s_radio_lock);
         return;
     }
-    if (!s_radio_off) return;
+    if (!s_radio_off) {
+        xSemaphoreGive(s_radio_lock);
+        return;
+    }
     int64_t t0 = esp_timer_get_time();
     esp_err_t err = ESP_FAIL;
     for (int i = 0; i < 3 && err != ESP_OK; i++) {
+        if (i > 0) { /* ganz aus und kurz warten: sonst meldet sich der Chip am Bus nicht wieder */
+            esp_extconn_power_off();
+            vTaskDelay(pdMS_TO_TICKS(300));
+        }
         err = esp_extconn_restart();
         if (err != ESP_OK) ESP_LOGW(TAG, "Funkchip startet nicht (Versuch %d)", i + 1);
     }
@@ -496,6 +527,8 @@ static void drv_radio(bool on)
     s_quick = true; /* das folgende Verbinden ohne Suche */
     err = esp_wifi_start();
     ESP_LOGW(TAG, "Funkchip an nach %lld ms (%s)", (esp_timer_get_time() - t0) / 1000, esp_err_to_name(err));
+    if (s_ps_want != s_ps_set) apply_ps(); /* Wunsch aus der Zeit, als der Chip aus war */
+    xSemaphoreGive(s_radio_lock);
 }
 
 static const sk_net_driver_t DRIVER = {
@@ -682,6 +715,7 @@ esp_err_t sk_wifi_start(const sk_wifi_web_t *web)
     /* Im Betrieb kein Funk-Sparmodus: Sonos-Events (eingehende HTTP-Meldungen) kämen sonst verzögert an.
      * Im Standby schaltet sk_wifi_power_save ihn ein. */
     esp_wifi_set_ps(WIFI_PS_NONE);
+    s_radio_lock = xSemaphoreCreateMutex();
     /* Erst verbinden, wenn der Treiber läuft (STA_START) */
     xEventGroupWaitBits(s_events, BIT_STA_STARTED, pdFALSE, pdTRUE, pdMS_TO_TICKS(3000));
 
@@ -715,15 +749,11 @@ esp_err_t sk_wifi_start(const sk_wifi_web_t *web)
 
 void sk_wifi_power_save(bool on)
 {
-#if CONFIG_SOKNOB_WIFI_PS_STANDBY
-    /* MIN_MODEM: Der Funk schläft zwischen den Beacons des Routers (DTIM) und wacht zu jedem auf; die
-     * Verbindung bleibt, Pakete kommen bis ~100–300 ms später an. Im Standby egal. */
-    esp_err_t err = esp_wifi_set_ps(on ? WIFI_PS_MIN_MODEM : WIFI_PS_NONE);
-    if (err != ESP_OK) ESP_LOGW(TAG, "Funk-Sparmodus %s: %s", on ? "an" : "aus", esp_err_to_name(err));
-    else ESP_LOGW(TAG, "Funk-Sparmodus %s", on ? "an" : "aus");
-#else
-    (void)on;
-#endif
+    s_ps_want = on;
+    /* Chip aus oder startet gerade (drv_radio hält die Sperre): nicht warten, drv_radio setzt es danach */
+    if (!s_radio_lock || xSemaphoreTake(s_radio_lock, 0) != pdTRUE) return;
+    if (!s_radio_off && s_ps_want != s_ps_set) apply_ps();
+    xSemaphoreGive(s_radio_lock);
 }
 
 bool sk_wifi_wait_connected(uint32_t timeout_ms)
