@@ -430,16 +430,25 @@ static void connect_sonos(void)
 
     char ips[SK_MAX_PLAYERS + 1][SK_IP_LEN];
     int n = 0;
-    if (s_ip_hint[0]) strcpy(ips[n++], s_ip_hint);
-    n += sk_discover(ips + n, SK_MAX_PLAYERS, DISCOVER_MS, on_found, NULL);
-    if (n > 0) {
-        set_status(SK_STATUS_DISCOVERING, N_("Lade Räume …"));
-        post();
-    }
-
     int rc = SK_ERR_NET;
-    for (int i = 0; i < n && rc != 0; i++) {
-        rc = sk_get_topology(ips[i], &s_st.topo);
+    /* Schon einmal verbunden (z. B. nach dem Wecken): erst die bekannten Lautsprecher direkt fragen, das
+     * spart die SSDP-Suche (DISCOVER_MS). Höchstens zwei, ein toter kostet eine Zeitüberschreitung. */
+    for (int i = 0; i < s_n_seed && i < 2 && rc != 0; i++) {
+        rc = sk_get_topology(s_seed_ips[i], &s_st.topo);
+    }
+    if (rc == 0) {
+        n = s_n_seed;
+        memcpy(ips, s_seed_ips, (size_t)n * SK_IP_LEN);
+    } else {
+        if (s_ip_hint[0]) strcpy(ips[n++], s_ip_hint);
+        n += sk_discover(ips + n, SK_MAX_PLAYERS, DISCOVER_MS, on_found, NULL);
+        if (n > 0) {
+            set_status(SK_STATUS_DISCOVERING, N_("Lade Räume …"));
+            post();
+        }
+        for (int i = 0; i < n && rc != 0; i++) {
+            rc = sk_get_topology(ips[i], &s_st.topo);
+        }
     }
     if (rc != 0 || s_st.topo.n_groups == 0) {
         set_status(SK_STATUS_ERROR, n == 0 ? N_("Keine Lautsprecher gefunden") : N_("Lautsprecher nicht erreichbar"));
@@ -1413,6 +1422,13 @@ static void *task_main(void *arg)
             any = true;
         }
         uint32_t now = sk_now_ms();
+        /* WLAN weg (außer beim gewollten Wechsel des Access Points): nichts abfragen – sonst gälten alle
+         * Räume als nicht erreichbar und die Steuerung spränge um. Auf das Netz warten, dann neu verbinden. */
+        if (!s_online && s_st.status == SK_STATUS_READY && (int32_t)(s_wake_grace_until - now) <= 0) {
+            s_st.found = 0; /* Startbild: keine alte Lautsprecherzahl zeigen, solange das Netz fehlt */
+            set_status(SK_STATUS_ERROR, ""); /* wird zu „Verbinde mit WLAN …“ (set_status) */
+            post();
+        }
         if (s_st.status == SK_STATUS_READY && !s_st.sleeping) {
             flush(now);
             if (s_subs_dirty) {
