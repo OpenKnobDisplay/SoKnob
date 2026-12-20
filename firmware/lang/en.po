@@ -928,6 +928,10 @@ msgid "Update"
 msgstr "Update"
 
 #: components/soknob_ui/scr_opts.c
+msgid "Update %s verfügbar"
+msgstr "Update %s available"
+
+#: components/soknob_ui/scr_opts.c
 msgid "USB 1 Uhr"
 msgstr "USB at 1 o'clock"
 

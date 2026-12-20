@@ -124,6 +124,11 @@ void scr_opts_system_init(const char *version, void (*factory_reset)(void), void
     s_ota_start = ota_start;
 }
 
+/* Nach dem Start einmal leise nach einem Update suchen: AUTO_CHECK_MS, nachdem die Lautsprecher
+ * gefunden sind (das Netz steht dann sicher, und der Start ist vorbei). Installiert wird nie von selbst;
+ * eine neuere Version meldet ein kurzer Hinweis, sobald das Display wach ist. */
+#define AUTO_CHECK_MS 10000
+
 /* Update-Zustand abholen (UI-Takt); bei Änderung neu zeichnen. Im Simulator ohne Wirkung. */
 void scr_opts_ota_poll(void)
 {
@@ -134,6 +139,34 @@ void scr_opts_ota_poll(void)
         s_ota = o;
         ui_dirty();
     }
+    static uint32_t ready_t;
+    static bool auto_done, hint;
+    if (!auto_done && s_ota.state == UI_OTA_IDLE && ui.st.status == SK_STATUS_READY) {
+        if (!ready_t) ready_t = lv_tick_get() | 1;
+        else if (lv_tick_diff(lv_tick_get(), ready_t) >= AUTO_CHECK_MS) {
+            auto_done = hint = true;
+            s_ota_start(false);
+        }
+    }
+    if (hint && s_ota.state != UI_OTA_CHECKING && s_ota.state != UI_OTA_IDLE) {
+        if (s_ota.state != UI_OTA_AVAILABLE) hint = false; /* aktuell oder Fehler: nichts melden */
+        else if (!ui_sleeping()) {
+            hint = false;
+            char buf[64];
+            snprintf(buf, sizeof buf, TR("Update %s verfügbar"), s_ota.version);
+            ui_toast(buf);
+        }
+    }
+}
+
+const char *scr_opts_version(void)
+{
+    return s_version;
+}
+
+bool scr_opts_ota_running(void)
+{
+    return s_ota.state == UI_OTA_LOADING || s_ota.state == UI_OTA_RESTART;
 }
 
 /* Tippen auf „Update“: suchen bzw. die gefundene Version installieren */

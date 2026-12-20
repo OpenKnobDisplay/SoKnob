@@ -158,9 +158,20 @@ static void restart_cb(void *arg)
 
 static void do_install(void)
 {
-    pthread_mutex_lock(&s_lock);
-    sk_update_info_t u = s_found;
-    pthread_mutex_unlock(&s_lock);
+    /* Vor dem Laden frisch nachsehen: Die Datei kommt immer vom neuesten Release („latest“). Ist seit der
+     * Suche eine neuere Version erschienen, wird diese installiert (sonst passte die Version im Kopf der
+     * Datei nicht zur gefundenen, und das Update bräche ab). */
+    sk_update_info_t u;
+    if (fetch_manifest(&u) && sk_update_newer(u.version, esp_app_get_description()->version)) {
+        pthread_mutex_lock(&s_lock);
+        s_found = u;
+        snprintf(s_st.version, sizeof s_st.version, "%s", u.version);
+        pthread_mutex_unlock(&s_lock);
+    } else {
+        pthread_mutex_lock(&s_lock);
+        u = s_found; /* Netz kurz weg: mit dem Stand der Suche versuchen */
+        pthread_mutex_unlock(&s_lock);
+    }
     char url[URL_MAX];
     file_url(url, sizeof url, u.file);
     set_state(UI_OTA_LOADING, 0);

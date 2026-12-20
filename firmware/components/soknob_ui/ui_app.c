@@ -396,6 +396,8 @@ static void step_power(uint32_t now, float dt)
     /* now stammt vom Taktbeginn; eine Eingabe im selben Takt setzt s_last_input danach. lv_tick_diff
      * hielt das für einen Überlauf (~49 Tage Ruhe) und schickte sofort in den Standby – so erschien nach
      * Tippen auf „WLAN“ (Start des Hotspots dauert) die Uhr statt der Einrichtung. */
+    /* Ein Update lädt: weder dimmen noch schlafen noch zurückspringen, der Fortschritt bleibt sichtbar */
+    if (scr_opts_ota_running()) s_last_input = now;
     int32_t since = (int32_t)(now - s_last_input);
     uint32_t idle = since > 0 ? (uint32_t)since : 0;
     if (!s_sleeping && ui_cfg.sleep_after && idle >= (uint32_t)ui_cfg.sleep_after * 1000) {

@@ -575,7 +575,11 @@ nach `ota.json` und vergleicht die Version (`sk_update.c`, Host-Test `test_updat
 der Eintrag „v0.2.0 bereit“; erneutes Tippen lädt `soknob.bin` in den freien App-Bereich (Anzeige in %),
 prüft Projektname, Version und Prüfsumme und startet neu. Startet das neue Programm nicht sauber, kehrt
 der Bootloader zum alten zurück (Rollback). Am Akku nur ab 30 % (`UI_UPDATE_MIN_BATTERY`), am USB
-immer. Während des Downloads schaltet der Tiefschlaf das WLAN nicht ab. Leere Adresse = Updates aus
+immer. Solange ein Update lädt, wird weder gedimmt noch geschlafen, ausgeschaltet oder zurückgesprungen
+(`scr_opts_ota_running`). Einmal nach dem Start (10 s, nachdem die Lautsprecher gefunden sind) wird leise
+gesucht; ist eine neuere Version da, erscheint kurz „Update … verfügbar“, installiert wird nur per Tippen.
+`sdkconfig.defaults` und `sdkconfig.release` tragen die Releases dieses Repos ein (Fork: eigene Adresse
+oder leer). Die Version steht klein im Startbild. Leere Adresse = Updates aus
 (Eintrag zeigt „Aus“). Das Repository muss öffentlich sein: Downloads aus privaten Repositories brauchen
 eine Anmeldung. Umsetzung: `main/sk_ota.c` (esp_https_ota, eigener Task mit Stack im internen RAM,
 große HTTP-Puffer für die langen Umleitungsadressen von GitHub).

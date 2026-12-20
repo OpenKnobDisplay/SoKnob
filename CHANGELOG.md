@@ -12,10 +12,14 @@ with a release installed update over Wi-Fi (Settings → Update).
   room ("Power off (battery)": never, 5–60 min, default 15 min). The case button switches it on again.
 - "When asleep" has a separate value for battery power (default: display off; the clock keeps the device
   awake and costs power). Battery settings only appear on devices with a battery.
+- After start the device looks for an update once and shows a short hint if a newer version exists. It never
+  installs by itself. Development builds use this repository's releases too.
+- The firmware version is shown small on the start screen.
 
 ### Changed
 - "Display off" puts the panel to sleep after 2 s, and the unused amplifier and audio chips are shut down at
   start (less current in standby).
+- While an update downloads, the display no longer dims, sleeps or jumps back to the current track.
 
 ### Removed
 - Deep sleep (Wi-Fi off in standby). It saved little compared with "display off"; on battery the device now
@@ -24,6 +28,8 @@ with a release installed update over Wi-Fi (Settings → Update).
 ### Fixed
 - A swipe right after waking or onto a slow-to-build page (e.g. Spotify) no longer snaps back.
 - Pressing the case button to sleep no longer briefly flashes the home screen.
+- Installing an update fetches the newest release info again first, so an update found earlier no longer
+  fails when a newer release came out in the meantime.
 
 ## [0.1.2] – 2026-12-19
 

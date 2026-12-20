@@ -7,6 +7,7 @@
  * Aufbau wie im Emulator, je Design eigenes Aussehen:
  *   - Logo: kleiner Drehknopf, dessen Bogen beim Start (INTRO_MS) bis zum Anschlag aufläuft, mit Zeiger
  *   - Schriftzug „SoKnob“ (nur „So“ kräftig) gleitet von unten herein
+ *   - darüber klein die Version der Firmware (am Gerät)
  *   - Infozeilen und je gefundenem Lautsprecher ein Punkt, der im gleichmäßigen Takt aufploppt
  *   - solange gesucht wird, läuft ein Kometenschweif am Displayrand
  * Klassisch: schwarz, Knopf aus dunklem Metall, Bogen in der Akzentfarbe.
@@ -50,6 +51,7 @@
 #define DOT_START_MS   1600   /* erster Punkt frühestens so lange nach dem Start */
 #define DOT_STEP_MS    300    /* gleichmäßiger Takt zwischen den Punkten */
 #define DOTS_TOTAL_MS  3000   /* bei vielen Geräten wird der Takt kürzer */
+#define VERSION_Y      100 /* Version klein über dem Logo (nur am Gerät) */
 #define LINE1_Y        382
 #define LINE2_Y        405
 #define DOTS_Y         430
@@ -57,7 +59,7 @@
 #define GLASS_ACCENT_WHITE 0.3f /* Glas: so viel Weiß im Akzent von Bogen, Schweif und Punkten */
 #define COL_ERROR      lv_color_make(255, 140, 140)
 
-static lv_obj_t *s_root, *s_bg, *s_knob[2], *s_dial, *s_pointer, *s_mark, *s_line1, *s_line2;
+static lv_obj_t *s_root, *s_bg, *s_knob[2], *s_dial, *s_pointer, *s_mark, *s_line1, *s_line2, *s_ver;
 static lv_obj_t *s_comet[COMET_PARTS], *s_dots[DOTS_MAX];
 static lv_span_t *s_span_so, *s_span_knob;
 static lv_point_precise_t s_ptr_pts[2];
@@ -199,6 +201,12 @@ void scr_status_create(lv_obj_t *parent)
 
     s_line1 = ui_label(s_root, 15, UI_FONT_SEMIBOLD, UI_COL_GREY);
     s_line2 = ui_label(s_root, 14, UI_FONT_REGULAR, UI_COL_DIM);
+    s_ver = ui_label(s_root, 13, UI_FONT_REGULAR, UI_COL_DIM);
+    const char *ver = scr_opts_version();
+    lv_label_set_text(s_ver, ver ? ver : "");
+    lv_obj_update_layout(s_ver);
+    lv_obj_set_pos(s_ver, UI_R - lv_obj_get_width(s_ver) / 2, VERSION_Y);
+    lv_obj_set_hidden(s_ver, !ver);
 
     s_boot = lv_tick_get();
     scr_status_on_state();
@@ -325,6 +333,7 @@ void scr_status_tick(uint32_t now)
     lv_obj_set_pos(s_mark, UI_R - w / 2, UI_R + DIAL_R + 40 + (int32_t)lroundf((1 - e_text) * 14) - 4);
     ui_opa(s_mark, e_text);
     lv_obj_set_hidden(s_mark, e_text <= 0.01f);
+    if (scr_opts_version()) ui_opa(s_ver, e_text); /* mit dem Schriftzug */
 
     /* Kometenschweif am Rand, solange gesucht wird */
     float strength = (searching ? 0.9f : 0.0f) * e;
