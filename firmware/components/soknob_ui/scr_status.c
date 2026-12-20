@@ -13,9 +13,10 @@
  * Klassisch: schwarz, Knopf aus dunklem Metall, Bogen in der Akzentfarbe.
  * Glas: farbiger Nebel als Hintergrund, Knopf als Glasscheibe, Bogen weiß.
  *
- * Das Startbild bleibt mindestens SPLASH_MIN_MS stehen; ist Sonos bereit, steht das Ergebnis
- * („7 Lautsprecher in 5 Räumen“) noch SPLASH_READ_MS zum Lesen da, dann blendet es langsam in den
- * aktuellen Titel über. Bei Verbindungsverlust erscheint es wieder.
+ * Das Startbild bleibt mindestens SPLASH_MIN_MS stehen (Einlaufen); ist Sonos bereit, steht das Ergebnis
+ * („7 Lautsprecher in 5 Räumen“) noch SPLASH_READ_MS zum Lesen da, dann blendet es in den aktuellen Titel
+ * über. Bei Verbindungsverlust (auch nach dem Wecken, wenn der Funkchip aus war) erscheint es wieder,
+ * dann ohne Einlaufen und Lesezeit: Sobald die Lautsprecher bereit sind, blendet es schnell aus.
  *
  * Auf dem Gerät: Nebel und Glasscheibe werden einmal gerechnet; pro Bild ändern sich nur Winkel,
  * Größen und Deckkraft fertiger LVGL-Objekte.
@@ -31,9 +32,10 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-#define SPLASH_MIN_MS  1600 /* Startbild mindestens so lange zeigen */
-#define SPLASH_READ_MS 1800 /* nach dem Verbinden: so lange bleibt das Ergebnis lesbar stehen */
-#define SPLASH_FADE_MS 2000 /* langsame Überblendung in den aktuellen Titel */
+#define SPLASH_MIN_MS  1600 /* Startbild mindestens so lange zeigen (Einlaufen) */
+#define SPLASH_READ_MS 700  /* nach dem Verbinden: so lange bleibt das Ergebnis lesbar stehen */
+#define SPLASH_FADE_MS 900  /* Überblendung in den aktuellen Titel */
+#define AGAIN_FADE_MS  400  /* erneut gezeigt (Verbindungsverlust, Wecken): schnell weg, wenn bereit */
 #define INTRO_MS       1500 /* Logo und Schriftzug laufen ein */
 #define DIAL_R         66   /* Radius des Bogens im Logo */
 #define DIAL_W         6
@@ -44,13 +46,13 @@
 #define COMET_SPEED    220.0f /* Grad pro Sekunde */
 #define COMET_PARTS    24     /* Schweif in Stücken, nach hinten immer schwächer (fein genug, dass
                                * keine Stufen sichtbar sind) */
-#define DOT_POP_MS     1350   /* gefundenes Gerät: Punkt ploppt in dieser Zeit auf */
+#define DOT_POP_MS     700    /* gefundenes Gerät: Punkt ploppt in dieser Zeit auf */
 #define DOT_GAP        15
 #define DOT_R          3.5f
 #define DOTS_MAX       16     /* mehr Punkte passen nicht in die Zeile – darüber zählt nur die Zahl */
 #define DOT_START_MS   1600   /* erster Punkt frühestens so lange nach dem Start */
-#define DOT_STEP_MS    300    /* gleichmäßiger Takt zwischen den Punkten */
-#define DOTS_TOTAL_MS  3000   /* bei vielen Geräten wird der Takt kürzer */
+#define DOT_STEP_MS    150    /* gleichmäßiger Takt zwischen den Punkten */
+#define DOTS_TOTAL_MS  1200   /* bei vielen Geräten wird der Takt kürzer */
 #define VERSION_Y      100 /* Version klein über dem Logo (nur am Gerät) */
 #define LINE1_Y        382
 #define LINE2_Y        405
@@ -71,6 +73,7 @@ static uint16_t *s_aurora565;
 static lv_image_dsc_t s_aurora_dsc;
 
 static uint32_t s_boot, s_ready_t; /* Start der Anzeige, Zeitpunkt „bereit“ (0 = noch nicht) */
+static bool s_again; /* erneut gezeigt: ohne Einlaufen, Lese- und Punktezeit */
 static bool s_ready, s_done;       /* s_done: ausgeblendet */
 static uint32_t s_times[MAX_TIMES]; /* Erscheinen der Gerätepunkte */
 static int s_n_times;
@@ -217,6 +220,7 @@ void scr_status_create(lv_obj_t *parent)
 
 static uint32_t fade_start(void)
 {
+    if (s_again) return s_ready_t;
     uint32_t t = s_boot + SPLASH_MIN_MS, r = s_ready_t + SPLASH_READ_MS;
     if ((int32_t)(r - t) > 0) t = r;
     if (s_n_times) { /* alle Punkte sind da und lesbar */
@@ -232,7 +236,8 @@ void scr_status_on_state(void)
     if (ready && !s_ready) s_ready_t = lv_tick_get();
     if (!ready && s_done) { /* Verbindung verloren: Startbild wieder zeigen */
         s_done = false;
-        s_boot = lv_tick_get();
+        s_again = true;
+        s_boot = lv_tick_get() - SPLASH_MIN_MS; /* Logo steht sofort, kein Einlaufen */
         s_n_times = 0;
         lv_obj_set_style_opa(s_root, LV_OPA_COVER, 0);
         lv_obj_set_hidden(s_root, false);
@@ -278,12 +283,13 @@ void scr_status_tick(uint32_t now)
     /* Überblenden in den ersten Screen */
     if (s_ready) {
         int32_t since = (int32_t)(now - fade_start());
-        if (since >= SPLASH_FADE_MS) {
+        int32_t fade_ms = s_again ? AGAIN_FADE_MS : SPLASH_FADE_MS;
+        if (since >= fade_ms) {
             s_done = true;
             lv_obj_set_hidden(s_root, true);
             return;
         }
-        float k = since > 0 ? ui_ease_in_out((float)since / SPLASH_FADE_MS) : 0;
+        float k = since > 0 ? ui_ease_in_out((float)since / fade_ms) : 0;
         ui_opa(s_root, 1 - k);
     }
 
