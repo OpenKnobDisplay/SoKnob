@@ -158,10 +158,7 @@ static esp_err_t setup(void)
 
 bool sk_imu_start(void)
 {
-    i2c_master_bus_handle_t bus = NULL;
-    for (int port = 0; port < 2 && !bus; port++) {
-        if (i2c_master_get_bus_handle((i2c_port_num_t)port, &bus) != ESP_OK) bus = NULL;
-    }
+    i2c_master_bus_handle_t bus = sk_board_i2c_bus();
     if (!bus || i2c_master_probe(bus, IMU_ADDR, IMU_TIMEOUT) != ESP_OK) {
         ESP_LOGW(TAG, "Lagesensor nicht gefunden – kein Wecken durch Anheben");
         return false;

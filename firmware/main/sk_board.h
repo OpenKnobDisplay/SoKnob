@@ -12,6 +12,7 @@
 
 #include <stdbool.h>
 
+#include "driver/i2c_master.h"
 #include "esp_err.h"
 #include "lvgl.h"
 
@@ -45,3 +46,7 @@ void sk_board_set_rotation_and_restart(int degrees);
 /** Fehlerregister der DSI-Strecke lesen und Auffälliges loggen (Suche nach dem türkisen Aufblitzen).
  *  Einmal pro Sekunde aufrufen; die Register werden dabei zurückgesetzt. */
 void sk_board_check_display(void);
+
+/** Gemeinsamer I2C-Bus der Platine (Touch, AXP2101, Codecs, Lagesensor), wie ihn der Board-Manager unter
+ *  „i2c_master“ eingerichtet hat. NULL, solange er nicht läuft (Touch startet ihn). */
+i2c_master_bus_handle_t sk_board_i2c_bus(void);
