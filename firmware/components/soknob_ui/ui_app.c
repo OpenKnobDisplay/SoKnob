@@ -2,15 +2,15 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * ui_app.c – Rahmen der Oberfläche (class App in emulator.py, ohne Eingaben: die stehen in ui_nav.c).
+ * ui_app.c – Rahmen der Oberfläche (Shell; class App in emulator.py ohne die Musik).
  *
- * Ein LVGL-Timer (alle 16 ms) holt neue Zustände und Listen vom Sonos-Task, fertige Cover und
- * Vorschaubilder vom Lade-Thread und reicht sie an die Screens weiter. Dazu kommen Abdunkeln,
- * Schlafmodus, Helligkeit und die Akkuanzeige. Alles hier läuft im LVGL-Thread; mit dem Netz wird nur über Kopien
- * und Kommandos gesprochen.
+ * Ein LVGL-Timer (alle 16 ms) treibt das Modul an, das den Inhalt liefert (ui_module.h, in SoKnob die
+ * Musik-App in mus_app.c). Der Rahmen selbst kümmert sich um das Gerät: Abdunkeln, Schlafmodus mit Uhr,
+ * Helligkeit, Akkuanzeige, Hinweise, Gehäusetaste, Sparen und Ausschalten. Alles hier läuft im LVGL-Thread.
  */
 #include "lvgl_private.h" /* Display: ausstehende Bereiche */
 #include "ui_priv.h"
+#include "ui_module.h"
 #include "ui_script.h"
 #include "ui_battery.h"
 
@@ -37,20 +37,19 @@
 #define UPD_DOT      8    /* Punkt „Update bereit“ */
 #define BATT_COL_LOW lv_color_make(255, 90, 80)
 
-ui_ctx_t ui;
-
+static const ui_module_t *s_mod; /* liefert den Inhalt (Vorgabe: Musik-App) */
 static lv_obj_t *s_toast, *s_dimmer;
 static void (*s_set_brightness)(float level); /* Gerät: Panel-Helligkeit; NULL = Fläche (Simulator) */
 static void (*s_haptic)(int ms, float strength); /* Gerät: Vibrationsmotor; NULL = keiner */
 static int s_brightness_sent = -1;            /* zuletzt ans Panel gesendete Stufe (0–255) */
 static ui_glass_t s_toast_glass; /* Glas: Hinweis als Glaspille */
-static uint32_t s_toast_seq, s_sp_error_seq, s_last_tick, s_last_input, s_last_detent, s_sleep_t0;
+static uint32_t s_last_tick, s_last_input, s_last_detent, s_sleep_t0;
 static int32_t s_toast_y;
 static bool s_dimmed, s_sleeping;
 static int s_sleep_view;  /* 0 auto (nach Zeit), 1 Uhr, 2 aus (per Halten) */
 static float s_level = 0; /* angezeigte Helligkeit 0–1 (blendet beim Start weich ein) */
 static float s_accent[3]; /* gleitende Akzentfarbe */
-static char s_last_room[SK_UUID_LEN];
+static lv_color_t s_accent_shown; /* angezeigte Akzentfarbe (an das Modul gemeldet) */
 static bool (*s_read_battery)(ui_battery_t *out); /* Gerät: AXP2101; NULL = kein Akku */
 static lv_obj_t *s_batt, *s_batt_fill, *s_upd_dot; /* s_upd_dot: Update bereit (oben auf der Wiedergabe) */
 static ui_battery_view_t s_batt_view;
@@ -58,90 +57,7 @@ static uint32_t s_batt_t;
 static bool s_batt_polled, s_batt_armed = true;
 
 
-/* ------------------------------------------------------------------ Hilfen für die Screens */
-
-int ui_display_volume(void)
-{
-    if (ui.volume_ui >= 0 && lv_tick_elaps(ui.last_turn_ms) < UI_VOLUME_HOLD_MS) return ui.volume_ui;
-    return ui.st.volume;
-}
-
-int ui_track_position(const sk_track_t *t)
-{
-    int pos = t->position;
-    if (ui.st.transport == SK_TRANSPORT_PLAYING || ui.st.transport == SK_TRANSPORT_TRANSITIONING) {
-        pos += (int)((sk_now_ms() - ui.st.track_time_ms) / 1000);
-    }
-    return pos;
-}
-
-const sk_group_t *ui_group(void)
-{
-    return ui.st.group >= 0 && ui.st.group < ui.st.topo.n_groups ? &ui.st.topo.groups[ui.st.group] : NULL;
-}
-
-const sk_player_t *ui_player(const char *uuid)
-{
-    for (int i = 0; i < ui.st.topo.n_players; i++) {
-        if (!strcmp(ui.st.topo.players[i].uuid, uuid)) return &ui.st.topo.players[i];
-    }
-    return NULL;
-}
-
-void ui_send(sk_cmd_type_t type, int value, int value2, const char *uuid)
-{
-    sk_cmd_t c = {.type = type, .value = value, .value2 = value2};
-    if (uuid) snprintf(c.uuid, sizeof c.uuid, "%s", uuid);
-    sk_sonos_send(&c);
-}
-
-static void send_item_track(sk_cmd_type_t type, const sk_item_t *it, int value, const char *track)
-{
-    sk_item_t *copy = malloc(sizeof *copy);
-    if (!copy) return;
-    sk_item_copy(copy, it);
-    sk_cmd_t c = {.type = type, .value = value, .item = copy};
-    if (track) snprintf(c.track, sizeof c.track, "%s", track);
-    if (!sk_sonos_send(&c)) {
-        sk_item_clear(copy);
-        free(copy);
-    }
-}
-
-static void send_item(sk_cmd_type_t type, const sk_item_t *it, int value)
-{
-    send_item_track(type, it, value, NULL);
-}
-
-void ui_play_item_track(const sk_item_t *it, int start, const sk_item_t *track)
-{
-    sk_item_t keep;
-    sk_item_copy(&keep, it); /* it kann in „Zuletzt“ liegen, das sich gleich ändert */
-    /* Kennung des Titels: letzter Teil von spotify:track:<ID>; steht so auch in der Adresse in der
-     * Warteschlange. Damit findet der Sonos-Kern den Titel auch, wenn „Zufall“ gemischt hat. */
-    const char *key = NULL;
-    if (track) {
-        key = strrchr(track->id, ':');
-        key = key && key[1] ? key + 1 : NULL;
-    }
-    send_item_track(SK_CMD_PLAY_ITEM, &keep, start, key);
-    mus_add_recent(&keep);
-    char t[200];
-    snprintf(t, sizeof t, TR("Spielt: %s"), track ? track->title : keep.title);
-    ui_toast(t);
-    sk_item_clear(&keep);
-    ui_nav_go(SCR_NOW, 0);
-}
-
-void ui_play_item(const sk_item_t *it)
-{
-    ui_play_item_track(it, 0, NULL);
-}
-
-void ui_enqueue(const sk_item_t *it, bool as_next)
-{
-    send_item(SK_CMD_ENQUEUE, it, as_next);
-}
+/* ------------------------------------------------------------------ Hilfen */
 
 int ui_accel(uint32_t dt)
 {
@@ -286,7 +202,7 @@ static void enter_sleep(int view, bool fade)
 {
     if (!s_sleeping) {
         s_sleeping = true;
-        ui_send(SK_CMD_SLEEP, 0, 0, NULL);
+        if (s_mod->sleep) s_mod->sleep();
         update_power_save();
         /* Nicht sofort: sonst blitzt die Wiedergabe auf, während das Bild noch ausblendet (step_power) */
         s_home_pending = true;
@@ -357,7 +273,7 @@ bool ui_wake(void)
         update_power_save();
         s_sleep_view = 0;
         scr_standby_show(-1, false);
-        ui_send(SK_CMD_WAKE, 0, 0, NULL);
+        if (s_mod->wake) s_mod->wake();
         return false;
     }
     return true;
@@ -434,9 +350,15 @@ int *ui_standby_cfg(void)
     return s_on_battery ? &ui_cfg.standby_battery : &ui_cfg.standby;
 }
 
+/* Modul beschäftigt (Musik läuft): Funk bleibt an, Ausschalten wartet */
+static bool mod_busy(void)
+{
+    return s_mod->busy && s_mod->busy();
+}
+
 static void step_radio(uint32_t now)
 {
-    if (!s_saving_now || ui.st.room_playing) s_radio_t = now;
+    if (!s_saving_now || mod_busy()) s_radio_t = now;
     bool off = s_saving_now && lv_tick_diff(now, s_radio_t) >= UI_RADIO_OFF_MS;
     if (off == s_radio_is_off || !s_radio_off) return;
     s_radio_is_off = off;
@@ -447,7 +369,7 @@ static void step_radio(uint32_t now)
 static void step_off(uint32_t now)
 {
     step_radio(now);
-    if (!s_sleeping || ui.st.room_playing) s_quiet_t = now;
+    if (!s_sleeping || mod_busy()) s_quiet_t = now;
     /* Aus zieht fast nichts; Einschalten mit der Gehäusetaste startet neu (Einstellungen bleiben) */
     if (s_sleeping && ui_cfg.off_after && on_battery() && s_power_off &&
         lv_tick_diff(now, s_quiet_t) >= (uint32_t)ui_cfg.off_after * 1000) {
@@ -461,7 +383,7 @@ static void step_off(uint32_t now)
 void ui_power_state(ui_power_state_t *out)
 {
     out->level = (int)(s_level * 100.0f + 0.5f);
-    out->playing = ui.st.room_playing;
+    out->playing = mod_busy();
     if (s_sleeping) out->mode = wants_clock() ? UI_PM_CLOCK : UI_PM_DARK;
     else out->mode = s_dimmed ? UI_PM_DIMMED : UI_PM_ACTIVE;
 }
@@ -480,16 +402,15 @@ static void step_power(uint32_t now, float dt)
     } else if (!s_dimmed && !s_sleeping && ui_cfg.dim_after && idle >= (uint32_t)ui_cfg.dim_after * 1000) {
         s_dimmed = true;
     }
-    /* Ohne Bedienung zurück zur Wiedergabe. Nicht, solange ein Wert bearbeitet wird, das Mehr-Menü offen
-     * ist oder Spotify-Anmeldung bzw. WLAN-Einrichtung laufen. Einmalig: danach ist SCR_NOW erreicht. */
-    if (!s_sleeping && idle >= UI_HOME_AFTER_MS && ui_nav_screen() != SCR_NOW && !ui_editing && !ui_nav_busy() &&
-        !scr_actions_open_now() && !scr_splink_active() && !scr_wifi_showing()) {
-        ui_nav_go(SCR_NOW, 0);
+    /* Ohne Bedienung zur Startansicht des Moduls (es prüft selbst, ob es passt). Nicht, solange das
+     * Mehr-Menü offen ist oder die WLAN-Einrichtung läuft. */
+    if (!s_sleeping && idle >= UI_HOME_AFTER_MS && !scr_actions_open_now() && !scr_wifi_showing() && s_mod->home) {
+        s_mod->home(false);
     }
     /* dunkel, oder die Uhr deckt im selben Bild alles ab (scr_standby_show gleich darunter) */
     if (s_home_pending &&
         (!s_sleeping || s_level < 0.01f || (wants_clock() && lv_tick_diff(now, s_sleep_t0) >= FADE_OUT_MS))) {
-        if (s_sleeping) ui_nav_home_silently(); /* im Ausblenden geweckt: bleibt, wo es war */
+        if (s_sleeping && s_mod->home) s_mod->home(true); /* im Ausblenden geweckt: bleibt, wo es war */
         s_home_pending = false;
     }
     /* Uhr erscheint, sobald das Bild ausgeblendet ist; per Halten aufgerufen auch bei „Display aus“ */
@@ -603,12 +524,12 @@ static void step_battery(uint32_t now)
  * ohne Akkusymbol mittig), bis installiert ist. Im Standby aus (Einbrennen). */
 static void step_update_dot(void)
 {
-    bool show = scr_opts_update_ready() && !s_sleeping && ui_nav_screen() == SCR_NOW;
+    bool show = scr_opts_update_ready() && !s_sleeping && (!s_mod->at_home || s_mod->at_home());
     if (show) {
         bool batt = !lv_obj_is_hidden(s_batt);
         lv_obj_set_pos(s_upd_dot, batt ? UI_R + (BATT_W + 3) / 2 + 6 : UI_R - UPD_DOT / 2,
                        BATT_Y + (BATT_H - UPD_DOT) / 2);
-        ui_bg(s_upd_dot, ui.accent);
+        ui_bg(s_upd_dot, s_accent_shown);
     }
     if (lv_obj_is_hidden(s_upd_dot) == show) lv_obj_set_hidden(s_upd_dot, !show);
 }
@@ -618,7 +539,8 @@ static void step_update_dot(void)
 static void step_accent(float dt)
 {
     lv_color_t target = UI_COL_ACCENT;
-    if (ui_cfg.accent == 0 && ui.shown_art && ui.shown_art[0]) target = ui.accent_cover;
+    lv_color_t hint;
+    if (ui_cfg.accent == 0 && s_mod->accent_hint && s_mod->accent_hint(&hint)) target = hint;
     float t[3] = {target.red, target.green, target.blue}, k = 1 - expf(-dt * ACCENT_SPEED);
     for (int i = 0; i < 3; i++) {
         if (fabsf(t[i] - s_accent[i]) > 0.5f) s_accent[i] += (t[i] - s_accent[i]) * k;
@@ -626,36 +548,9 @@ static void step_accent(float dt)
     }
     lv_color_t c = lv_color_make((uint8_t)lroundf(s_accent[0]), (uint8_t)lroundf(s_accent[1]),
                                  (uint8_t)lroundf(s_accent[2]));
-    if (!lv_color_eq(c, ui.accent)) {
-        ui.accent = c;
-        scr_volume_set_accent(c);
-        scr_playback_set_accent(c);
-    }
-}
-
-static void poll_lists(void)
-{
-    for (int i = 0; i < SK_LIST_COUNT; i++) {
-        sk_sonos_get_list((sk_list_id_t)i, &ui.lists[i], &ui.list_seq[i], &ui.list_loaded[i]);
-    }
-}
-
-static void on_state(void)
-{
-    if (strcmp(s_last_room, ui.st.room_uuid) != 0) { /* anderer Raum: lokale Werte gelten nicht mehr */
-        snprintf(s_last_room, sizeof s_last_room, "%s", ui.st.room_uuid);
-        ui.volume_ui = -1;
-        if (ui.st.room_uuid[0] && strcmp(mus_cfg.last_room, ui.st.room_uuid) != 0) {
-            snprintf(mus_cfg.last_room, sizeof mus_cfg.last_room, "%s", ui.st.room_uuid);
-            ui_settings_save();
-        }
-        if (ui_nav_screen() == SCR_SOUND) scr_sound_set_uuid(ui.st.room_uuid);
-    }
-    scr_status_on_state();
-    scr_playback_on_state();
-    if (ui.st.toast_seq != s_toast_seq) {
-        s_toast_seq = ui.st.toast_seq;
-        ui_toast(ui.st.toast);
+    if (!lv_color_eq(c, s_accent_shown)) {
+        s_accent_shown = c;
+        if (s_mod->accent_changed) s_mod->accent_changed(c);
     }
 }
 
@@ -702,32 +597,13 @@ static void tick_cb(lv_timer_t *t)
     if (dt > 0.1f) dt = 0.1f;
     s_last_tick = now;
 
-    if (sk_sonos_get_state(&ui.st, ui.st.seq)) on_state();
-    if (sk_spotify_get_state(&ui.sp, ui.sp.seq)) { /* Spotify: Fehler als Hinweis */
-        if (ui.sp.error_seq != s_sp_error_seq) {
-            s_sp_error_seq = ui.sp.error_seq;
-            char t[128];
-            snprintf(t, sizeof t, "%s%s", strncmp(ui.sp.error, "Spotify", 7) ? "Spotify: " : "", ui.sp.error);
-            ui_toast(t);
-        }
-        ui_dirty();
-    }
-    poll_lists();
-    ui_thumbs_poll();
     ui_glass_set_level(ui_cfg.glass_level); /* Glaseffekt (Menüs sofort, Wiedergabe ab dem nächsten Cover) */
-    ui_cover_set_glass(ui_glass_on()); /* Glasknöpfe der Coveransicht nur im Glas-Design vorberechnen */
-    if (ui_cover_pump()) ui_dirty();
+    if (s_mod->poll) s_mod->poll(now, dt);
     step_accent(dt);
-    scr_status_tick(now);
     /* Einrichtung: nur bei Änderung wecken (Einbrennen); aus „Display aus“ führt das erste Wecken
      * erst zur Uhr, daher dann ein zweites Mal */
     if (scr_wifi_tick(now) && !ui_wake() && ui_sleeping()) ui_wake();
-    if (!s_sleeping) {
-        scr_playback_tick(now);
-        scr_volume_tick(now, dt);
-        scr_actions_tick(now);
-        ui_nav_tick(now, dt);
-    }
+    if (s_mod->tick) s_mod->tick(now, dt, !s_sleeping);
     step_power(now, dt);
     step_battery(now);
     step_update_dot();
@@ -759,26 +635,22 @@ bool ui_init(const ui_config_t *cfg)
     } else {
         fonts_ok = ui_fonts_init(cfg->font_dir);
     }
-    mus_settings_register(); /* Musik-App: eigener Abschnitt im Einstellungstext */
+    s_mod = cfg->module ? cfg->module : mus_module();
+    if (s_mod->register_settings) s_mod->register_settings(); /* eigener Abschnitt im Einstellungstext */
     ui_settings_load(cfg);
-    sk_sonos_set_max_volume(mus_cfg.max_volume);
-    ui.volume_ui = -1;
-    ui.st.group = -1;
-    ui.accent = UI_COL_ACCENT;
-    ui.accent_cover = UI_COL_ACCENT;
-    ui.shown_art = "";
+    if (s_mod->init) s_mod->init();
+    s_accent_shown = UI_COL_ACCENT;
     s_accent[0] = UI_COL_ACCENT.red;
     s_accent[1] = UI_COL_ACCENT.green;
     s_accent[2] = UI_COL_ACCENT.blue;
     s_toast_y = UI_D - 50;
     s_last_input = lv_tick_get();
-    ui_cover_init();
 
     lv_obj_t *scr = lv_screen_active();
     lv_obj_set_style_bg_color(scr, UI_COL_BLACK, 0);
     lv_obj_set_scrollable(scr, false);
 
-    ui_nav_create(scr);
+    if (s_mod->create) s_mod->create(scr);
 
     /* Hinweis-Pille unten (D - 50 wie im Emulator), zu lange Texte laufen durch */
     ui_glass_create(&s_toast_glass, scr); /* unter der Schrift */
@@ -792,7 +664,7 @@ bool ui_init(const ui_config_t *cfg)
     lv_obj_set_style_pad_ver(s_toast, 6, 0);
     lv_obj_set_hidden(s_toast, true);
 
-    scr_status_create(scr);  /* Startbild liegt beim Start über allem */
+    if (s_mod->create_top) s_mod->create_top(scr); /* z. B. Startbild über den Hinweisen */
     scr_standby_create(scr); /* Standby-Uhr darüber */
     scr_wifi_create(scr);    /* WLAN-Einrichtung über allem */
 
@@ -805,10 +677,43 @@ bool ui_init(const ui_config_t *cfg)
     battery_create();
     lv_obj_move_to_index(s_batt, 0); /* unter der Abdunkelung (Simulator) */
 
-    sk_sonos_get_state(&ui.st, 0);
     s_tick_timer = lv_timer_create(tick_cb, TICK_MS, NULL);
     ui_debug_init(cfg); /* zuletzt: Anzeige liegt über allem */
     return fonts_ok;
+}
+
+/* ------------------------------------------------------------------ Gehäusetaste, Halten */
+
+void ui_input_button(ui_btn_event_t ev)
+{
+    switch (ev) {
+    case UI_BTN_CLICK: /* wie beim Handy: Bildschirm aus bzw. ganz aufwecken */
+        if (scr_actions_open_now()) {
+            scr_actions_confirm(); /* Menü offen: Ring wählt, Taste bestätigt */
+        } else if (ui_sleeping()) {
+            ui_wake();
+            if (ui_sleeping()) ui_wake(); /* aus „Display aus“ nicht erst zur Uhr */
+        } else {
+            ui_haptic(1);
+            ui_standby_enter(false);
+        }
+        break;
+    case UI_BTN_HOLD:
+        if (ui_sleeping()) {
+            ui_wake();
+            if (ui_sleeping()) ui_wake();
+        }
+        ui_haptic(3);
+        ui_power_menu();
+        break;
+    case UI_BTN_NONE: return;
+    }
+    ui_dirty();
+}
+
+void ui_input_hold(void)
+{
+    ui_standby_enter(true);
 }
 
 void ui_input_detent(int n)
@@ -818,5 +723,5 @@ void ui_input_detent(int n)
     /* Das Gerät liefert Rasten gebündelt, wenn die UI gerade zeichnete (z. B. n = 3 nach 100 ms).
      * Beschleunigung (ui_accel) bewertet den Abstand je Raste, nicht je Bündel – sonst wirkte
      * „Dynamisch“ bei langsamen Bildern wie „Normal“. Im Emulator kommt jede Raste einzeln. */
-    if (n) ui_nav_detent(n, dt / (uint32_t)abs(n));
+    if (n && s_mod->detent) s_mod->detent(n, dt / (uint32_t)abs(n));
 }

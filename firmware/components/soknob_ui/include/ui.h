@@ -94,6 +94,9 @@ typedef struct {
      * NULL = nicht möglich (Simulator). */
     void (*ota_status)(ui_ota_t *out);
     void (*ota_start)(bool install);
+    /* Inhalt des Displays (ui_module.h). NULL = die Musik-App von SoKnob; ein Rahmenprogramm mit mehreren
+     * Apps gibt hier sein eigenes Modul an. */
+    const struct ui_module_s *module;
 } ui_config_t;
 
 /** Baut die Oberfläche auf. Vorher müssen lv_init() und das Display eingerichtet sein. */

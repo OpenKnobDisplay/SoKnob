@@ -1103,33 +1103,6 @@ void ui_input_key(ui_key_t key)
     ui_dirty();
 }
 
-void ui_input_button(ui_btn_event_t ev)
-{
-    switch (ev) {
-    case UI_BTN_CLICK: /* wie beim Handy: Bildschirm aus bzw. ganz aufwecken */
-        if (scr_actions_open_now()) {
-            scr_actions_confirm(); /* Menü offen: Ring wählt, Taste bestätigt */
-        } else if (ui_sleeping()) {
-            ui_wake();
-            if (ui_sleeping()) ui_wake(); /* aus „Display aus“ nicht erst zur Uhr */
-        } else {
-            ui_haptic(1);
-            ui_standby_enter(false);
-        }
-        break;
-    case UI_BTN_HOLD:
-        if (ui_sleeping()) {
-            ui_wake();
-            if (ui_sleeping()) ui_wake();
-        }
-        ui_haptic(3);
-        ui_power_menu();
-        break;
-    case UI_BTN_NONE: return;
-    }
-    ui_dirty();
-}
-
 void ui_input_tap(int x, int y)
 {
     tap(x, y);
@@ -1142,11 +1115,6 @@ void ui_input_long_press(int x, int y)
         s_queue_on_release = false;
         ui_nav_go(SCR_QUEUE, 1);
     }
-}
-
-void ui_input_hold(void)
-{
-    ui_standby_enter(true);
 }
 
 /* ------------------------------------------------------------------ Aufbau und Takt */
