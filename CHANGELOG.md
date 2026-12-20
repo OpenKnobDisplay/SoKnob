@@ -7,6 +7,8 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+## [0.3.0] – 2026-12-20
+
 ### Added
 - More accent colors: besides the cover color and green, blue, violet, pink, red, orange and yellow.
 - "Text size" setting: normal or large titles and lists.
@@ -14,23 +16,25 @@ with a release installed update over Wi-Fi (Settings → Update).
   unselected settings recede (smaller, fainter, slightly blurred). New setting "Glass effect": subtle, normal
   or strong.
 - "Lift to wake": in standby, lifting or moving the device wakes it (motion sensor interrupt, on by default).
+  While in use, lifting counts as an interaction: a dimmed display becomes bright again.
 - The standby clock shows the battery level in percent (devices with a battery, updated once a minute).
 - A ready update stays visible: "Update" moves to the top of the settings and a small dot in the accent
   color appears at the top of the playback screen.
 
 ### Changed
-- On battery power, Wi-Fi sleeps between the router's beacons while in standby (fewer current peaks);
-  waking up is as fast as before.
-- On battery power in standby, the processor runs slower: 100 instead of 400 MHz while the clock is shown,
-  40 MHz with the display off (roughly a third less standby current).
+- Much lower standby consumption on battery power: 30 s after the music in the device's own room stops, the
+  Wi-Fi chip is switched off completely (it was the largest standby consumer; on USB the standby current
+  dropped from 20–50 mA to below 10 mA; in a 30-minute battery test with the display off, the charge level
+  fell by 4 % instead of 10 %). Waking brings it back within a few seconds; while music plays, Wi-Fi stays
+  on. The automatic power-off still counts from the end of the music.
+- On battery power in standby, the processor runs slower (100 instead of 400 MHz while the clock is shown,
+  40 MHz with the display off) and Wi-Fi sleeps between the router's beacons while it is still on.
 - Without Wi-Fi the start screen says "Connecting to Wi-Fi …" instead of "No speakers found" or "No
   reachable room"; the speaker search starts as soon as Wi-Fi is connected.
-- On battery power in standby, the Wi-Fi chip is switched off completely 30 s after the music in the
-  device's own room stops (it was the largest standby consumer). Waking brings it back within a few seconds;
-  while music plays, Wi-Fi stays on. The automatic power-off still counts from the end of the music.
 - Faster Wi-Fi connection at startup and after waking: the radio firmware loads in 0.2 instead of 2.2 s, the
-  device asks for its last IP address directly, and after waking it goes straight to the last access point
-  (speakers ready about 9.5 instead of 17 s after switching on).
+  device remembers the last access point and the last speaker that answered and goes straight to them
+  instead of searching (speakers ready about 4.5 instead of 17 s after switching on). The start screen
+  waits less, and after waking it fades out as soon as the speakers are ready.
 
 ### Fixed
 - No white flash of the display at startup: the panel now starts dark and lights up with the first image.
@@ -108,7 +112,8 @@ First public release.
   rollback, battery symbol and low-battery warning.
 - Web flasher, release images and license texts.
 
-[Unreleased]: https://github.com/timo-g/SoKnob/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/timo-g/SoKnob/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/timo-g/SoKnob/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/timo-g/SoKnob/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/timo-g/SoKnob/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/timo-g/SoKnob/compare/v0.1.0...v0.1.1
