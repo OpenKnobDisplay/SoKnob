@@ -41,7 +41,7 @@ kurze englische Fassung steht [unten](#english).
   Ordnung; eine Umstellung des ganzen Codes ist geplant.
 - **Sichtbare Texte:** als `TR("deutscher Text")` (in statischen Tabellen `N_("…")`), danach
   `python3 firmware/tools/i18n.py update` und die englische Übersetzung in `firmware/lang/en.po` eintragen
-  (Texte des Kerns: `firmware/components/knobcore/lang/en.po`). Neue Sprachen: je eine weitere `.po`-Datei
+  (Texte des Kerns: `KnobCore/knobcore/lang/en.po`). Neue Sprachen: je eine weitere `.po`-Datei
   in beiden Ordnern. Sichtbare Texte nennen die Marke „Sonos“
   nicht („Lautsprecher“ statt „Sonos-Lautsprecher“).
 - **Keine privaten Daten:** keine echten Raumnamen, IP-Adressen, Seriennummern (`RINCON_…`), Tokens oder

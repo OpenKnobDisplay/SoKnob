@@ -1,4 +1,4 @@
-# soknob_ui – die App SoKnob (Musik) als Modul des Kerns (components/knobcore, ui_module.h).
+# soknob_ui – die App SoKnob (Musik) als Modul des Kerns (Repo KnobCore, ui_module.h).
 #
 # Nur für ESP-IDF: Simulator und Tests sammeln die Dateien selbst ein (sim/CMakeLists.txt).
 

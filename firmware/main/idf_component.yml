@@ -7,5 +7,10 @@ dependencies:
   lvgl/lvgl:
     version: "9.6.*"
     public: true
-  # Das Board (Display, Touch, Drehring, WLAN …) bringt seine Abhängigkeiten selbst mit:
-  # components/knobcore/boards/waveshare_esp32p4_knob/idf_component.yml
+  # KnobCore: das Board (Display, Touch, Drehring, WLAN, Update …) samt Kern (Oberfläche, Einstellungen,
+  # WLAN-Einrichtung, Sprachen) und esp-extconn. Der genaue Stand steht in dependencies.lock; neuen Stand
+  # holen: idf.py update-dependencies. Lokal entwickeln: KNOBCORE_PATH (CMakeLists.txt).
+  timo-g/waveshare_esp32p4_knob:
+    git: https://github.com/timo-g/KnobCore.git
+    path: boards/waveshare_esp32p4_knob
+    version: main

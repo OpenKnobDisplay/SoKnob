@@ -84,7 +84,7 @@ firmware/sim/build/soknob_sim --settings /tmp/test.ini \
 
 Schritte: `wait MS`, `tap X Y`, `long X Y` (langes Drücken), `hold` (3 s halten → Standby), `button` bzw. `button hold` (Gehäusetaste kurz bzw. gehalten), `turn N`,
 `key up|down|left|right|enter|back|play|mute|view|rotation`, `press X Y`/`move X Y`/`release` (Finger),
-`shot DATEI.png`, `echo NAME`, `quit`. Die Abläufe stecken in `components/knobcore/ui/ui_script.c` und
+`shot DATEI.png`, `echo NAME`, `quit`. Die Abläufe stecken in `KnobCore/knobcore/ui/ui_script.c` und
 laufen auf dem Gerät genauso (siehe „Bildzeiten messen“).
 
 ### Bildzeiten messen (Simulator und Gerät)
@@ -138,7 +138,7 @@ Grafikeinheit PPA, während er jedes Bild in den Bildpuffer überträgt, den das
 
 Die Oberfläche liefert alle Einstellungen als einen `key=value`-Text (`ui_settings.c`, im Simulator die Datei
 `~/.config/soknob/settings.ini`). Am Gerät steht er als ein Blob im NVS, in der eigenen Partition `sk_cfg`
-(64 KB, `partitions.csv`, `components/knobcore/boards/waveshare_esp32p4_knob/sk_settings.c`), damit „Zuletzt“ nicht mit den WLAN-Daten um den kleinen
+(64 KB, `partitions.csv`, `KnobCore/boards/waveshare_esp32p4_knob/sk_settings.c`), damit „Zuletzt“ nicht mit den WLAN-Daten um den kleinen
 `nvs`-Bereich konkurriert. Gespeichert wird gebündelt 1,5 s nach der letzten Änderung, vor einem Neustart
 sofort. Hängt der LVGL-Task, schreibt `main.c` nach ~10 s einmal seine Aufrufkette ins Log
 (`sk_irqwatch_task_stack`, Adressen mit addr2line auflösen).
@@ -178,7 +178,7 @@ deshalb blind. Gefundene Sperren und Abhilfe:
   „extreme“ Flackern). Aus lassen.
 - **`realloc` großer Blöcke** (11,5 ms): ESP-IDF kopiert beim Vergrößern den alten Inhalt **unter** der
   Heap-Sperre. Ausgelöst von LVGLs PNG-Dekoder (lodepng), ebenso betroffen wären die Download-Puffer der
-  Cover. Abhilfe: `components/knobcore/boards/waveshare_esp32p4_knob/sk_realloc.c` – der Linker leitet `realloc` firmwareweit um (`--wrap=realloc`);
+  Cover. Abhilfe: `KnobCore/boards/waveshare_esp32p4_knob/sk_realloc.c` – der Linker leitet `realloc` firmwareweit um (`--wrap=realloc`);
   große Blöcke werden neu angelegt und außerhalb der Sperre kopiert.
 - Nicht schuld: Invalidieren der JPEG-Puffer (8 µs für 1,2 MB).
 - Danach (19.12., 4 min mit Würfel, Listen, Wischen): keine Sperre über 0,8 ms mehr, kein Flackern.
@@ -189,7 +189,7 @@ die wirklich gezeichneten Bilder/s und die CPU-Last beider Kerne (`ui_debug.c`) 
 (`set_debug` in `main.c`) die Logs alle 5/10 s (`[bilder]`, `CPU:`, Speicher), den roten Füllwert bei
 Unterlauf und das Messinstrument für Interruptsperren. Ohne Debug bleiben nur Warnungen im Log.
 
-**Messinstrument** (`components/knobcore/boards/waveshare_esp32p4_knob/sk_irqwatch.c`, mit „Debug“): Ein 100-µs-Timer je Kern misst Lücken zwischen
+**Messinstrument** (`KnobCore/boards/waveshare_esp32p4_knob/sk_irqwatch.c`, mit „Debug“): Ein 100-µs-Timer je Kern misst Lücken zwischen
 seinen Interrupts und meldet jede über 0,8 ms im Log (`sk_irqwatch`). Steht ein Kern still, liest der
 andere über die Debug-Hilfe des Chips (`ASSIST_DEBUG_CORE_x_RCD_PDEBUGPC`/`…SP`) dessen Programmstelle
 und bei Sperren ab 0,9 ms mögliche Rücksprungadressen vom Stack; auflösen mit
@@ -309,7 +309,7 @@ HTTPS-GET: am PC über libcurl, auf dem Gerät über `esp_http_client` mit dem Z
 
 Die Oberfläche besteht aus zwei Teilen:
 
-- **`components/knobcore`** ist der Kern (später das eigene Repo KnobCore). `ui/` enthält Rahmen,
+- **`knobcore/`** im Repo [KnobCore](https://github.com/timo-g/KnobCore) ist der Kern. `ui/` enthält Rahmen,
   Einstellungsspeicher, Bausteine, Glas-Design, Wertelisten, Mehr-Menü, Standby und die Anzeige der
   WLAN-Einrichtung; daneben liegen `base/` (Zeit, Adressen), `i18n/` (Sprachen) und `setup/`
   (WLAN-Einrichtung, Update-Logik). Er kennt keine App, kein Sonos und keine Cover.
@@ -325,6 +325,12 @@ Eigene Einstellungen meldet ein Modul als Abschnitt an (`ui_settings_register`);
 Der Simulator baut den Kern als eigene Bibliotheken (`knob_base`, `knob_i18n`, `knob_setup`, `knob_ui`),
 die die Header von SoKnob und vom Sonos-Kern nicht sehen. Das Prüfprogramm `knob_check` bindet sie
 vollständig und ohne App; ruft der Kern etwas aus der App auf, bricht der Bau ab.
+
+**KnobCore holen:** Auf dem Gerät lädt der Komponenten-Manager von ESP-IDF das Board samt Kern und
+esp-extconn (`main/idf_component.yml`, Stand in `dependencies.lock`, neuer Stand mit
+`idf.py update-dependencies`). Simulator und Tests holen KnobCore mit CMake `FetchContent`
+(`cmake/knobcore.cmake`, nach `build/_deps/knobcore-src`). Wer am Kern selbst arbeitet, setzt
+`KNOBCORE_PATH` auf seine Arbeitskopie; dann wird überall diese benutzt und nichts geladen.
 
 Auf dem Gerät startet das Board von KnobCore die App: `main/main.c` ruft nur `knob_start()`
 (`knob_main.h`) mit Modul, Namen und dem eigenen Start (Sonos-Task) auf. Display, Oberfläche, Drehring,
@@ -464,12 +470,12 @@ Bands liegt ein weicher Randschatten darunter, auf dem Gerät aus zehn Bögen st
 - Bis 16 px Bewegung zählt als Tippen (vorher 10), weil der Finger auf der kleinen Fläche leicht wandert.
 - Kleinste Schrift 14–15 px statt 12–13 px (Zeiten, Hinweise, Modusanzeige, Untertitel).
 
-**Sprachen** (`components/knobcore/i18n`, Einstellungen → Sprache): Der Quelltext ist Deutsch. Sichtbare
+**Sprachen** (`KnobCore/knobcore/i18n`, Einstellungen → Sprache): Der Quelltext ist Deutsch. Sichtbare
 Texte stehen als `TR("…")` im Code, in statischen Tabellen als `N_("…")` und werden bei der Anzeige mit
 `TR()` übersetzt. Übersetzungen sind gettext-Dateien in zwei Katalogen, damit sie mit üblichen
-Werkzeugen (Poedit, Weblate) gepflegt werden können: `components/knobcore/lang/` für die Texte des Kerns,
+Werkzeugen (Poedit, Weblate) gepflegt werden können: `KnobCore/knobcore/lang/` für die Texte des Kerns,
 `firmware/lang/` für die der App; Anleitung in `lang/README.md`. Beim Bauen führt
-`components/knobcore/tools/i18n.py` beide je Sprache zu C-Tabellen zusammen und bricht bei abweichenden Platzhaltern ab (ein falsches `%s` könnte
+`KnobCore/knobcore/tools/i18n.py` beide je Sprache zu C-Tabellen zusammen und bricht bei abweichenden Platzhaltern ab (ein falsches `%s` könnte
 sonst abstürzen). Das Gerät braucht so kein Dateisystem für Sprachen; neue Sprachen kommen per Update.
 Beim Umschalten wird einmal ein sortierter Index gebaut, danach kostet `TR()` eine binäre Suche; die
 Wahl wird als Kürzel (`language=en`) gespeichert und wirkt sofort. Statusmeldungen des Sonos-Kerns
@@ -548,7 +554,7 @@ auch am Display). Nur 2,4 GHz (der Funkchip ist ein ESP32).
 Aufbau: `sk_setup_core.c` reine Funktionen und der Ablauf als Zustandsmaschine (`sk_net_step`, Host-Tests
 `test_setup`), `sk_net.c` Ablauf-Thread, `sk_setup_srv.c` kleiner HTTP- und DNS-Server (Sockets),
 `web/setup.html` die Seite (beim Konfigurieren als C-Array eingebettet, `embed.cmake`). Treiber:
-`components/knobcore/boards/waveshare_esp32p4_knob/sk_wifi.c` (esp_wifi, NVS) bzw. `sim/sim_net.c` (gespielt, erfundene Netze; „Testnetz“ mit
+`KnobCore/boards/waveshare_esp32p4_knob/sk_wifi.c` (esp_wifi, NVS) bzw. `sim/sim_net.c` (gespielt, erfundene Netze; „Testnetz“ mit
 Passwort „geheim123“ klappt). Display: `scr_wifi.c`.
 
 Datenschutz:
@@ -617,7 +623,7 @@ gesucht; ist eine neuere Version da, erscheint kurz „Update … verfügbar“,
 `sdkconfig.defaults` und `sdkconfig.release` tragen die Releases dieses Repos ein (Fork: eigene Adresse
 oder leer). Die Version steht klein im Startbild. Leere Adresse = Updates aus
 (Eintrag zeigt „Aus“). Das Repository muss öffentlich sein: Downloads aus privaten Repositories brauchen
-eine Anmeldung. Umsetzung: `components/knobcore/boards/waveshare_esp32p4_knob/sk_ota.c` (esp_https_ota, eigener Task mit Stack im internen RAM,
+eine Anmeldung. Umsetzung: `KnobCore/boards/waveshare_esp32p4_knob/sk_ota.c` (esp_https_ota, eigener Task mit Stack im internen RAM,
 große HTTP-Puffer für die langen Umleitungsadressen von GitHub).
 
 ## Akkuanzeige
@@ -627,9 +633,9 @@ Ladestand) steht oben in der Mitte über dem Raumnamen, aber nur im Akkubetrieb 
 USB). Ab 15 % wird die Füllung rot, bei 10 % kommt einmal der Hinweis „Akku fast leer“ (erneut erst,
 wenn der Akku über 15 % lag oder USB dran war). Im Standby ist das Symbol aus (Einbrennen).
 
-- `components/knobcore/ui/ui_battery.c`: was gezeigt wird (ohne LVGL, Host-Test `test_battery`);
+- `KnobCore/knobcore/ui/ui_battery.c`: was gezeigt wird (ohne LVGL, Host-Test `test_battery`);
   gezeichnet und alle 5 s abgefragt in `ui_app.c` über `ui_config_t.battery`.
-- `components/knobcore/boards/waveshare_esp32p4_knob/sk_power.c`: liest den Power-Chip AXP2101 (I2C 0x34, Bus des Touch mitbenutzt). Register wie
+- `KnobCore/boards/waveshare_esp32p4_knob/sk_power.c`: liest den Power-Chip AXP2101 (I2C 0x34, Bus des Touch mitbenutzt). Register wie
   in der Werks-Firmware: 0x00 (USB, Akku erkannt), 0x01 (lädt), 0xA4 (Ladestand in %). Der Ladestand
   ist eine Schätzung des Chips; er braucht nach dem ersten Einlegen des Akkus einige Ladezyklen.
 - Simulator: `--battery 42`.
@@ -653,7 +659,7 @@ python3 firmware/tools/akkulog.py auswerten akku.csv --svg akku.svg --profil bet
 Akkuspannung (typische LiPo-Kennlinie). Der AXP2101 misst keinen Strom; die Werte sind Schätzungen aus
 der Entladung, gut für Vergleiche zwischen Modi und vor/nach einer Änderung (je Modus ~30 min).
 
-- `components/knobcore/boards/waveshare_esp32p4_knob/sk_plog.c`: Ringpuffer und CSV (Host-Test `test_plog`); `components/knobcore/boards/waveshare_esp32p4_knob/sk_powerlog.c`: Messung und
+- `KnobCore/boards/waveshare_esp32p4_knob/sk_plog.c`: Ringpuffer und CSV (Host-Test `test_plog`); `KnobCore/boards/waveshare_esp32p4_knob/sk_powerlog.c`: Messung und
   Abruf (ein Thread, `select` im 1-s-Takt); `ui_power_state()` liefert den Modus aus `ui_app.c`.
 - `sk_power_measure()` liest zusätzlich die Akkuspannung (0x34/0x35) und die Systemspannung (0x3A/0x3B);
   die Messwandler schaltet `sk_power_init` über 0x30 ein.

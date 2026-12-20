@@ -115,7 +115,7 @@ static int scan_file(const char *path)
 
 TEST(sources_complete)
 {
-    static const char *const DIRS[] = {SOKNOB_COMPONENTS "/knobcore/ui", SOKNOB_COMPONENTS "/knobcore/setup",
+    static const char *const DIRS[] = {KNOBCORE_DIR "/ui", KNOBCORE_DIR "/setup",
                                        SOKNOB_COMPONENTS "/soknob_ui", SOKNOB_COMPONENTS "/soknob_sonos"};
     int total = 0;
     for (size_t d = 0; d < sizeof DIRS / sizeof DIRS[0]; d++) {

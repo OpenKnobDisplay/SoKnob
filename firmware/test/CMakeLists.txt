@@ -21,13 +21,13 @@ if(SOKNOB_SANITIZE AND CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
 endif()
 
 set(KNOB_APP_LANG_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../lang") # Übersetzungen der App
-add_subdirectory(../components/knobcore "${CMAKE_BINARY_DIR}/knobcore")
+include(../cmake/knobcore.cmake) # KnobCore von GitHub (KNOBCORE_PATH: lokale Arbeitskopie)
 add_subdirectory(../components/soknob_sonos "${CMAKE_BINARY_DIR}/soknob_sonos")
 
 # Bildrechnung der Oberfläche (ohne LVGL)
-add_library(soknob_imgproc STATIC ../components/knobcore/ui/ui_imgproc.c ../components/knobcore/ui/ui_glassproc.c
-            ../components/knobcore/ui/ui_cube.c ../components/soknob_ui/ui_devart.c)
-target_include_directories(soknob_imgproc PUBLIC ../components/knobcore/ui/include ../components/soknob_ui/include)
+add_library(soknob_imgproc STATIC ${KNOBCORE_DIR}/knobcore/ui/ui_imgproc.c ${KNOBCORE_DIR}/knobcore/ui/ui_glassproc.c
+            ${KNOBCORE_DIR}/knobcore/ui/ui_cube.c ../components/soknob_ui/ui_devart.c)
+target_include_directories(soknob_imgproc PUBLIC ${KNOBCORE_DIR}/knobcore/ui/include ../components/soknob_ui/include)
 
 enable_testing()
 foreach(name test_xml test_topology test_track test_items test_gena test_smapi)
@@ -60,7 +60,8 @@ add_test(NAME test_cube COMMAND test_cube)
 add_executable(test_i18n test_i18n.c)
 target_link_libraries(test_i18n PRIVATE knob_i18n)
 target_compile_options(test_i18n PRIVATE -Wall -Wextra)
-target_compile_definitions(test_i18n PRIVATE SOKNOB_COMPONENTS="${CMAKE_CURRENT_SOURCE_DIR}/../components")
+target_compile_definitions(test_i18n PRIVATE SOKNOB_COMPONENTS="${CMAKE_CURRENT_SOURCE_DIR}/../components"
+  KNOBCORE_DIR="${KNOBCORE_DIR}/knobcore")
 add_test(NAME test_i18n COMMAND test_i18n)
 
 # WLAN-Einrichtung: Formular, DNS, HTTP-Kopf, Ablauf (ohne Netz)
@@ -75,26 +76,26 @@ target_compile_options(test_update PRIVATE -Wall -Wextra)
 add_test(NAME test_update COMMAND test_update)
 
 # Akkuanzeige: Sichtbarkeit, Füllstand, Warnung (ohne LVGL)
-add_executable(test_battery test_battery.c ../components/knobcore/ui/ui_battery.c)
-target_include_directories(test_battery PRIVATE ../components/knobcore/ui/include)
+add_executable(test_battery test_battery.c ${KNOBCORE_DIR}/knobcore/ui/ui_battery.c)
+target_include_directories(test_battery PRIVATE ${KNOBCORE_DIR}/knobcore/ui/include)
 target_compile_options(test_battery PRIVATE -Wall -Wextra)
 add_test(NAME test_battery COMMAND test_battery)
 
 # Wischgesten: Geschwindigkeit und Weiterlaufen beim Loslassen (ohne LVGL)
-add_executable(test_gesture test_gesture.c ../components/knobcore/ui/ui_gesture.c)
-target_include_directories(test_gesture PRIVATE ../components/knobcore/ui/include)
+add_executable(test_gesture test_gesture.c ${KNOBCORE_DIR}/knobcore/ui/ui_gesture.c)
+target_include_directories(test_gesture PRIVATE ${KNOBCORE_DIR}/knobcore/ui/include)
 target_link_libraries(test_gesture PRIVATE m)
 target_compile_options(test_gesture PRIVATE -Wall -Wextra)
 add_test(NAME test_gesture COMMAND test_gesture)
 
 # Knopf am Gehäuse: kurz, halten (ohne LVGL)
-add_executable(test_button test_button.c ../components/knobcore/ui/ui_button.c)
-target_include_directories(test_button PRIVATE ../components/knobcore/ui/include)
+add_executable(test_button test_button.c ${KNOBCORE_DIR}/knobcore/ui/ui_button.c)
+target_include_directories(test_button PRIVATE ${KNOBCORE_DIR}/knobcore/ui/include)
 target_compile_options(test_button PRIVATE -Wall -Wextra)
 add_test(NAME test_button COMMAND test_button)
 
 # Akkuprotokoll: Ringpuffer und CSV (ohne Netz, Board sk_plog.c)
-add_executable(test_plog test_plog.c ../components/knobcore/boards/waveshare_esp32p4_knob/sk_plog.c)
-target_include_directories(test_plog PRIVATE ../components/knobcore/boards/waveshare_esp32p4_knob)
+add_executable(test_plog test_plog.c ${KNOBCORE_DIR}/boards/waveshare_esp32p4_knob/sk_plog.c)
+target_include_directories(test_plog PRIVATE ${KNOBCORE_DIR}/boards/waveshare_esp32p4_knob)
 target_compile_options(test_plog PRIVATE -Wall -Wextra)
 add_test(NAME test_plog COMMAND test_plog)

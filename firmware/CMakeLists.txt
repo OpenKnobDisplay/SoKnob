@@ -30,10 +30,16 @@ foreach(git_file logs/HEAD packed-refs)
   endif()
 endforeach()
 
-# Board von KnobCore (eigene Komponente je Gerät, nicht direkt unter components/)
-set(EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/components/knobcore/boards/waveshare_esp32p4_knob")
+# KnobCore (Kern und Board) kommt von GitHub über den Komponenten-Manager (main/idf_component.yml).
+# Lokal am Kern entwickeln: Umgebungsvariable KNOBCORE_PATH auf die Arbeitskopie setzen. Lokale Komponenten
+# gleichen Namens haben Vorrang vor den geladenen.
+if(DEFINED ENV{KNOBCORE_PATH})
+  set(EXTRA_COMPONENT_DIRS "$ENV{KNOBCORE_PATH}/knobcore" "$ENV{KNOBCORE_PATH}/boards/waveshare_esp32p4_knob"
+                           "$ENV{KNOBCORE_PATH}/components/esp-extconn")
+  message(STATUS "KnobCore lokal: $ENV{KNOBCORE_PATH}")
+endif()
 
-# Übersetzungen der App (lang/*.po); der Kern (components/knobcore) bringt seine eigenen mit
+# Übersetzungen der App (lang/*.po); KnobCore bringt seine eigenen mit
 set(KNOB_APP_LANG_DIR "${CMAKE_CURRENT_LIST_DIR}/lang")
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)

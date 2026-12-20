@@ -2,8 +2,8 @@
 
 Die Oberfläche ist auf Deutsch geschrieben; jede weitere Sprache ist eine Datei im gettext-Format
 (`.po`). Es gibt zwei Kataloge: dieser Ordner für die Texte der App SoKnob und
-`firmware/components/knobcore/lang/` für die des Kerns (Einstellungen, Standby, WLAN-Einrichtung …).
-Beim Bauen führt `components/knobcore/tools/i18n.py` beide je Sprache zu C-Tabellen zusammen; die
+`KnobCore/knobcore/lang/` für die des Kerns (Einstellungen, Standby, WLAN-Einrichtung …).
+Beim Bauen führt `KnobCore/knobcore/tools/i18n.py` beide je Sprache zu C-Tabellen zusammen; die
 Sprache erscheint dann von selbst unter **Einstellungen → Sprache**.
 
 | Datei | Inhalt |

@@ -93,7 +93,7 @@ cat > "$OUT/manifest.json" <<JSON
 JSON
 sed "s/@VERSION@/$VERSION/g" "$FW/webflasher/index.html" > "$OUT/index.html"
 
-# Für Updates über WLAN (components/knobcore/boards/waveshare_esp32p4_knob/sk_ota.c): Das Gerät lädt <Update-Adresse>/ota.json, vergleicht die Version
+# Für Updates über WLAN (sk_ota.c im Board von KnobCore): Das Gerät lädt <Update-Adresse>/ota.json, vergleicht die Version
 # und holt bei Bedarf die genannte Datei aus demselben Ordner (GitHub: releases/latest/download/)
 APP_SIZE=$(wc -c < "$OUT/soknob.bin" | tr -d ' ')
 cat > "$OUT/ota.json" <<JSON
@@ -102,7 +102,7 @@ JSON
 
 # Lizenzen: eigenes Projekt, Schriften, alle Komponenten
 cp "$ROOT/LICENSE" "$ROOT/NOTICE" "$FW/THIRD_PARTY.md" "$OUT/licenses/"
-cp "$FW/components/knobcore/fonts/OFL.txt" "$OUT/licenses/Inter-OFL.txt"
+cp "$FW/managed_components/timo-g__knobcore/fonts/OFL.txt" "$OUT/licenses/Inter-OFL.txt"
 cp "$FW/components/esp_driver_ppa/README.md" "$OUT/licenses/esp_driver_ppa-Aenderung.md"
 for d in "$FW"/managed_components/*/; do
     lic=$(find "$d" -maxdepth 1 -iname 'licen*' -o -maxdepth 1 -iname 'copying*' | head -1)

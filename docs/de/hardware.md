@@ -45,7 +45,7 @@ optionale Akku ist davon nicht betroffen.
 - Die Bandbreite des PSRAM begrenzt Vollbild-Animationen auf etwa 25–30 Bilder/s; Menüs laufen flüssiger.
 - Cover werden per Hardware dekodiert; Glas-Effekte werden einmal je Cover vorberechnet.
 - Das Display braucht Kern 0 innerhalb von ~1,1 ms für den DMA-Neustart. Lange Interruptsperren
-  (z. B. große `realloc`) lassen es türkis aufblitzen; dafür gibt es `components/knobcore/boards/waveshare_esp32p4_knob/sk_realloc.c`.
+  (z. B. große `realloc`) lassen es türkis aufblitzen; dafür gibt es `KnobCore/boards/waveshare_esp32p4_knob/sk_realloc.c`.
 
 ## Energie
 
@@ -56,7 +56,7 @@ optionale Akku ist davon nicht betroffen.
 - Akkubetrieb, Standby: Takt 100 MHz (Uhr) bzw. 40 MHz (Display aus), WLAN im Funk-Sparmodus. 30 s nach dem
   Ende der Musik im eigenen Raum hält der P4 den Funkchip über dessen Enable-Pin (GPIO54) im Reset; das war
   der größte Verbraucher (am USB gemessen 20–50 mA → unter 10 mA). Beim Wecken startet er neu (~1,5 s, eigene
-  Kopie von esp-extconn, siehe `components/esp-extconn/SOKNOB.md`), dann direkt zum letzten Access Point und
+  Kopie von esp-extconn, siehe `KnobCore/components/esp-extconn/SOKNOB.md`), dann direkt zum letzten Access Point und
   zur letzten IP (~1,5 s).
 - Akkubetrieb: nach einstellbarer Zeit ohne Musik im eigenen Raum ganz aus (AXP2101).
 - Offen: Light-Sleep des Prozessors, Display-Datenstrom anhalten.

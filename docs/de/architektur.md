@@ -15,20 +15,28 @@
 firmware/
 ├── components/          plattformunabhängig (Gerät, Simulator, Tests)
 │   ├── soknob_sonos/   Sonos-Kern: HTTP, XML, SOAP, SSDP, GENA-Events, Topologie, Spotify (SMAPI), Sonos-Task
-│   ├── knobcore/       Kern ohne App: ui/ (Rahmen, Glas, Einstellungen), setup/ (WLAN-Einrichtung,
-│   │                   Update-Logik), i18n/ (Sprachen), base/ (Zeit, Adressen), fonts/ (Inter),
-│   │                   boards/waveshare_esp32p4_knob/ (nur Gerät: Display/Touch, Drehring, Taste,
-│   │                   Akku, WLAN, OTA, NVS)
 │   ├── soknob_ui/      die App SoKnob mit LVGL: Screens, Cover, Navigation
 │   └── esp_driver_ppa/  gepatchte Kopie des PPA-Treibers von ESP-IDF
 ├── main/                nur Gerät: Start der App SoKnob (Sonos-Task), Cover-Dekoder (JPEG-Hardware)
 ├── sim/                 nur PC: SDL-Fenster, gespielte WLAN-Einrichtung
 ├── test/                Host-Tests (CTest, mit AddressSanitizer)
-└── lang/                Übersetzungen (en.po)
+├── cmake/knobcore.cmake KnobCore für Simulator und Tests von GitHub holen
+└── lang/                Übersetzungen der App (en.po)
 ```
 
-**Regel:** Alles unter `components/` kennt keine Hardware, bis auf die Boards in
-`components/knobcore/boards/`. Plattformcode steckt dort, in `sk_platform_*`, `sk_https_*`, `sim/` und `main/`. So lässt sich die Logik am PC testen und die Oberfläche im Simulator
+Dazu kommt das Repo [KnobCore](https://github.com/timo-g/KnobCore), beim Bauen von GitHub geholt
+(Gerät: `main/idf_component.yml`, PC: `cmake/knobcore.cmake`; lokal: `KNOBCORE_PATH`):
+
+```
+KnobCore/
+├── knobcore/            Kern ohne App: ui/ (Rahmen, Glas, Einstellungen), setup/ (WLAN-Einrichtung,
+│                        Update-Logik), i18n/ (Sprachen), base/ (Zeit, Adressen), fonts/ (Inter)
+├── boards/waveshare_esp32p4_knob/  nur Gerät: Display/Touch, Drehring, Taste, Akku, WLAN, OTA, NVS
+└── components/esp-extconn/         angepasste Kopie für den Funk-Coprozessor
+```
+
+**Regel:** Alles unter `components/` und `KnobCore/knobcore/` kennt keine Hardware; die steckt in
+`KnobCore/boards/`. Plattformcode steckt dort, in `sk_platform_*`, `sk_https_*`, `sim/` und `main/`. So lässt sich die Logik am PC testen und die Oberfläche im Simulator
 ansehen, ohne Gerät.
 
 ## Tasks und Datenfluss
@@ -47,7 +55,7 @@ ansehen, ohne Gerät.
 - **Cover-Thread:** lädt Cover (HTTP/HTTPS), dekodiert JPEG per Hardware und berechnet einmal je Cover die
   weichgezeichneten Hintergründe für das Glas-Design.
 - **`sk_net`:** Ablauf der WLAN-Verbindung und Einrichtung, mit Treiber für Gerät bzw. Simulator.
-- **OTA-Task:** nur während Suche oder Update (`components/knobcore/boards/waveshare_esp32p4_knob/sk_ota.c`).
+- **OTA-Task:** nur während Suche oder Update (`KnobCore/boards/waveshare_esp32p4_knob/sk_ota.c`).
 
 ## Wichtige Entscheidungen
 
@@ -69,7 +77,7 @@ ansehen, ohne Gerät.
 ## Sprachen
 
 Sichtbare Texte stehen als `TR("deutscher Text")` im Code. `firmware/tools/i18n.py update` sammelt sie,
-`firmware/lang/en.po` (App) und `firmware/components/knobcore/lang/en.po` (Kern) enthalten die englische
+`firmware/lang/en.po` (App) und `KnobCore/knobcore/lang/en.po` (Kern) enthalten die englische
 Übersetzung. Der Test `test_i18n` meldet Lücken.
 
 ## Bauen und Testen

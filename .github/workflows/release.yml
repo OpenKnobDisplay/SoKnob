@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Release: Ein Tag wie v0.2.0 baut die Firmware mit firmware/tools/release.sh und legt alle Dateien als
-# GitHub-Release ab. Das Gerät findet Updates unter …/releases/latest/download/ota.json (components/knobcore/boards/waveshare_esp32p4_knob/sk_ota.c).
+# GitHub-Release ab. Das Gerät findet Updates unter …/releases/latest/download/ota.json (KnobCore/boards/waveshare_esp32p4_knob/sk_ota.c).
 #
 #   git tag v0.2.0 && git push origin v0.2.0
 #

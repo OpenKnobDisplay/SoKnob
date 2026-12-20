@@ -55,11 +55,11 @@ endif()
 # ---------------------------------------------------------------------------
 #  SoKnob-Komponenten (plattformunabhängig, identisch auf dem ESP32-P4)
 # ---------------------------------------------------------------------------
-# Kern (components/knobcore, künftig Repo KnobCore): Bibliotheken knob_base, knob_i18n, knob_setup und
+# Kern (Repo KnobCore, von GitHub, cmake/knobcore.cmake): Bibliotheken knob_base, knob_i18n, knob_setup und
 # knob_ui. Er sieht nur seine eigenen Header und LVGL; greift er auf die App oder den Sonos-Kern zu, bricht
 # der Bau ab. So bleibt die Grenze sauber.
 set(KNOB_APP_LANG_DIR "${FW_DIR}/lang") # Übersetzungen der App; der Kern bringt seine eigenen mit
-add_subdirectory("${FW_DIR}/components/knobcore" "${CMAKE_BINARY_DIR}/knobcore")
+include("${FW_DIR}/cmake/knobcore.cmake")
 add_subdirectory("${FW_DIR}/components/soknob_sonos" "${CMAKE_BINARY_DIR}/soknob_sonos")
 
 # Grenzprüfung: der ganze Kern allein gebunden (ohne App, ohne Sonos-Kern). Ruft er etwas aus der App
@@ -91,8 +91,8 @@ target_link_libraries(soknob_sim PRIVATE soknob_ui lvgl m pthread)
 # Version wie auf dem Gerät (version.txt + git), für die Kennung der Anfragen
 include("${FW_DIR}/cmake/version.cmake")
 sk_firmware_version(SOKNOB_SIM_VERSION)
-# Schriften: Inter aus components/knobcore/fonts
+# Schriften: Inter aus KnobCore (knobcore/fonts)
 target_compile_definitions(soknob_sim PRIVATE
   SOKNOB_VERSION="${SOKNOB_SIM_VERSION}"
-  SOKNOB_FONT_DIR="${FW_DIR}/components/knobcore/fonts"
+  SOKNOB_FONT_DIR="${KNOBCORE_DIR}/knobcore/fonts"
   SOKNOB_DEMO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/demo")
