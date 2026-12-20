@@ -139,6 +139,10 @@ CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
 CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
 # Sockets für Event-Empfänger, SOAP, SSDP, Cover und Spotify gleichzeitig (Standard 10)
 CONFIG_LWIP_MAX_SOCKETS=16
+# Schneller wieder im Netz (Wecken nach abgeschaltetem Funkchip): letzte IP direkt anfragen statt neu
+# suchen, und die angebotene Adresse nicht erst per ARP prüfen (~1 s; der DHCP-Server prüft selbst)
+CONFIG_LWIP_DHCP_RESTORE_LAST_IP=y
+CONFIG_LWIP_DHCP_DOES_NOT_CHECK_OFFERED_IP=y
 
 # Bild drehen: USB-Anschluss bei 1 Uhr (Einstellung „Ausrichtung“ gilt vorrangig)
 CONFIG_SOKNOB_DISPLAY_ROTATE_180=y

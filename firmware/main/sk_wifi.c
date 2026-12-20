@@ -210,6 +210,11 @@ static bool find_best_ap(const char *ssid, uint8_t bssid[6], int8_t *rssi, uint8
     return best >= 0;
 }
 
+/* Zuletzt verbundener Access Point: Nach dem Wecken (Funkchip war aus) direkt dorthin, ohne Suche über
+ * alle Kanäle (~1,6 s). Klappt das nicht, sucht der nächste Versuch wieder. */
+static uint8_t s_last_bssid[6], s_last_ch;
+static bool s_have_last, s_quick;
+
 static void drv_connect(const sk_wifi_creds_t *c)
 {
     wifi_config_t cfg = {0};
@@ -232,10 +237,19 @@ static void drv_connect(const sk_wifi_creds_t *c)
     int8_t rssi;
     uint8_t ch;
     int n = 0;
-    if (!s_ap_on && find_best_ap(c->ssid, bssid, &rssi, &ch, &n)) {
+    bool quick = s_quick && s_have_last && !s_ap_on;
+    s_quick = false;
+    if (quick) {
+        memcpy(cfg.sta.bssid, s_last_bssid, 6);
+        cfg.sta.bssid_set = true;
+        cfg.sta.channel = s_last_ch;
+        cfg.sta.scan_method = WIFI_FAST_SCAN; /* nur dieser Kanal */
+        ESP_LOGI(TAG, "Access Point wie zuletzt, Kanal %u", s_last_ch);
+    } else if (!s_ap_on && find_best_ap(c->ssid, bssid, &rssi, &ch, &n)) {
         memcpy(cfg.sta.bssid, bssid, 6);
         cfg.sta.bssid_set = true;
         cfg.sta.channel = ch;
+        cfg.sta.scan_method = WIFI_FAST_SCAN; /* Access Point steht fest: nicht noch einmal alle Kanäle */
         ESP_LOGI(TAG, "Access Point gewählt: %d dBm, Kanal %u (%d mit diesem Namen)", rssi, ch, n);
     }
     esp_err_t err = esp_wifi_set_config(WIFI_IF_STA, &cfg);
@@ -477,6 +491,7 @@ static void drv_radio(bool on)
         esp_restart();
     }
     s_radio_off = false;
+    s_quick = true; /* das folgende Verbinden ohne Suche */
     err = esp_wifi_start();
     ESP_LOGW(TAG, "Funkchip an nach %lld ms (%s)", (esp_timer_get_time() - t0) / 1000, esp_err_to_name(err));
 }
@@ -552,6 +567,9 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         /* Eigene IP nur in die Konsole (USB), nie in eingecheckte Dateien */
         wifi_ap_record_t ap;
         if (esp_wifi_sta_get_ap_info(&ap) == ESP_OK) {
+            memcpy(s_last_bssid, ap.bssid, 6);
+            s_last_ch = ap.primary;
+            s_have_last = true;
             ESP_LOGI(TAG, "Verbunden, IP " IPSTR ", Signal %d dBm, Kanal %d", IP2STR(&e->ip_info.ip), ap.rssi,
                      ap.primary);
         } else {

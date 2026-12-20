@@ -28,6 +28,9 @@ with a release installed update over Wi-Fi (Settings → Update).
 - On battery power in standby, the Wi-Fi chip is switched off completely 30 s after the music in the
   device's own room stops (it was the largest standby consumer). Waking brings it back within a few seconds;
   while music plays, Wi-Fi stays on. The automatic power-off still counts from the end of the music.
+- Faster Wi-Fi connection at startup and after waking: the radio firmware loads in 0.2 instead of 2.2 s, the
+  device asks for its last IP address directly, and after waking it goes straight to the last access point
+  (speakers ready about 9.5 instead of 17 s after switching on).
 
 ### Fixed
 - No white flash of the display at startup: the panel now starts dark and lights up with the first image.
