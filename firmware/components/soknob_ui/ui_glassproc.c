@@ -20,6 +20,33 @@
 #define M_PI 3.14159265358979323846
 #endif
 
+static const ui_glass_level_t LEVELS[UI_GLASS_LEVELS] = {
+    /* Dezent: wie bis 20.12., Nachbarzeilen kaum zurückgenommen */
+    {0.12f, 2.4f, 0.75f, 0.5f, 1.0f, 1.1f, 3.0f, 0.12f, 0.15f, 0.85f, 0.6f, 16, 0},
+    /* Normal */
+    {UI_GLASS_LENS, UI_GLASS_REFRACT, UI_GLASS_REFLECT, UI_GLASS_BEVEL_LIGHT, UI_GLASS_EDGE_LINE,
+     UI_GLASS_SPEC_WIDTH, UI_GLASS_SPEC_POWER, UI_GLASS_SEL_DARK, UI_GLASS_SEL_TINT, UI_GLASS_ROW_NEAR,
+     UI_GLASS_ROW_FAR, UI_GLASS_ROW_SIZE_FAR, UI_GLASS_ROW_BLUR},
+    /* Kräftig: breitere, hellere Kante, stärkere Brechung, Tiefe deutlicher */
+    {0.2f, 3.4f, 0.95f, 0.7f, 1.8f, 2.4f, 1.8f, 0.0f, 0.5f, 0.45f, 0.22f, 15, 3},
+};
+static int s_level = 1;
+
+void ui_glass_set_level(int level)
+{
+    s_level = level < 0 ? 0 : level >= UI_GLASS_LEVELS ? UI_GLASS_LEVELS - 1 : level;
+}
+
+int ui_glass_level(void)
+{
+    return s_level;
+}
+
+const ui_glass_level_t *ui_glass_lv(void)
+{
+    return &LEVELS[s_level];
+}
+
 static float clampf(float v, float lo, float hi)
 {
     return v < lo ? lo : v > hi ? hi : v;
@@ -81,7 +108,7 @@ static void shape_init(shape_t *s, int x0, int y0, int w, int h, int radius)
     s->ly = sinf(a);
     s->band = fmaxf(4, s->minside * UI_GLASS_LENS_BAND);
     if (s->band > s->r + 6 && s->r > 0) s->band = fmaxf(s->r + 6, s->minside * 0.12f); /* Pillen: nicht zu breit */
-    s->lens_m = s->minside >= 20 ? fmaxf(2, s->minside * UI_GLASS_LENS) : 0;
+    s->lens_m = s->minside >= 20 ? fmaxf(2, s->minside * LEVELS[s_level].lens) : 0;
 }
 
 /* Nach außen zeigende Normale des abgerundeten Rechtecks (Gradient des Kantenabstands) */
@@ -117,7 +144,7 @@ static float see_through(const shape_t *s, const uint8_t *bg, int dw, int dh, in
         sample(bg, dw, dh, div, gx, gy, out);
         return slope;
     }
-    float disp = s->lens_m * UI_GLASS_REFRACT * slope;
+    float disp = s->lens_m * LEVELS[s_level].refract * slope;
     for (int ch = 0; ch < 3; ch++) {
         float k = ch == 0 ? 1 + UI_GLASS_DISPERSION_K : ch == 2 ? 1 - UI_GLASS_DISPERSION_K : 1;
         float tmp[3];
@@ -178,7 +205,7 @@ static float glass_pixel(const shape_t *s, const uint8_t *bg, int dw, int dh, in
     /* 2. Spiegelung: An der geneigten Kante spiegelt die Oberfläche die Umgebung (Fresnel – je flacher
      *    der Blickwinkel, desto mehr). Gespiegelt wird echter Bildinhalt von außerhalb der Fläche,
      *    deshalb wirkt es klar statt milchig. */
-    float fres = UI_GLASS_REFLECT * powf(slope, 2.2f);
+    float fres = LEVELS[s_level].reflect * powf(slope, 2.2f);
     if (fres > 0.003f) {
         float m = 2 * inside + 4 + s->lens_m * 0.6f;
         float ref[3];
@@ -195,15 +222,15 @@ static float glass_pixel(const shape_t *s, const uint8_t *bg, int dw, int dh, in
     float toward = nl > 0 ? nl : 0, away = nl < 0 ? -nl : 0;
 
     /* Kante zur Lichtquelle hin etwas heller (die Wölbung fängt Licht), gegenüber etwas dunkler */
-    float bevel = slope * (UI_GLASS_BEVEL_LIGHT * toward - UI_GLASS_INNER_SHADE * 0.35f * away);
+    float bevel = slope * (LEVELS[s_level].bevel * toward - UI_GLASS_INNER_SHADE * 0.35f * away);
     for (int c = 0; c < 3; c++) col[c] = clampf(col[c] * (1 + bevel), 0, 255);
 
     /* 4. Glanzkante: scharfe, dünne Lichtlinie ganz außen zur Lichtquelle, dazu eine schwächere
      *    innere Reflexion auf der Gegenseite (Licht, das im Glas zurückgeworfen wird). */
-    float rim = expf(-inside / UI_GLASS_SPEC_WIDTH);
+    float rim = expf(-inside / LEVELS[s_level].spec_width);
     float inner_rim = expf(-(inside - 2.2f) * (inside - 2.2f) / 2.0f);
-    float spec = UI_GLASS_EDGE_LINE * (rim * (0.10f + 0.90f * powf(toward, UI_GLASS_SPEC_POWER)) +
-                                       inner_rim * 0.45f * powf(away, UI_GLASS_SPEC_POWER));
+    float spec = LEVELS[s_level].edge * (rim * (0.10f + 0.90f * powf(toward, LEVELS[s_level].spec_power)) +
+                                       inner_rim * 0.45f * powf(away, LEVELS[s_level].spec_power));
     spec = clampf(spec, 0, 1);
     for (int c = 0; c < 3; c++) out[c] = col[c] + (255 - col[c]) * spec;
     return cover;
@@ -309,9 +336,9 @@ void ui_glass_playback(const uint8_t *cover, const uint8_t *clear, int size, uin
     float k = fminf(1 - UI_GLASS_CTL_SHADE, l > 0 ? UI_GLASS_CTL_MAX_LUMA / l : 1);
     for (size_t i = 0; i < (size_t)size * size * 3; i++) dst[i] = (uint8_t)(cover[i] * k);
     int r = size / 2, cy = UI_GLASS_PLAY_CY, pr = UI_GLASS_PLAY_R, sr = UI_GLASS_SKIP_R;
-    ui_glass_style_t play = {UI_GLASS_PLAY_DARK, {255, 255, 255}, UI_GLASS_PLAY_TINT, true, 0};
-    ui_glass_style_t skip = {UI_GLASS_SKIP_DARK, {0, 0, 0}, 0, true, 0};
-    ui_glass_style_t card = {UI_GLASS_CARD_DARK, {0, 0, 0}, 0, true, UI_GLASS_CARD_MAX_LUMA};
+    ui_glass_style_t play = {UI_GLASS_PLAY_DARK, {255, 255, 255}, UI_GLASS_PLAY_TINT, true, 0, 0};
+    ui_glass_style_t skip = {UI_GLASS_SKIP_DARK, {0, 0, 0}, 0, true, 0, 0};
+    ui_glass_style_t card = {UI_GLASS_CARD_DARK, {0, 0, 0}, 0, true, UI_GLASS_CARD_MAX_LUMA, 0};
     ui_glass_composite(dst, clear, size, size, r - pr, cy - pr, r + pr, cy + pr, pr, &play);
     for (int side = -1; side <= 1; side += 2) {
         int cx = r + side * UI_GLASS_SKIP_OFF;

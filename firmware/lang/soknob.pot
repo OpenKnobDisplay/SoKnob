@@ -291,6 +291,10 @@ msgstr ""
 msgid "Dez."
 msgstr ""
 
+#: components/soknob_ui/scr_opts.c
+msgid "Dezent"
+msgstr ""
+
 #: components/soknob_ui/scr_standby.c
 msgid "Di."
 msgstr ""
@@ -385,6 +389,10 @@ msgstr ""
 
 #: components/soknob_ui/scr_opts.c
 msgid "Glas"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "Glaseffekt"
 msgstr ""
 
 #: components/soknob_ui/scr_status.c
@@ -557,6 +565,10 @@ msgstr ""
 
 #: components/soknob_ui/scr_opts.c
 msgid "Klassisch"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "Kräftig"
 msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c

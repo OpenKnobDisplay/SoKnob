@@ -37,16 +37,16 @@
 #define UI_GLASS_CTL_MAX_LUMA      0.45f /* Cover hinter der Steuerung (Raumname oben) */
 /* Glaskörper statt Milchglas: flache Mitte, runde Kante. Die Wölbung bricht und spiegelt echten
  * Bildinhalt; es gibt keinen weißen Schleier und keinen weichen Lichtfleck mehr (wirkten milchig). */
-#define UI_GLASS_LENS            0.12f /* Stärke der Brechung (Anteil der kürzeren Seite) */
+#define UI_GLASS_LENS            0.16f /* Stärke der Brechung (Anteil der kürzeren Seite) */
 #define UI_GLASS_LENS_BAND       0.26f /* Breite der gewölbten Kante */
-#define UI_GLASS_REFRACT         2.4f  /* Faktor auf die Brechung ganz außen */
+#define UI_GLASS_REFRACT         3.0f  /* Faktor auf die Brechung ganz außen */
 #define UI_GLASS_DISPERSION_K    0.12f /* Farbsaum: Rot 12 % stärker, Blau 12 % schwächer gebrochen */
 #define UI_GLASS_REFLECT         0.75f /* Spiegelung der Umgebung an der Kante (Fresnel), 0 = aus */
 #define UI_GLASS_BEVEL_LIGHT     0.5f  /* Kante zur Lichtquelle aufhellen */
 #define UI_GLASS_INNER_SHADE     1.0f  /* Kante gegenüber abdunkeln (Tiefe) */
-#define UI_GLASS_EDGE_LINE       1.0f  /* Glanzkante */
-#define UI_GLASS_SPEC_WIDTH      1.1f  /* Breite der Glanzkante (Pixel) – klein = scharf */
-#define UI_GLASS_SPEC_POWER      3.0f  /* wie eng die Glanzkante auf die Lichtseite gebündelt ist */
+#define UI_GLASS_EDGE_LINE       1.4f  /* Glanzkante */
+#define UI_GLASS_SPEC_WIDTH      1.8f  /* Breite der Glanzkante (Pixel) – klein = scharf */
+#define UI_GLASS_SPEC_POWER      2.2f  /* wie eng die Glanzkante auf die Lichtseite gebündelt ist */
 #define UI_GLASS_EDGE_COLOR_SAT  1.8f  /* Sättigung der Spiegelung */
 #define UI_GLASS_EDGE_COLOR_BRT  1.6f  /* Helligkeit der Spiegelung */
 #define UI_GLASS_LIGHT_DEG       -115.0f /* Lichtrichtung (−90 = oben); fest, das Gerät hat keine Maus */
@@ -66,6 +66,29 @@
 #define UI_GLASS_MENU_DARK   0.2f
 #define UI_GLASS_MENU_TINT   0.25f
 #define UI_GLASS_TOAST_DARK  0.55f
+#define UI_GLASS_SEL_DARK    0.04f /* gewählte Karte in Einstellungen und Listen … */
+#define UI_GLASS_SEL_TINT    0.4f /* … leicht in der Akzentfarbe getönt, hebt sich vom Hintergrund ab */
+#define UI_GLASS_ROW_NEAR    0.55f  /* Einstellungen: Deckkraft der Nachbarzeilen direkt neben der Karte … */
+#define UI_GLASS_ROW_FAR     0.3f  /* … und der weiter entfernten (rücken in den Hintergrund) */
+#define UI_GLASS_ROW_SIZE    17    /* Schriftgröße einer Zeile, die gerade zur Karte gleitet … */
+#define UI_GLASS_ROW_SIZE_FAR 15   /* … und der übrigen (in der Tiefe kleiner) */
+#define UI_GLASS_ROW_BLUR    2     /* Unschärfe der übrigen Zeilen (Pixel, LVGL blur_radius) */
+
+/* Einstellung „Glaseffekt“: Stufen Dezent, Normal, Kräftig. Normal = die Werte oben; die Stufen verschieben
+ * nur diese Stellschrauben gemeinsam (keine zusätzliche Rechenzeit, Glas wird nur beim Wechsel neu gerechnet). */
+typedef struct {
+    float lens, refract, reflect, bevel; /* Brechung, Spiegelung und Aufhellung der Kante */
+    float edge, spec_width, spec_power;  /* Glanzkante: Stärke, Breite, Bündelung */
+    float sel_dark, sel_tint;            /* gewählte Karte (Einstellungen, Listen) */
+    float row_near, row_far;             /* Deckkraft der Nachbarzeilen in den Einstellungen */
+    int row_size_far, row_blur;          /* Schriftgröße und Unschärfe der Zeilen in der Tiefe */
+} ui_glass_level_t;
+
+#define UI_GLASS_LEVELS 3
+/** Stufe setzen (0 Dezent, 1 Normal, 2 Kräftig) und lesen. */
+void ui_glass_set_level(int level);
+int ui_glass_level(void);
+const ui_glass_level_t *ui_glass_lv(void);
 
 typedef struct {
     float dark;      /* Grundabdunkelung 0…1 */
@@ -73,6 +96,7 @@ typedef struct {
     float tint_a;    /* 0 = keine Tönung */
     bool shadow;     /* weicher Schatten darunter (nur ui_glass_composite) */
     float max_luma;  /* höchstens so hell (0…1); 0 = UI_GLASS_MAX_LUMA */
+    int level;       /* Stufe „Glaseffekt“ beim Setzen (Glas neu rechnen, wenn sie wechselt) */
 } ui_glass_style_t;
 
 /** Zusätzlicher Rand um eine Fläche, den der Schatten braucht (links/rechts/oben; unten + Versatz). */

@@ -35,6 +35,7 @@ ui_settings_t ui_cfg = {
     .standby_battery = STANDBY_OFF, /* Akku: die Uhr kostet Strom, Display aus hält länger */
     .standby_brightness = 35,
     .transition = 0,
+    .glass_level = 1,
     .design = 1, /* Glas-Design als Vorgabe (Emulator: classic) */
     .accent = 0,
     .lift_wake = 1,
@@ -112,6 +113,7 @@ static const int_field_t FIELDS[] = {
     {"standby_brightness", &ui_cfg.standby_brightness},
     {"transition", &ui_cfg.transition},
     {"design", &ui_cfg.design},
+    {"glass_level", &ui_cfg.glass_level},
     {"accent", &ui_cfg.accent},
     {"text_size", &ui_cfg.text_size},
     {"lift_wake", &ui_cfg.lift_wake},

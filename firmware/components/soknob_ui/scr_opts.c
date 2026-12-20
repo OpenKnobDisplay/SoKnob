@@ -46,7 +46,7 @@ static int wifi_value(void)
 enum {
     /* Einstellungen */
     O_BRIGHTNESS = 1, O_ROTATION, O_MAX_VOLUME, O_DIM, O_SLEEP, O_STANDBY, O_STANDBY_BRIGHT, O_OFF, O_VIEW,
-    O_TRANSITION, O_DESIGN, O_ACCENT, O_ROOM_ART, O_ORIENT, O_LINK, O_LANGUAGE, O_SPOTIFY, O_WIFI, O_DEBUG,
+    O_TRANSITION, O_DESIGN, O_GLASS, O_ACCENT, O_ROOM_ART, O_ORIENT, O_LINK, O_LANGUAGE, O_SPOTIFY, O_WIFI, O_DEBUG,
     O_RESET, O_VERSION, O_UPDATE, O_BATTERY, O_TEXT_SIZE, O_LIFT,
     /* Musikoptionen */
     O_SORT, O_GROUP_TYPE, O_SHOW_RECENT, O_SHOW_FAVS, O_TRACK_STYLE, O_SHUFFLE, O_REPEAT,
@@ -288,6 +288,7 @@ int ui_opt_get(const ui_opt_t *o)
     case O_VIEW: return ui_settings_text_view(ui.st.room_uuid);
     case O_TRANSITION: return ui_cfg.transition;
     case O_DESIGN: return ui_cfg.design;
+    case O_GLASS: return ui_cfg.glass_level;
     case O_ACCENT: return ui_cfg.accent;
     case O_TEXT_SIZE: return ui_cfg.text_size;
     case O_LIFT: return ui_cfg.lift_wake;
@@ -336,6 +337,7 @@ void ui_opt_set(const ui_opt_t *o, int v)
     case O_VIEW: ui_settings_set_text_view(ui.st.room_uuid, v != 0); return;
     case O_TRANSITION: cfg = &ui_cfg.transition; break;
     case O_DESIGN: cfg = &ui_cfg.design; break;
+    case O_GLASS: cfg = &ui_cfg.glass_level; break;
     case O_ACCENT: cfg = &ui_cfg.accent; break;
     case O_TEXT_SIZE: cfg = &ui_cfg.text_size; break;
     case O_LIFT: cfg = &ui_cfg.lift_wake; break;
@@ -555,7 +557,7 @@ void scr_opts_render(const char *title, const char *subtitle, const char *key, c
     ui_color(s_hint, ui_dim());
     if (n > 0 && ui_glass_on()) {
         ui_glass_style_t st;
-        ui_glass_style(&st, UI_GLASS_DARK, UI_COL_BLACK, 0);
+        ui_glass_style(&st, ui_glass_lv()->sel_dark, ui.accent, ui_glass_lv()->sel_tint);
         ui_glass_place(&s_card, UI_R - 162, UI_R - 86, 324, 148, 34, &st, 1);
     } else {
         ui_glass_hide(&s_card);
@@ -609,6 +611,22 @@ void scr_opts_render(const char *title, const char *subtitle, const char *key, c
             ui_vis(r, false);
             ui_text(r, buf);
             ui_color(r, fabsf(off) < 1.3f ? UI_COL_LIGHT : UI_COL_DIM);
+            if (ui_glass_on()) { /* Glas: mit dem Abstand zur Karte transparenter (gleitet beim Drehen mit) */
+                float k = fminf(1.0f, fmaxf(0.0f, fabsf(off) - 1.0f));
+                const ui_glass_level_t *gl = ui_glass_lv();
+                ui_opa(r, gl->row_near + (gl->row_far - gl->row_near) * k);
+                /* in der Tiefe kleiner und unscharf (zwei Stufen: Schrift und Unschärfe nur beim Wechsel neu);
+                 * die Zeile, die gerade zur Karte gleitet, wird wieder scharf */
+                bool far = fabsf(off) > 0.75f;
+                ui_style_ptr(r, LV_STYLE_TEXT_FONT,
+                             ui_font(far ? gl->row_size_far : UI_GLASS_ROW_SIZE, UI_FONT_REGULAR), 0);
+                int32_t blur = far ? gl->row_blur : 0;
+                if (lv_obj_get_style_blur_radius(r, 0) != blur) lv_obj_set_style_blur_radius(r, blur, 0);
+            } else {
+                ui_opa(r, 1);
+                ui_style_ptr(r, LV_STYLE_TEXT_FONT, ui_font(17, UI_FONT_REGULAR), 0);
+                if (lv_obj_get_style_blur_radius(r, 0) != 0) lv_obj_set_style_blur_radius(r, 0, 0);
+            }
             ui_label_center(r, iy - 10, 60, false);
         }
     }
@@ -693,6 +711,8 @@ static const int LANG_V[MAX_LANGS] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 
 static const char *LANG_L[MAX_LANGS]; /* Sprachnamen in der eigenen Sprache, aus den Sprachdateien */
 static const char *const DESIGN_L[] = {N_("Klassisch"), N_("Glas")};
 static const char *const TEXTSIZE_L[] = {N_("Normal"), N_("Groß")};
+static const int THREE_V[] = {0, 1, 2};
+static const char *const GLASS_L[] = {N_("Dezent"), N_("Normal"), N_("Kräftig")};
 static const int ACCENT_V[] = {0, 1, 2, 3, 4, 5, 6, 7}; /* 0 = aus dem Cover, sonst ACCENTS in ui_settings.c */
 static const char *const ACCENT_L[] = {N_("Aus Cover"), N_("Grün"), N_("Blau"), N_("Violett"),
                                        N_("Pink"), N_("Rot"), N_("Orange"), N_("Gelb")};
@@ -733,6 +753,7 @@ static ui_opt_t SETTINGS[] = { /* nicht const: Zahl der Sprachen steht erst zur 
     {O_TRANSITION, N_("Wechsel ↑↓"), CHOICE(TWO_V, TRANS_L), NULL},
     {O_LANGUAGE, N_("Sprache"), OPT_CHOICE, 0, 0, 1, LANG_V, LANG_L, 1, NULL}, /* n_values: init_languages() */
     {O_DESIGN, N_("Design"), CHOICE(TWO_V, DESIGN_L), NULL},
+    {O_GLASS, N_("Glaseffekt"), CHOICE(THREE_V, GLASS_L), NULL}, /* nur im Glas-Design */
     {O_ACCENT, N_("Akzentfarbe"), CHOICE(ACCENT_V, ACCENT_L), NULL},
     {O_TEXT_SIZE, N_("Textgröße"), CHOICE(TWO_V, TEXTSIZE_L), NULL}, /* Titel und Listen (ui_text_px) */
     {O_ROOM_ART, N_("Raumdarstellung"), CHOICE(TWO_V, ROOMART_L), NULL},
@@ -805,7 +826,8 @@ static const ui_opt_t *settings_shown(int *n)
     int k = 0;
     for (int i = 0; i < N_SETTINGS; i++) {
         const ui_opt_t *o = &SETTINGS[i];
-        if ((!bat && battery_only(o->id)) || (upd && o->id == O_UPDATE) || (o->id == O_LIFT && !ui_motion_present()))
+        if ((!bat && battery_only(o->id)) || (upd && o->id == O_UPDATE) || (o->id == O_LIFT && !ui_motion_present()) ||
+            (o->id == O_GLASS && !ui_glass_on()))
             continue;
         shown[k++] = *o;
         if (upd && o->id == O_BATTERY) shown[k++] = SETTINGS[N_SETTINGS - 1]; /* Update gleich dahinter */

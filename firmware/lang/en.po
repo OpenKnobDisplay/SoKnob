@@ -291,6 +291,10 @@ msgstr "Design"
 msgid "Dez."
 msgstr "Dec"
 
+#: components/soknob_ui/scr_opts.c
+msgid "Dezent"
+msgstr "Subtle"
+
 #: components/soknob_ui/scr_standby.c
 msgid "Di."
 msgstr "Tue"
@@ -386,6 +390,10 @@ msgstr "Disconnected"
 #: components/soknob_ui/scr_opts.c
 msgid "Glas"
 msgstr "Glass"
+
+#: components/soknob_ui/scr_opts.c
+msgid "Glaseffekt"
+msgstr "Glass effect"
 
 #: components/soknob_ui/scr_status.c
 msgid "Gleiches WLAN wie die Lautsprecher?"
@@ -558,6 +566,10 @@ msgstr "Sound"
 #: components/soknob_ui/scr_opts.c
 msgid "Klassisch"
 msgstr "Classic"
+
+#: components/soknob_ui/scr_opts.c
+msgid "Kräftig"
+msgstr "Strong"
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Lade Räume …"

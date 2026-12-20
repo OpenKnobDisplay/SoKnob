@@ -210,7 +210,7 @@ void scr_list_carousel(const ui_listview_t *v, uint32_t now, float dt)
     ui_color(s_c_hint, ui_dim());
     if (show && ui_glass_on()) {
         ui_glass_style_t st;
-        ui_glass_style(&st, UI_GLASS_DARK, UI_COL_BLACK, 0);
+        ui_glass_style(&st, ui_glass_lv()->sel_dark, ui.accent, ui_glass_lv()->sel_tint);
         ui_glass_place(&s_c_frame, UI_R - 97, cy - 97, 194, 194, 30, &st, 1);
     } else {
         ui_glass_hide(&s_c_frame);
@@ -418,7 +418,7 @@ void scr_list_rows(const ui_listview_t *v, uint32_t now, float dt)
             if (lv_obj_get_style_bg_opa(r->hl, 0) != bg) lv_obj_set_style_bg_opa(r->hl, bg, 0);
             if (glass) {
                 ui_glass_style_t st;
-                ui_glass_style(&st, UI_GLASS_DARK, UI_COL_BLACK, 0);
+                ui_glass_style(&st, ui_glass_lv()->sel_dark, ui.accent, ui_glass_lv()->sel_tint);
                 int32_t rest_y = cy - hh / 2; /* Ruhelage: Ausschnitt des Hintergrunds */
                 const uint8_t *px = s_hl_glass.px;
                 uint32_t seq = s_hl_glass.seq;

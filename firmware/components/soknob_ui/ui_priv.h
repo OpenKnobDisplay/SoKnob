@@ -200,6 +200,7 @@ typedef struct {
     int standby_brightness;
     int transition;    /* 0 Würfel, 1 Schieben (vertikale Wechsel) */
     int design;        /* 0 Klassisch, 1 Glas */
+    int glass_level;   /* Glaseffekt: 0 Dezent, 1 Normal, 2 Kräftig (ui_glass_set_level) */
     int accent;        /* 0 aus Cover, sonst feste Farbe (ui_col_accent: 1 Grün, 2 Blau …) */
     int text_size;     /* 0 Normal, 1 Groß (Titel und Listen, ui_text_px) */
     int lift_wake;     /* Anheben weckt (Lagesensor, nur wenn vorhanden) */

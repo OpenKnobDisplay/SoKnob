@@ -87,6 +87,7 @@ Classic design:
 | View in this room | cover or text |
 | Transition ↑↓ | 3D cube or slide |
 | Language, design, accent colour | German/English; classic or glass; colour from the cover or fixed (green, blue, violet, pink, red, orange, yellow) |
+| Glass effect | glass design only: subtle, normal or strong (highlight edge, refraction, tint of the selected card; unselected settings recede smaller, fainter and blurred). On the playback screen from the next track on |
 | Text size | normal or large (titles and lists) |
 | Lift to wake | in standby, lifting or moving the device wakes it fully (the motion sensor reports by itself; the processor does not poll) |
 | Room display | drawn devices or tiles |

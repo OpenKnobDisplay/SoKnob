@@ -674,6 +674,7 @@ static void tick_cb(lv_timer_t *t)
     }
     poll_lists();
     ui_thumbs_poll();
+    ui_glass_set_level(ui_cfg.glass_level); /* Glaseffekt (Menüs sofort, Wiedergabe ab dem nächsten Cover) */
     ui_cover_set_glass(ui_glass_on()); /* Glasknöpfe der Coveransicht nur im Glas-Design vorberechnen */
     if (ui_cover_pump()) ui_dirty();
     step_accent(dt);

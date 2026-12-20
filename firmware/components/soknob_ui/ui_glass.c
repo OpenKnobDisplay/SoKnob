@@ -163,6 +163,7 @@ void ui_glass_style(ui_glass_style_t *st, float dark, lv_color_t tint, float tin
     st->tint[1] = (uint8_t)(tint.green & 0xF8);
     st->tint[2] = (uint8_t)(tint.blue & 0xF8);
     st->tint_a = tint_a;
+    st->level = ui_glass_level();
 }
 
 bool ui_glass_backdrop_img(lv_obj_t *img)
