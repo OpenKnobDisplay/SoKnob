@@ -21,14 +21,14 @@
 #endif
 
 static const ui_glass_level_t LEVELS[UI_GLASS_LEVELS] = {
-    /* Dezent: flache Kante, keine Tönung, alle Zeilen voll sichtbar und scharf */
-    {0.06f, 1.5f, 0.35f, 0.25f, 0.5f, 0.8f, 4.0f, 0.2f, 0.0f, 1.0f, 0.75f, 17, 0},
+    /* Dezent: flache Kante, mattes, getöntes Glas (wirkt fast massiv), alle Zeilen voll sichtbar und scharf */
+    {0.06f, 1.5f, 0.35f, 0.25f, 0.5f, 0.8f, 4.0f, 0.3f, 0.45f, 1.0f, 0.75f, 17, 0},
     /* Normal */
     {UI_GLASS_LENS, UI_GLASS_REFRACT, UI_GLASS_REFLECT, UI_GLASS_BEVEL_LIGHT, UI_GLASS_EDGE_LINE,
      UI_GLASS_SPEC_WIDTH, UI_GLASS_SPEC_POWER, UI_GLASS_SEL_DARK, UI_GLASS_SEL_TINT, UI_GLASS_ROW_NEAR,
      UI_GLASS_ROW_FAR, UI_GLASS_ROW_SIZE_FAR, UI_GLASS_ROW_BLUR},
-    /* Kräftig: breitere, hellere Kante, stärkere Brechung, Tiefe deutlicher */
-    {0.26f, 4.0f, 1.0f, 0.9f, 2.6f, 3.4f, 1.4f, 0.0f, 0.7f, 0.4f, 0.18f, 14, 4},
+    /* Kräftig: klares Glas ohne Tönung, breite, helle Kante, starke Brechung, Tiefe deutlich */
+    {0.26f, 4.0f, 1.0f, 0.9f, 2.6f, 3.4f, 1.4f, 0.0f, 0.0f, 0.4f, 0.18f, 14, 4},
 };
 static int s_level = 1;
 

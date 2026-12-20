@@ -66,8 +66,8 @@
 #define UI_GLASS_MENU_DARK   0.2f
 #define UI_GLASS_MENU_TINT   0.25f
 #define UI_GLASS_TOAST_DARK  0.55f
-#define UI_GLASS_SEL_DARK    0.04f /* gewählte Karte in Einstellungen und Listen … */
-#define UI_GLASS_SEL_TINT    0.4f /* … leicht in der Akzentfarbe getönt, hebt sich vom Hintergrund ab */
+#define UI_GLASS_SEL_DARK    0.08f /* gewählte Karte in Einstellungen und Listen … */
+#define UI_GLASS_SEL_TINT    0.2f /* … leicht in der Akzentfarbe getönt, hebt sich vom Hintergrund ab */
 #define UI_GLASS_ROW_NEAR    0.55f  /* Einstellungen: Deckkraft der Nachbarzeilen direkt neben der Karte … */
 #define UI_GLASS_ROW_FAR     0.3f  /* … und der weiter entfernten (rücken in den Hintergrund) */
 #define UI_GLASS_ROW_SIZE    17    /* Schriftgröße einer Zeile, die gerade zur Karte gleitet … */
