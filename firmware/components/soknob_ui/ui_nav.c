@@ -56,7 +56,6 @@ static const int POS[SCR_COUNT] = {
     [SCR_PLAYER] = 1, [SCR_QUEUE] = 1, /* seitlich nach langem Drücken, nach unten zurück */
 };
 
-const char *ui_editing;
 
 static ui_screen_t s_screen = SCR_NOW;
 static lv_obj_t *s_stage, *s_menu, *s_menu_bg, *s_old, *s_input, *s_hold_ring;
@@ -1218,6 +1217,8 @@ void ui_nav_create(lv_obj_t *scr)
     ui_header_create(&s_header, s_menu);
     scr_list_create(s_menu);
     scr_opts_create(s_menu);
+    scr_opts_set_hide_others(scr_list_hide);
+    scr_splink_create(s_menu); /* Spotify verbinden: über den Wertelisten */
     scr_actions_create(s_stage); /* über Wiedergabe und Menü */
     lv_obj_set_hidden(s_menu, true);
 

@@ -350,6 +350,16 @@ int *ui_standby_cfg(void)
     return s_on_battery ? &ui_cfg.standby_battery : &ui_cfg.standby;
 }
 
+lv_color_t ui_accent(void)
+{
+    return s_accent_shown;
+}
+
+const ui_module_t *ui_module(void)
+{
+    return s_mod;
+}
+
 /* Modul beschäftigt (Musik läuft): Funk bleibt an, Ausschalten wartet */
 static bool mod_busy(void)
 {

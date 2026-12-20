@@ -213,6 +213,11 @@ static bool mod_at_home(void)
     return ui_nav_screen() == SCR_NOW;
 }
 
+static bool mod_online(void)
+{
+    return ui.st.status == SK_STATUS_READY;
+}
+
 static bool mod_busy(void)
 {
     return ui.st.room_playing;
@@ -245,6 +250,7 @@ static const ui_module_t MODULE = {
     .wake = mod_wake,
     .home = mod_home,
     .at_home = mod_at_home,
+    .online = mod_online,
     .busy = mod_busy,
     .accent_hint = mod_accent_hint,
     .accent_changed = mod_accent_changed,

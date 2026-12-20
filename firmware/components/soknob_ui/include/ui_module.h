@@ -48,6 +48,9 @@ typedef struct ui_module_s {
     void (*home)(bool silently);
     bool (*at_home)(void); /* Startansicht sichtbar (Punkt „Update bereit“ nur dort) */
 
+    /* Modul hat seine Verbindung (z. B. Lautsprecher gefunden): danach sucht der Rahmen einmal leise nach
+     * einem Update. NULL = nie automatisch suchen. */
+    bool (*online)(void);
     /* Modul ist beschäftigt (z. B. Musik läuft): Funkchip bleibt im Standby an, Ausschalten wartet. */
     bool (*busy)(void);
     /* Akzentfarbe aus dem Inhalt (z. B. Cover), wenn die Einstellung „Akzentfarbe“ auf automatisch steht.

@@ -7,7 +7,7 @@ msgstr ""
 "Language: \n"
 "X-Language-Name: \n"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "  ·  ‹ › Raum wechseln"
 msgstr ""
 
@@ -107,7 +107,7 @@ msgstr ""
 msgid "Abbrechen"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Abfragen"
 msgstr ""
 
@@ -139,7 +139,7 @@ msgstr ""
 msgid "Album"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Alle"
 msgstr ""
 
@@ -183,7 +183,7 @@ msgstr ""
 msgid "Anmeldung abgelaufen"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Ansicht in diesem Raum"
 msgstr ""
 
@@ -203,7 +203,7 @@ msgstr ""
 msgid "Aug."
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c components/soknob_ui/scr_opts.c
 msgid "Aus"
 msgstr ""
 
@@ -235,11 +235,11 @@ msgstr ""
 msgid "Autodimmen"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "A–Z"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Bass"
 msgstr ""
 
@@ -271,7 +271,7 @@ msgstr ""
 msgid "Code: %s"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Cover"
 msgstr ""
 
@@ -327,7 +327,7 @@ msgstr ""
 msgid "Einrichtung"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Einstellungen"
 msgstr ""
 
@@ -339,11 +339,11 @@ msgstr ""
 msgid "Erneut tippen löscht alles"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Events"
 msgstr ""
 
-#: components/soknob_ui/scr_music.c components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c components/soknob_ui/scr_music.c
 msgid "Favoriten"
 msgstr ""
 
@@ -375,7 +375,7 @@ msgstr ""
 msgid "Gerät"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Geräte"
 msgstr ""
 
@@ -467,7 +467,7 @@ msgstr ""
 msgid "Höchstlautstärke %d erreicht"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Höhen"
 msgstr ""
 
@@ -503,11 +503,11 @@ msgstr ""
 msgid "Juni"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Kacheln"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Karussell"
 msgstr ""
 
@@ -535,7 +535,7 @@ msgstr ""
 msgid "Keine Events der Lautsprecher – Firewall? Nutze Abfragen"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Keine Klangeinstellungen"
 msgstr ""
 
@@ -559,7 +559,7 @@ msgstr ""
 msgid "Keine Wiedergabe"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c components/soknob_sonos/sk_sonos_task.c
+#: components/soknob_ui/mus_opts.c components/soknob_sonos/sk_sonos_task.c
 msgid "Klang"
 msgstr ""
 
@@ -587,7 +587,7 @@ msgstr ""
 msgid "Lautstärke"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Loudness"
 msgstr ""
 
@@ -599,7 +599,7 @@ msgstr ""
 msgid "Mai"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Maximallautstärke"
 msgstr ""
 
@@ -639,7 +639,7 @@ msgstr ""
 msgid "Nach oben wischen für Musik"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Nach Typ gruppieren"
 msgstr ""
 
@@ -647,7 +647,7 @@ msgstr ""
 msgid "Nach unten wischen für Räume"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Nachtmodus"
 msgstr ""
 
@@ -683,11 +683,11 @@ msgstr ""
 msgid "Nicht erreichbare Räume können nicht gruppiert werden"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Nicht verbunden"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Nicht verfügbar"
 msgstr ""
 
@@ -707,7 +707,7 @@ msgstr ""
 msgid "Nur am Gerät"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c components/soknob_ui/scr_opts.c
 msgid "Nur Anzeige"
 msgstr ""
 
@@ -723,7 +723,7 @@ msgstr ""
 msgid "Orange"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Original"
 msgstr ""
 
@@ -735,7 +735,7 @@ msgstr ""
 msgid "Pink"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Player"
 msgstr ""
 
@@ -759,11 +759,11 @@ msgstr ""
 msgid "Raum ist gerade nicht verfügbar"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Raumdarstellung"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Reihenfolge"
 msgstr ""
 
@@ -819,11 +819,11 @@ msgstr ""
 msgid "Spielt mit %s"
 msgstr ""
 
-#: components/soknob_ui/scr_music.c components/soknob_ui/scr_queue.c components/soknob_ui/ui_app.c
+#: components/soknob_ui/mus_app.c components/soknob_ui/scr_music.c components/soknob_ui/scr_queue.c
 msgid "Spielt: %s"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Spotify"
 msgstr ""
 
@@ -855,7 +855,7 @@ msgstr ""
 msgid "Sprache"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Sprachverbesserung"
 msgstr ""
 
@@ -871,11 +871,11 @@ msgstr ""
 msgid "Stumm"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Subwoofer"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Subwoofer-Pegel"
 msgstr ""
 
@@ -891,11 +891,11 @@ msgstr ""
 msgid "Suchen"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Surround"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Surround-Pegel"
 msgstr ""
 
@@ -919,7 +919,7 @@ msgstr ""
 msgid "Tippen sucht"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Tippen verbindet"
 msgstr ""
 
@@ -939,7 +939,7 @@ msgstr ""
 msgid "Tippen: Raum wählen"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c components/soknob_sonos/sk_smapi.c
+#: components/soknob_ui/mus_opts.c components/soknob_sonos/sk_smapi.c
 msgid "Titel"
 msgstr ""
 
@@ -947,7 +947,7 @@ msgstr ""
 msgid "Titelansicht"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Titellisten"
 msgstr ""
 
@@ -1003,7 +1003,7 @@ msgstr ""
 msgid "Verbinde …"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Verbindung"
 msgstr ""
 
@@ -1011,7 +1011,7 @@ msgstr ""
 msgid "Verbindung zu den Lautsprechern verloren"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c components/soknob_ui/scr_wifi.c
+#: components/soknob_ui/mus_opts.c components/soknob_ui/scr_opts.c components/soknob_ui/scr_wifi.c
 msgid "Verbunden"
 msgstr ""
 
@@ -1059,7 +1059,7 @@ msgstr ""
 msgid "Wiedergabemodus"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Wiederholen"
 msgstr ""
 
@@ -1075,7 +1075,7 @@ msgstr ""
 msgid "Wird entfernt"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Wird geprüft"
 msgstr ""
 
@@ -1099,11 +1099,11 @@ msgstr ""
 msgid "WLAN einrichten"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Zeilen"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c components/soknob_ui/scr_playback.c
+#: components/soknob_ui/mus_opts.c components/soknob_ui/scr_playback.c
 msgid "Zufall"
 msgstr ""
 
@@ -1111,7 +1111,7 @@ msgstr ""
 msgid "Zuletzt"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "Zuletzt gespielt"
 msgstr ""
 
@@ -1131,7 +1131,7 @@ msgstr ""
 msgid "Übernehmen (%d Räume)"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/mus_opts.c
 msgid "‹ Warteschlange"
 msgstr ""
 

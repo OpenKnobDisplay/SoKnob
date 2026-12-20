@@ -174,7 +174,7 @@ void scr_list_carousel(const ui_listview_t *v, uint32_t now, float dt)
     (void)dt;
     lv_obj_set_hidden(s_car, false);
     lv_obj_set_hidden(s_rows, true);
-    scr_opts_hide();
+    mus_opts_hide();
     ui_header_set(ui_menu_header(), v->title, v->subtitle, v->pages, v->page);
     int32_t cy = v->top_button ? 218 : 205;
     s_sel_x = UI_R, s_sel_y = cy, s_sel_size = 172;
@@ -337,7 +337,7 @@ void scr_list_rows(const ui_listview_t *v, uint32_t now, float dt)
     lv_obj_set_hidden(s_rows, false);
     lv_obj_set_hidden(s_car, true);
     s_shown_list = NULL;
-    scr_opts_hide();
+    mus_opts_hide();
     ui_header_set(ui_menu_header(), v->title, v->subtitle, v->pages, v->page);
     int32_t cy = v->top_button ? 250 : 238;
     s_sel_x = 72 + 42, s_sel_y = cy, s_sel_size = 84;

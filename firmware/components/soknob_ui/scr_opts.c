@@ -2,7 +2,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * scr_opts.c – Wertelisten (screens/opts.py): Einstellungen, Wiedergabe & Sortierung, Klang.
+ * scr_opts.c – Wertelisten (screens/opts.py) und die Einstellungen des Geräts.
+ *
+ * Die Darstellung ist für alle Module gleich; ein Modul bringt eigene Einträge über Zeiger und Rückrufe im
+ * ui_opt_t mit (Musik: mus_opts.c). Die Geräte-Einstellungen (Helligkeit, Standby, Sprache, WLAN, Update …)
+ * stehen hier, ein Modul fügt sie mit ui_device_opts() in seine Einstellungsseite ein.
  *
  * Der gewählte Wert steht groß in der Mitte (Name, Wert, Regler/Schalter/Punkte), die Nachbarn
  * klein darüber und darunter. Bedienung: Antippen, dann drehen (Wert wird grün); Schalter wechseln
@@ -11,6 +15,7 @@
 #include "sk_setup.h"
 #include "ui_battery.h"
 #include "ui_priv.h"
+#include "ui_module.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -28,6 +33,7 @@ static lv_obj_t *s_choice[8];                               /* Auswahlpunkte */
 static lv_obj_t *s_edit_arc[2];                             /* grüne Bögen beim Bearbeiten */
 static lv_obj_t *s_rows[ROW_POOL];
 static lv_obj_t *s_pos[MAX_DOTS];                           /* Positionspunkte am Rand */
+static void (*s_hide_others)(void); /* andere Ansichten im selben Behälter ausblenden (Modul) */
 
 /* ------------------------------------------------------------------ Werte lesen und setzen */
 
@@ -43,20 +49,7 @@ static int wifi_value(void)
     return v;
 }
 
-enum {
-    /* Einstellungen */
-    O_BRIGHTNESS = 1, O_ROTATION, O_MAX_VOLUME, O_DIM, O_SLEEP, O_STANDBY, O_STANDBY_BRIGHT, O_OFF, O_VIEW,
-    O_TRANSITION, O_DESIGN, O_GLASS, O_ACCENT, O_ROOM_ART, O_ORIENT, O_LINK, O_LANGUAGE, O_SPOTIFY, O_WIFI, O_DEBUG,
-    O_RESET, O_VERSION, O_UPDATE, O_BATTERY, O_TEXT_SIZE, O_LIFT,
-    /* Musikoptionen */
-    O_SORT, O_GROUP_TYPE, O_SHOW_RECENT, O_SHOW_FAVS, O_TRACK_STYLE, O_SHUFFLE, O_REPEAT,
-    /* Klang: O_SOUND + sk_sound_key_t */
-    O_SOUND = 100,
-};
-
-static int s_sound_ui[SK_SND_COUNT]; /* lokal geänderte Klangwerte (bis Sonos sie bestätigt) */
-static uint16_t s_sound_ui_set;
-static char s_sound_uuid[SK_UUID_LEN];
+const char *ui_editing;
 
 /* Hat das Gerät einen Akku? Einmal erkannt, gilt es bis zum Neustart (eine fehlgeschlagene Messung soll
  * weder die Liste springen lassen noch die Beschriftung der Helligkeit wechseln). */
@@ -141,7 +134,7 @@ void scr_opts_ota_poll(void)
     }
     static uint32_t ready_t;
     static bool auto_done, hint;
-    if (!auto_done && s_ota.state == UI_OTA_IDLE && ui.st.status == SK_STATUS_READY) {
+    if (!auto_done && s_ota.state == UI_OTA_IDLE && ui_module()->online && ui_module()->online()) {
         if (!ready_t) ready_t = lv_tick_get() | 1;
         else if (lv_tick_diff(lv_tick_get(), ready_t) >= AUTO_CHECK_MS) {
             auto_done = hint = true;
@@ -276,25 +269,22 @@ static void orient_set(int v)
 
 int ui_opt_get(const ui_opt_t *o)
 {
+    if (o->get) return o->get();
+    if (o->val) return *o->val;
     switch (o->id) {
     case O_BRIGHTNESS: return *ui_brightness_cfg(); /* USB oder Akku, je nach Stromquelle */
     case O_ROTATION: return ui_cfg.rotation_mode;
-    case O_MAX_VOLUME: return mus_cfg.max_volume;
     case O_DIM: return ui_cfg.dim_after;
     case O_SLEEP: return ui_cfg.sleep_after;
     case O_STANDBY: return *ui_standby_cfg(); /* wie die Helligkeit je Stromquelle */
     case O_STANDBY_BRIGHT: return ui_cfg.standby_brightness;
     case O_OFF: return ui_cfg.off_after;
-    case O_VIEW: return mus_text_view(ui.st.room_uuid);
     case O_TRANSITION: return ui_cfg.transition;
     case O_DESIGN: return ui_cfg.design;
     case O_GLASS: return ui_cfg.glass_level;
     case O_ACCENT: return ui_cfg.accent;
     case O_TEXT_SIZE: return ui_cfg.text_size;
     case O_LIFT: return ui_cfg.lift_wake;
-    case O_ROOM_ART: return mus_cfg.room_art;
-    case O_LINK: return ui.st.link;
-    case O_SPOTIFY: return ui.sp.status;
     case O_WIFI: return wifi_value();
     case O_LANGUAGE: return sk_i18n_get();
     case O_DEBUG: return ui_cfg.debug;
@@ -303,47 +293,32 @@ int ui_opt_get(const ui_opt_t *o)
     case O_BATTERY: return battery_value();
     case O_UPDATE: return (int)s_ota.state;
     case O_ORIENT: return s_orient;
-    case O_SORT: return mus_cfg.sort;
-    case O_GROUP_TYPE: return mus_cfg.group_by_type;
-    case O_SHOW_RECENT: return mus_cfg.show_recent;
-    case O_SHOW_FAVS: return mus_cfg.show_favorites;
-    case O_TRACK_STYLE: return mus_cfg.track_style;
-    case O_SHUFFLE: return ui.st.shuffle;
-    case O_REPEAT: return ui.st.repeat;
-    default:
-        if (o->id >= O_SOUND && o->id < O_SOUND + SK_SND_COUNT) {
-            int k = o->id - O_SOUND;
-            return s_sound_ui_set & (1u << k) ? s_sound_ui[k] : ui.st.sound.value[k];
-        }
-        return 0;
+    default: return 0;
     }
 }
 
 void ui_opt_set(const ui_opt_t *o, int v)
 {
-    int *cfg = NULL;
-    switch (o->id) {
+    if (o->set) {
+        o->set(v);
+        return;
+    }
+    int *cfg = o->val;
+    switch (cfg ? 0 : o->id) {
+    case 0: break; /* Wert über o->val */
     case O_BRIGHTNESS: cfg = ui_brightness_cfg(); break;
     case O_ROTATION: cfg = &ui_cfg.rotation_mode; break;
-    case O_MAX_VOLUME:
-        cfg = &mus_cfg.max_volume;
-        sk_sonos_set_max_volume(v);
-        break;
     case O_DIM: cfg = &ui_cfg.dim_after; break;
     case O_SLEEP: cfg = &ui_cfg.sleep_after; break;
     case O_STANDBY: cfg = ui_standby_cfg(); break;
     case O_STANDBY_BRIGHT: cfg = &ui_cfg.standby_brightness; break;
     case O_OFF: cfg = &ui_cfg.off_after; break;
-    case O_VIEW: mus_set_text_view(ui.st.room_uuid, v != 0); return;
     case O_TRANSITION: cfg = &ui_cfg.transition; break;
     case O_DESIGN: cfg = &ui_cfg.design; break;
     case O_GLASS: cfg = &ui_cfg.glass_level; break;
     case O_ACCENT: cfg = &ui_cfg.accent; break;
     case O_TEXT_SIZE: cfg = &ui_cfg.text_size; break;
     case O_LIFT: cfg = &ui_cfg.lift_wake; break;
-    case O_ROOM_ART: cfg = &mus_cfg.room_art; break;
-    case O_LINK: return; /* nur Anzeige */
-    case O_SPOTIFY: return; /* Antippen öffnet die Anmeldung (scr_opts_tap) */
     case O_WIFI: return;    /* Antippen öffnet die Einrichtung (scr_opts_tap) */
     case O_RESET: return;   /* Antippen, dann bestätigen (scr_opts_tap) */
     case O_VERSION: return; /* nur Anzeige */
@@ -356,21 +331,7 @@ void ui_opt_set(const ui_opt_t *o, int v)
         ui_settings_save();
         ui_debug_apply();
         return;
-    case O_SORT: cfg = &mus_cfg.sort; break;
-    case O_GROUP_TYPE: cfg = &mus_cfg.group_by_type; break;
-    case O_SHOW_RECENT: cfg = &mus_cfg.show_recent; break;
-    case O_SHOW_FAVS: cfg = &mus_cfg.show_favorites; break;
-    case O_TRACK_STYLE: cfg = &mus_cfg.track_style; break;
-    case O_SHUFFLE: ui_send(SK_CMD_PLAY_MODE, v, ui.st.repeat, NULL); return;
-    case O_REPEAT: ui_send(SK_CMD_PLAY_MODE, ui.st.shuffle, v, NULL); return;
-    default:
-        if (o->id >= O_SOUND && o->id < O_SOUND + SK_SND_COUNT) {
-            int k = o->id - O_SOUND;
-            s_sound_ui[k] = v;
-            s_sound_ui_set |= 1u << k;
-            ui_send(SK_CMD_SET_SOUND, k, v, s_sound_uuid);
-        }
-        return;
+    default: return; /* nur Anzeige */
     }
     *cfg = v;
     ui_settings_save();
@@ -494,15 +455,17 @@ void scr_opts_create(lv_obj_t *parent)
     for (int i = 0; i < MAX_DOTS; i++) s_pos[i] = dot(s_root, 3);
     s_hint = ui_label(s_root, 15, UI_FONT_REGULAR, UI_COL_DIM);
     ui_label_center(s_hint, UI_D - 60, 40, false);
-    scr_splink_create(parent);
-    scr_opts_hide();
+    lv_obj_set_hidden(s_root, true);
+}
+
+void scr_opts_set_hide_others(void (*fn)(void))
+{
+    s_hide_others = fn;
 }
 
 void scr_opts_hide(void)
 {
     lv_obj_set_hidden(s_root, true);
-    if (scr_splink_active() && ui_nav_screen() != SCR_SETTINGS) scr_splink_cancel(); /* Seite verlassen */
-    if (!scr_splink_active()) scr_splink_hide();
 }
 
 static void hide_selected(void)
@@ -544,7 +507,7 @@ void scr_opts_render(const char *title, const char *subtitle, const char *key, c
 {
     (void)now;
     (void)dt;
-    scr_list_hide();
+    if (s_hide_others) s_hide_others();
     ui_vis(s_root, false);
     ui_header_set(ui_menu_header(), title, subtitle, pages, page);
     ui_vis(s_spinner, n >= 0);
@@ -557,7 +520,7 @@ void scr_opts_render(const char *title, const char *subtitle, const char *key, c
     ui_color(s_hint, ui_dim());
     if (n > 0 && ui_glass_on()) {
         ui_glass_style_t st;
-        ui_glass_style(&st, ui_glass_lv()->sel_dark, ui.accent, ui_glass_lv()->sel_tint);
+        ui_glass_style(&st, ui_glass_lv()->sel_dark, ui_accent(), ui_glass_lv()->sel_tint);
         ui_glass_place(&s_card, UI_R - 162, UI_R - 86, 324, 148, 34, &st, 1);
     } else {
         ui_glass_hide(&s_card);
@@ -638,7 +601,7 @@ void scr_opts_render(const char *title, const char *subtitle, const char *key, c
         float rr = UI_R - 20;
         ui_vis(s_pos[i], false);
         lv_obj_set_pos(s_pos[i], UI_R + (int32_t)lroundf(rr * cosf(a)) - 3, UI_R + (int32_t)lroundf(rr * sinf(a)) - 3);
-        ui_bg(s_pos[i], i == sel ? ui.accent : UI_COL_TRACK);
+        ui_bg(s_pos[i], i == sel ? ui_accent() : UI_COL_TRACK);
     }
     const ui_opt_t *o = &opts[sel];
     ui_text(s_hint, ui_editing == o->label ? TR("Drehen · Tippen beendet")
@@ -649,7 +612,8 @@ void scr_opts_render(const char *title, const char *subtitle, const char *key, c
                     : o->id == O_RESET ? (!s_factory_reset ? TR("Nur am Gerät")
                                           : reset_armed() ? TR("Erneut tippen löscht alles")
                                                           : TR("Tippen, dann bestätigen"))
-                    : o->kind == OPT_ACTION ? (ui.sp.status == SK_SP_UNLINKED ? TR("Tippen verbindet") : TR("Nur Anzeige"))
+                    : o->hint ? o->hint()
+                    : o->kind == OPT_ACTION ? TR("Nur Anzeige")
                                            : TR("Antippen, dann drehen"));
 }
 
@@ -667,7 +631,7 @@ void scr_opts_tap(const char *key, const ui_opt_t *opts, int n, int32_t y)
     const ui_opt_t *o = &opts[sel];
     if (o->kind == OPT_INFO) return; /* nur Anzeige */
     if (o->kind == OPT_ACTION) {
-        if (o->id == O_SPOTIFY && ui.sp.status == SK_SP_UNLINKED) scr_spotify_link_open();
+        if (o->tap) o->tap();
         if (o->id == O_WIFI) sk_net_request_setup();
         if (o->id == O_RESET) reset_tap();
         if (o->id == O_UPDATE) update_tap();
@@ -691,7 +655,7 @@ void scr_opts_turn(const char *key, const ui_opt_t *opts, int n, int step)
     }
 }
 
-/* ------------------------------------------------------------------ Einstellungen (Räume, Seite 2) */
+/* ------------------------------------------------------------------ Einstellungen des Geräts */
 
 static const int ROT_V[] = {0, 1, 2};
 static const char *const ROT_L[] = {N_("Normal"), N_("Dynamisch"), N_("Boost")};
@@ -704,7 +668,6 @@ static const char *const STANDBY_L[] = {N_("Display aus"), N_("Uhr analog"), N_(
 static const int TWO_V[] = {0, 1};
 static const int OFF_V[] = {0, 300, 900, 1800, 3600};
 static const char *const OFF_L[] = {N_("Nie"), N_("5 min"), N_("15 min"), N_("30 min"), N_("60 min")};
-static const char *const VIEW_L[] = {N_("Cover"), N_("Titel")};
 static const char *const TRANS_L[] = {N_("3D-Würfel"), N_("Schieben")};
 #define MAX_LANGS 16
 static const int LANG_V[MAX_LANGS] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
@@ -716,13 +679,6 @@ static const char *const GLASS_L[] = {N_("Dezent"), N_("Normal"), N_("Kräftig")
 static const int ACCENT_V[] = {0, 1, 2, 3, 4, 5, 6, 7}; /* 0 = aus dem Cover, sonst ACCENTS in ui_settings.c */
 static const char *const ACCENT_L[] = {N_("Aus Cover"), N_("Grün"), N_("Blau"), N_("Violett"),
                                        N_("Pink"), N_("Rot"), N_("Orange"), N_("Gelb")};
-static const char *const ROOMART_L[] = {N_("Geräte"), N_("Kacheln")};
-static const int LINK_V[] = {SK_LINK_EVENTS, SK_LINK_POLL, SK_LINK_NONE};
-static const char *const LINK_L[] = {N_("Events"), N_("Abfragen"), N_("Wird geprüft")};
-static const char *const SORT_L[] = {N_("Original"), N_("A–Z")};
-static const char *const STYLE_L[] = {N_("Zeilen"), N_("Karussell")};
-static const int REPEAT_V[] = {SK_REPEAT_NONE, SK_REPEAT_ALL, SK_REPEAT_ONE};
-static const char *const REPEAT_L[] = {N_("Aus"), N_("Alle"), N_("Titel")};
 
 static const int ORIENT_V[] = {0, 90, 180, 270};
 static const char *const ORIENT_L[] = {N_("USB 7 Uhr"), N_("USB 4 Uhr"), N_("USB 1 Uhr"), N_("USB 10 Uhr")};
@@ -731,45 +687,39 @@ static const int WIFI_V[] = {0, 1, 2};
 static const char *const WIFI_L[] = {N_("Verbunden"), N_("Getrennt"), N_("Einrichtung")};
 static const int RESET_V[] = {0, 1};
 static const char *const RESET_L[] = {N_("Alles löschen"), N_("Wirklich?")};
-static const int SP_V[] = {SK_SP_UNKNOWN, SK_SP_UNAVAILABLE, SK_SP_UNLINKED, SK_SP_LINKED};
-static const char *const SP_L[] = {N_("Wird geprüft"), N_("Nicht verfügbar"), N_("Nicht verbunden"), N_("Verbunden")};
+
 
 #define CHOICE(v, l) OPT_CHOICE, 0, 0, 1, v, l, (int)(sizeof v / sizeof v[0])
+/* Eintrag mit Namen der Felder (die Rückrufe am Ende bleiben leer, ohne Warnung von GCC) */
+#define OPT_(i, l, k, a, b, s, v, ls, n, u)                                                                          \
+    {.id = i, .label = l, .kind = k, .vmin = a, .vmax = b, .step = s, .values = v, .labels = ls, .n_values = n, .unit = u}
+#define OPT(...) OPT_(__VA_ARGS__)
 
+/* Reihenfolge der Geräte-Einstellungen; ein Modul fügt seine Einträge davor ein (ui_device_opts) */
 static ui_opt_t SETTINGS[] = { /* nicht const: Zahl der Sprachen steht erst zur Laufzeit fest */
-    {O_BATTERY, N_("Akku"), OPT_INFO, 0, 0, 1, NULL, NULL, 0, NULL}, /* nur mit Akku (battery_only) */
-    {O_BRIGHTNESS, N_("Helligkeit"), OPT_RANGE, 10, 100, 10, NULL, NULL, 0, " %"},
-    {O_ROTATION, N_("Drehmodus"), CHOICE(ROT_V, ROT_L), NULL},
-    {O_MAX_VOLUME, N_("Maximallautstärke"), OPT_RANGE, 20, 100, 5, NULL, NULL, 0, NULL},
-    {O_DIM, N_("Autodimmen"), CHOICE(DIM_V, DIM_L), NULL},
-    {O_SLEEP, N_("Schlafmodus"), CHOICE(SLEEP_V, SLEEP_L), NULL},
-    {O_STANDBY, N_("Im Schlafmodus"), CHOICE(STANDBY_V, STANDBY_L), NULL},
-    {O_STANDBY_BRIGHT, N_("Helligkeit Uhr"), OPT_RANGE, 5, 60, 5, NULL, NULL, 0, " %"},
+    OPT(O_BATTERY, N_("Akku"), OPT_INFO, 0, 0, 1, NULL, NULL, 0, NULL), /* nur mit Akku (battery_only) */
+    OPT(O_BRIGHTNESS, N_("Helligkeit"), OPT_RANGE, 10, 100, 10, NULL, NULL, 0, " %"),
+    OPT(O_ROTATION, N_("Drehmodus"), CHOICE(ROT_V, ROT_L), NULL),
+    OPT(O_DIM, N_("Autodimmen"), CHOICE(DIM_V, DIM_L), NULL),
+    OPT(O_SLEEP, N_("Schlafmodus"), CHOICE(SLEEP_V, SLEEP_L), NULL),
+    OPT(O_STANDBY, N_("Im Schlafmodus"), CHOICE(STANDBY_V, STANDBY_L), NULL),
+    OPT(O_STANDBY_BRIGHT, N_("Helligkeit Uhr"), OPT_RANGE, 5, 60, 5, NULL, NULL, 0, " %"),
     /* Akkubetrieb: im Standby ganz aus (Power-Chip), wenn im Raum so lange keine Musik lief; einschalten
      * mit der Gehäusetaste */
-    {O_OFF, N_("Ausschalten (Akku)"), CHOICE(OFF_V, OFF_L), NULL},
-    {O_LIFT, N_("Anheben weckt"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL}, /* nur mit Lagesensor */
-    {O_VIEW, N_("Ansicht in diesem Raum"), CHOICE(TWO_V, VIEW_L), NULL},
-    {O_TRANSITION, N_("Wechsel ↑↓"), CHOICE(TWO_V, TRANS_L), NULL},
-    {O_LANGUAGE, N_("Sprache"), OPT_CHOICE, 0, 0, 1, LANG_V, LANG_L, 1, NULL}, /* n_values: init_languages() */
-    {O_DESIGN, N_("Design"), CHOICE(TWO_V, DESIGN_L), NULL},
-    {O_GLASS, N_("Glaseffekt"), CHOICE(THREE_V, GLASS_L), NULL}, /* nur im Glas-Design */
-    {O_ACCENT, N_("Akzentfarbe"), CHOICE(ACCENT_V, ACCENT_L), NULL},
-    {O_TEXT_SIZE, N_("Textgröße"), CHOICE(TWO_V, TEXTSIZE_L), NULL}, /* Titel und Listen (ui_text_px) */
-    {O_ROOM_ART, N_("Raumdarstellung"), CHOICE(TWO_V, ROOMART_L), NULL},
-    {O_SORT, N_("Reihenfolge"), CHOICE(TWO_V, SORT_L), NULL}, /* Musikauswahl */
-    {O_GROUP_TYPE, N_("Nach Typ gruppieren"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL},
-    {O_SHOW_RECENT, N_("Zuletzt gespielt"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL},
-    {O_SHOW_FAVS, N_("Favoriten"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL},
-    {O_TRACK_STYLE, N_("Titellisten"), CHOICE(TWO_V, STYLE_L), NULL},
-    {O_SPOTIFY, N_("Spotify"), OPT_ACTION, 0, 0, 1, SP_V, SP_L, (int)(sizeof SP_V / sizeof SP_V[0]), NULL},
-    {O_WIFI, N_("WLAN"), OPT_ACTION, 0, 0, 1, WIFI_V, WIFI_L, (int)(sizeof WIFI_V / sizeof WIFI_V[0]), NULL},
-    {O_ORIENT, N_("Ausrichtung"), CHOICE(ORIENT_V, ORIENT_L), NULL}, /* Bild drehen, Neustart */
-    {O_LINK, N_("Verbindung"), OPT_INFO, 0, 0, 1, LINK_V, LINK_L, (int)(sizeof LINK_V / sizeof LINK_V[0]), NULL}, /* nur Anzeige */
-    {O_DEBUG, N_("Debug"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL}, /* Fehlersuche, ui_debug.c */
-    {O_RESET, N_("Werkseinstellungen"), OPT_ACTION, 0, 0, 1, RESET_V, RESET_L, 2, NULL},
-    {O_VERSION, N_("Version"), OPT_INFO, 0, 0, 1, NULL, NULL, 0, NULL}, /* nur Anzeige */
-    {O_UPDATE, N_("Update"), OPT_ACTION, 0, 0, 1, NULL, NULL, 0, NULL}, /* über WLAN (OTA), Text: update_text */
+    OPT(O_OFF, N_("Ausschalten (Akku)"), CHOICE(OFF_V, OFF_L), NULL),
+    OPT(O_LIFT, N_("Anheben weckt"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL), /* nur mit Lagesensor */
+    OPT(O_TRANSITION, N_("Wechsel ↑↓"), CHOICE(TWO_V, TRANS_L), NULL),
+    OPT(O_LANGUAGE, N_("Sprache"), OPT_CHOICE, 0, 0, 1, LANG_V, LANG_L, 1, NULL), /* n_values: init_languages() */
+    OPT(O_DESIGN, N_("Design"), CHOICE(TWO_V, DESIGN_L), NULL),
+    OPT(O_GLASS, N_("Glaseffekt"), CHOICE(THREE_V, GLASS_L), NULL), /* nur im Glas-Design */
+    OPT(O_ACCENT, N_("Akzentfarbe"), CHOICE(ACCENT_V, ACCENT_L), NULL),
+    OPT(O_TEXT_SIZE, N_("Textgröße"), CHOICE(TWO_V, TEXTSIZE_L), NULL), /* Titel und Listen (ui_text_px) */
+    OPT(O_WIFI, N_("WLAN"), OPT_ACTION, 0, 0, 1, WIFI_V, WIFI_L, (int)(sizeof WIFI_V / sizeof WIFI_V[0]), NULL),
+    OPT(O_ORIENT, N_("Ausrichtung"), CHOICE(ORIENT_V, ORIENT_L), NULL), /* Bild drehen, Neustart */
+    OPT(O_DEBUG, N_("Debug"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL), /* Fehlersuche, ui_debug.c */
+    OPT(O_RESET, N_("Werkseinstellungen"), OPT_ACTION, 0, 0, 1, RESET_V, RESET_L, 2, NULL),
+    OPT(O_VERSION, N_("Version"), OPT_INFO, 0, 0, 1, NULL, NULL, 0, NULL), /* nur Anzeige */
+    OPT(O_UPDATE, N_("Update"), OPT_ACTION, 0, 0, 1, NULL, NULL, 0, NULL), /* über WLAN (OTA), Text: update_text */
 };
 #define N_SETTINGS ((int)(sizeof SETTINGS / sizeof SETTINGS[0]))
 
@@ -812,17 +762,18 @@ static bool battery_only(int id)
 
 /* Liegt ein Update bereit, steht „Update“ ganz oben (nach „Akku“), damit es beim Öffnen auffällt.
  * Umgestellt wird nur, solange die Einstellungen nicht offen sind (sonst spränge die Liste). */
-static bool update_first(void)
+static bool update_first(bool open)
 {
     static bool first;
-    if (ui_nav_screen() != SCR_SETTINGS) first = scr_opts_update_ready();
+    if (!open) first = scr_opts_update_ready();
     return first;
 }
 
-static const ui_opt_t *settings_shown(int *n)
+const ui_opt_t *ui_device_opts(int *n, bool open)
 {
     static ui_opt_t shown[N_SETTINGS];
-    bool bat = battery_seen(), upd = update_first();
+    init_languages();
+    bool bat = battery_seen(), upd = update_first(open);
     int k = 0;
     for (int i = 0; i < N_SETTINGS; i++) {
         const ui_opt_t *o = &SETTINGS[i];
@@ -839,161 +790,4 @@ static const ui_opt_t *settings_shown(int *n)
     }
     *n = k;
     return shown;
-}
-
-void scr_settings_render(uint32_t now, float dt)
-{
-    if (scr_splink_render()) return; /* Spotify verbinden */
-    init_languages();
-    int n_opts;
-    const ui_opt_t *opts = settings_shown(&n_opts);
-    scr_opts_render(TR("Einstellungen"), NULL, "opts:settings", opts, n_opts, 0, 0, "", now, dt);
-}
-
-void scr_settings_tap(int32_t y)
-{
-    if (scr_splink_active()) return;
-    init_languages();
-    int n_opts;
-    const ui_opt_t *opts = settings_shown(&n_opts);
-    scr_opts_tap("opts:settings", opts, n_opts, y);
-}
-
-bool scr_settings_swipe(void)
-{
-    if (!scr_splink_active()) return false;
-    scr_splink_cancel();
-    return true;
-}
-
-void scr_settings_turn(int n)
-{
-    if (scr_splink_active()) return;
-    init_languages();
-    int n_opts;
-    const ui_opt_t *opts = settings_shown(&n_opts);
-    scr_opts_turn("opts:settings", opts, n_opts, n);
-}
-
-/* ------------------------------------------------------------------ Player (langes Drücken) */
-
-static const ui_opt_t PLAYER[] = {
-    {O_SHUFFLE, N_("Zufall"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL},
-    {O_REPEAT, N_("Wiederholen"), CHOICE(REPEAT_V, REPEAT_L), NULL},
-};
-#define N_PLAYER ((int)(sizeof PLAYER / sizeof PLAYER[0]))
-
-void scr_player_render(uint32_t now, float dt)
-{
-    /* Seite 2 von 2, links daneben die Warteschlange */
-    scr_opts_render(TR("Player"), TR("‹ Warteschlange"), "opts:player", PLAYER, N_PLAYER, 2, 1, "", now, dt);
-}
-
-void scr_player_tap(int32_t y)
-{
-    scr_opts_tap("opts:player", PLAYER, N_PLAYER, y);
-}
-
-void scr_player_turn(int n)
-{
-    scr_opts_turn("opts:player", PLAYER, N_PLAYER, n);
-}
-
-/* ------------------------------------------------------------------ Klang */
-
-static const ui_opt_t SOUND_DEFS[SK_SND_COUNT] = {
-    {O_SOUND + SK_SND_BASS, N_("Bass"), OPT_RANGE, -10, 10, 1, NULL, NULL, 0, NULL},
-    {O_SOUND + SK_SND_TREBLE, N_("Höhen"), OPT_RANGE, -10, 10, 1, NULL, NULL, 0, NULL},
-    {O_SOUND + SK_SND_LOUDNESS, N_("Loudness"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL},
-    {O_SOUND + SK_SND_NIGHT, N_("Nachtmodus"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL},
-    {O_SOUND + SK_SND_DIALOG, N_("Sprachverbesserung"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL},
-    {O_SOUND + SK_SND_SUB_ON, N_("Subwoofer"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL},
-    {O_SOUND + SK_SND_SUB_GAIN, N_("Subwoofer-Pegel"), OPT_RANGE, -15, 15, 1, NULL, NULL, 0, NULL},
-    {O_SOUND + SK_SND_SURROUND_ON, N_("Surround"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL},
-    {O_SOUND + SK_SND_SURROUND_LEVEL, N_("Surround-Pegel"), OPT_RANGE, -15, 15, 1, NULL, NULL, 0, NULL},
-};
-
-const char *scr_sound_get_uuid(void)
-{
-    return s_sound_uuid;
-}
-
-void scr_sound_set_uuid(const char *uuid)
-{
-    snprintf(s_sound_uuid, sizeof s_sound_uuid, "%s", uuid);
-    s_sound_ui_set = 0;
-    ui_editing = NULL;
-    ui_send(SK_CMD_LOAD_SOUND, 0, 0, uuid);
-}
-
-void scr_sound_enter(void)
-{
-    scr_sound_set_uuid(scr_rooms_selected_uuid()); /* der in den Räumen gewählte, nicht nur der gesteuerte */
-}
-
-/* Gruppe des Raums, dessen Klang gerade gezeigt wird (zum Blättern zwischen ihren Räumen) */
-static const sk_group_t *sound_group(void)
-{
-    int g = sk_find_group(&ui.st.topo, s_sound_uuid);
-    return g >= 0 ? &ui.st.topo.groups[g] : NULL;
-}
-
-/* vorhandene Klangwerte des gewählten Raums; -1 = lädt noch */
-static int sound_opts(ui_opt_t *out, char *key, size_t key_len)
-{
-    snprintf(key, key_len, "opts:sound:%s", s_sound_uuid);
-    if (strcmp(ui.st.sound_uuid, s_sound_uuid) != 0 || !ui.st.sound_loaded) return -1;
-    int n = 0;
-    for (int k = 0; k < SK_SND_COUNT; k++) {
-        if (ui.st.sound.present & (1u << k)) out[n++] = SOUND_DEFS[k];
-    }
-    return n;
-}
-
-static int member_index(const sk_group_t *g, const char *uuid)
-{
-    for (int i = 0; g && i < g->n_members; i++) {
-        if (!strcmp(ui.st.topo.players[g->members[i]].uuid, uuid)) return i;
-    }
-    return 0;
-}
-
-void scr_sound_render(uint32_t now, float dt)
-{
-    ui_opt_t opts[SK_SND_COUNT];
-    char key[64];
-    int n = sound_opts(opts, key, sizeof key);
-    const sk_group_t *g = sound_group();
-    int members = g ? g->n_members : 0, idx = member_index(g, s_sound_uuid);
-    const sk_player_t *p = ui_player(s_sound_uuid);
-    char sub[96];
-    snprintf(sub, sizeof sub, "%s%s", p ? p->name : "", members > 1 ? TR("  ·  ‹ › Raum wechseln") : "");
-    scr_opts_render(TR("Klang"), sub, key, opts, n, members > 1 ? members : 0, idx, TR("Keine Klangeinstellungen"), now, dt);
-}
-
-void scr_sound_tap(int32_t y)
-{
-    ui_opt_t opts[SK_SND_COUNT];
-    char key[64];
-    int n = sound_opts(opts, key, sizeof key);
-    /* Bezeichner zeigen auf SOUND_DEFS: ui_editing bleibt über Kopien hinweg gültig */
-    scr_opts_tap(key, opts, n, y);
-}
-
-void scr_sound_turn(int step)
-{
-    ui_opt_t opts[SK_SND_COUNT];
-    char key[64];
-    int n = sound_opts(opts, key, sizeof key);
-    scr_opts_turn(key, opts, n, step);
-}
-
-bool scr_sound_page(int side)
-{
-    const sk_group_t *g = sound_group();
-    if (!g || g->n_members < 2) return false;
-    int i = (member_index(g, s_sound_uuid) + side + g->n_members) % g->n_members;
-    ui_nav_slide(side);
-    scr_sound_set_uuid(ui.st.topo.players[g->members[i]].uuid);
-    return true;
 }

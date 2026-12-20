@@ -281,7 +281,7 @@ typedef enum {
 } ui_opt_kind_t;
 
 typedef struct {
-    int id; /* interne Nummer, siehe scr_opts.c */
+    int id; /* Kennung: Geräte-Einstellungen O_…, Module eigene ab 200 */
     const char *label;
     ui_opt_kind_t kind;
     int vmin, vmax, step;
@@ -289,7 +289,27 @@ typedef struct {
     const char *const *labels; /* … und ihre Anzeigetexte */
     int n_values;
     const char *unit; /* z. B. " %" hinter Zahlen */
+    /* Einträge der Module bringen ihren Wert selbst mit (Geräte-Einstellungen: id): */
+    int *val;              /* Zahl lesen; ohne set auch schreiben und speichern (ui_settings_save) */
+    int (*get)(void);      /* statt val: Wert berechnen */
+    void (*set)(int v);    /* statt val: Wert setzen (selbst speichern bzw. senden) */
+    void (*tap)(void);     /* OPT_ACTION: Antippen */
+    const char *(*hint)(void); /* Hinweiszeile statt der üblichen („Antippen, dann drehen“ …) */
 } ui_opt_t;
+
+/* Kennungen der Geräte-Einstellungen (scr_opts.c); Module ordnen ihre Einträge davor ein */
+enum {
+    O_BRIGHTNESS = 1, O_ROTATION, O_DIM, O_SLEEP, O_STANDBY, O_STANDBY_BRIGHT, O_OFF, O_TRANSITION, O_DESIGN,
+    O_GLASS, O_ACCENT, O_ORIENT, O_LANGUAGE, O_WIFI, O_DEBUG, O_RESET, O_VERSION, O_UPDATE, O_BATTERY, O_TEXT_SIZE,
+    O_LIFT,
+};
+/** Geräte-Einstellungen in Anzeigereihenfolge (ohne nicht vorhandene wie Akku oder Lagesensor). open: die
+ *  Seite ist gerade offen (dann springt „Update“ nicht nach oben). Die Liste bleibt bis zum nächsten Aufruf gültig. */
+const ui_opt_t *ui_device_opts(int *n, bool open);
+/** Andere Ansichten im selben Behälter, die vor einer Werteliste verschwinden müssen (Modul). */
+void scr_opts_set_hide_others(void (*fn)(void));
+/** Musik-App: Wertelisten ausblenden, Spotify-Anmeldung beim Verlassen der Einstellungen beenden. */
+void mus_opts_hide(void);
 
 /* ------------------------------------------------------------------ gemeinsamer Zustand */
 
@@ -313,6 +333,11 @@ extern ui_ctx_t ui;
 
 /** Lautstärke für die Anzeige: beim Drehen der lokale Wert, sonst der gemeldete (-1 = unbekannt). */
 int ui_display_volume(void);
+
+/** Angezeigte Akzentfarbe (gleitet zur Farbe des Inhalts, Rahmen). */
+lv_color_t ui_accent(void);
+/** Das Modul, das den Inhalt liefert (ui_module.h). */
+const struct ui_module_s *ui_module(void);
 
 /** Kurzer Hinweis am unteren Rand (wie show_toast im Emulator). y: Mitte, 0 = Standard (D - 50). */
 void ui_toast(const char *text);
