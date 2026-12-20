@@ -21,14 +21,14 @@
 #endif
 
 static const ui_glass_level_t LEVELS[UI_GLASS_LEVELS] = {
-    /* Dezent: wie bis 20.12., Nachbarzeilen kaum zurückgenommen */
-    {0.12f, 2.4f, 0.75f, 0.5f, 1.0f, 1.1f, 3.0f, 0.12f, 0.15f, 0.85f, 0.6f, 16, 0},
+    /* Dezent: flache Kante, keine Tönung, alle Zeilen voll sichtbar und scharf */
+    {0.06f, 1.5f, 0.35f, 0.25f, 0.5f, 0.8f, 4.0f, 0.2f, 0.0f, 1.0f, 0.75f, 17, 0},
     /* Normal */
     {UI_GLASS_LENS, UI_GLASS_REFRACT, UI_GLASS_REFLECT, UI_GLASS_BEVEL_LIGHT, UI_GLASS_EDGE_LINE,
      UI_GLASS_SPEC_WIDTH, UI_GLASS_SPEC_POWER, UI_GLASS_SEL_DARK, UI_GLASS_SEL_TINT, UI_GLASS_ROW_NEAR,
      UI_GLASS_ROW_FAR, UI_GLASS_ROW_SIZE_FAR, UI_GLASS_ROW_BLUR},
     /* Kräftig: breitere, hellere Kante, stärkere Brechung, Tiefe deutlicher */
-    {0.2f, 3.4f, 0.95f, 0.7f, 1.8f, 2.4f, 1.8f, 0.0f, 0.5f, 0.45f, 0.22f, 15, 3},
+    {0.26f, 4.0f, 1.0f, 0.9f, 2.6f, 3.4f, 1.4f, 0.0f, 0.7f, 0.4f, 0.18f, 14, 4},
 };
 static int s_level = 1;
 
