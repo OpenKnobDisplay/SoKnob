@@ -66,7 +66,8 @@ without a device.
 ## Languages
 
 Visible texts are written as `TR("German text")` in the code. `firmware/tools/i18n.py update` collects them;
-`firmware/lang/en.po` holds the English translation. The test `test_i18n` reports gaps. Code comments are
+`firmware/lang/en.po` (app) and `firmware/components/knobcore/lang/en.po` (core) hold the English
+translation. The test `test_i18n` reports gaps. Code comments are
 currently German.
 
 ## Build and test

@@ -58,6 +58,7 @@ endif()
 # Kern (components/knobcore, künftig Repo KnobCore): Bibliotheken knob_base, knob_i18n, knob_setup und
 # knob_ui. Er sieht nur seine eigenen Header und LVGL; greift er auf die App oder den Sonos-Kern zu, bricht
 # der Bau ab. So bleibt die Grenze sauber.
+set(KNOB_APP_LANG_DIR "${FW_DIR}/lang") # Übersetzungen der App; der Kern bringt seine eigenen mit
 add_subdirectory("${FW_DIR}/components/knobcore" "${CMAKE_BINARY_DIR}/knobcore")
 add_subdirectory("${FW_DIR}/components/soknob_sonos" "${CMAKE_BINARY_DIR}/soknob_sonos")
 

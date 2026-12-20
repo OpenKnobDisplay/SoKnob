@@ -1,4 +1,4 @@
-# SoKnob – Sprachdatei. Übersetzungen in msgstr eintragen; leer = deutscher Text.
+# Sprachdatei. Übersetzungen in msgstr eintragen; leer = deutscher Text.
 # Platzhalter wie %d und %s unverändert und in gleicher Reihenfolge übernehmen.
 msgid ""
 msgstr ""
@@ -11,18 +11,6 @@ msgstr ""
 msgid "  ·  ‹ › Raum wechseln"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "%d %%"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c components/knobcore/ui/scr_standby.c
-msgid "%d %% · lädt"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "%d %% · USB"
-msgstr ""
-
 #: components/soknob_ui/scr_status.c
 msgid "%d Lautsprecher gefunden"
 msgstr ""
@@ -33,18 +21,6 @@ msgstr ""
 
 #: components/soknob_ui/scr_status.c
 msgid "%d Lautsprecher in %d Räumen"
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "%s %d."
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "%s %d. %s"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "%s bereit"
 msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
@@ -63,76 +39,12 @@ msgstr ""
 msgid "+ Gruppe"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "1 min"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "10 min"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "10 s"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "15 min"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "2 min"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "30 min"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "30 s"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "3D-Würfel"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "5 min"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "60 min"
-msgstr ""
-
-#: components/knobcore/ui/scr_wifi.c
-msgid "Abbrechen"
-msgstr ""
-
 #: components/soknob_ui/sok_opts.c
 msgid "Abfragen"
 msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Abspielen"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Akku"
-msgstr ""
-
-#: components/knobcore/ui/ui_app.c
-msgid "Akku fast leer"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Akku zu leer: erst laden oder USB anstecken"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Aktuell"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Akzentfarbe"
 msgstr ""
 
 #: components/soknob_sonos/sk_smapi.c
@@ -151,10 +63,6 @@ msgstr ""
 msgid "Alle Räume"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Alles löschen"
-msgstr ""
-
 #: components/soknob_ui/scr_music.c
 msgid "Als Nächstes spielen"
 msgstr ""
@@ -165,14 +73,6 @@ msgstr ""
 
 #: components/soknob_ui/scr_playback.c
 msgid "Als Nächstes: %s – %s"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "An"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Anheben weckt"
 msgstr ""
 
 #: components/soknob_ui/scr_splink.c
@@ -191,48 +91,8 @@ msgstr ""
 msgid "Antippen · ↓ Klang"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Antippen, dann drehen"
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "Apr."
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "Aug."
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c components/soknob_ui/sok_opts.c
-msgid "Aus"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Aus Cover"
-msgstr ""
-
 #: components/soknob_ui/scr_queue.c
 msgid "Aus Warteschlange entfernen"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Ausrichtung"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Ausrichtung bleibt"
-msgstr ""
-
-#: components/knobcore/ui/ui_app.c
-msgid "Ausschalten"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Ausschalten (Akku)"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Autodimmen"
 msgstr ""
 
 #: components/soknob_ui/sok_opts.c
@@ -245,22 +105,6 @@ msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
 msgid "Beliebte Playlists"
-msgstr ""
-
-#: components/knobcore/ui/ui_debug.c
-msgid "Bilder/s"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Bitte warten"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Blau"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c components/soknob_ui/scr_volume.c components/soknob_ui/ui_nav.c
-msgid "Boost"
 msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
@@ -279,52 +123,8 @@ msgstr ""
 msgid "Coveransicht"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Debug"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Design"
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "Dez."
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Dezent"
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "Di."
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Display aus"
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "Do."
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Drehen · Tippen beendet"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Drehmodus"
-msgstr ""
-
 #: components/soknob_ui/ui_nav.c
 msgid "Drehmodus: %s"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c components/soknob_ui/scr_volume.c components/soknob_ui/ui_nav.c
-msgid "Dynamisch"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Einrichtung"
 msgstr ""
 
 #: components/soknob_ui/sok_opts.c
@@ -335,10 +135,6 @@ msgstr ""
 msgid "Einzelraum"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Erneut tippen löscht alles"
-msgstr ""
-
 #: components/soknob_ui/sok_opts.c
 msgid "Events"
 msgstr ""
@@ -347,32 +143,12 @@ msgstr ""
 msgid "Favoriten"
 msgstr ""
 
-#: components/knobcore/ui/scr_standby.c
-msgid "Feb."
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Fehler"
-msgstr ""
-
 #: components/soknob_sonos/sk_smapi.c
 msgid "Folge"
 msgstr ""
 
-#: components/knobcore/ui/scr_standby.c
-msgid "Fr."
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Gelb"
-msgstr ""
-
 #: components/soknob_sonos/sk_spotify.c
 msgid "Genres & Stimmungen"
-msgstr ""
-
-#: components/knobcore/ui/ui_app.c
-msgid "Gerät"
 msgstr ""
 
 #: components/soknob_ui/sok_opts.c
@@ -383,24 +159,8 @@ msgstr ""
 msgid "gesteuert von %s"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Getrennt"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Glas"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Glaseffekt"
-msgstr ""
-
 #: components/soknob_ui/scr_status.c
 msgid "Gleiches WLAN wie die Lautsprecher?"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Groß"
 msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
@@ -431,36 +191,8 @@ msgstr ""
 msgid "Gruppe nicht vollständig geändert"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Grün"
-msgstr ""
-
 #: components/soknob_ui/scr_music.c
 msgid "Halten für mehr"
-msgstr ""
-
-#: components/knobcore/ui/scr_wifi.c
-msgid "Handy verbunden – Seite öffnet sich"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Helligkeit"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Helligkeit (Akku)"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Helligkeit (USB)"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Helligkeit Uhr"
-msgstr ""
-
-#: components/knobcore/ui/scr_wifi.c
-msgid "Hotspot wird geöffnet …"
 msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
@@ -471,36 +203,12 @@ msgstr ""
 msgid "Höhen"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Im Schlafmodus"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Im Schlafmodus (Akku)"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Im Schlafmodus (USB)"
-msgstr ""
-
 #: components/soknob_ui/scr_rooms.c
 msgid "In der Gruppe"
 msgstr ""
 
-#: components/knobcore/ui/scr_standby.c
-msgid "Jan."
-msgstr ""
-
 #: components/soknob_ui/scr_music.c components/soknob_ui/scr_queue.c
 msgid "Jetzt spielen"
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "Juli"
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "Juni"
 msgstr ""
 
 #: components/soknob_ui/sok_opts.c
@@ -511,16 +219,8 @@ msgstr ""
 msgid "Karussell"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Kein Akku"
-msgstr ""
-
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Kein erreichbarer Raum"
-msgstr ""
-
-#: components/knobcore/ui/scr_wifi.c
-msgid "Keine Adresse vom Router"
 msgstr ""
 
 #: components/soknob_ui/scr_music.c
@@ -547,10 +247,6 @@ msgstr ""
 msgid "Keine Räume gefunden"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Keine Update-Adresse"
-msgstr ""
-
 #: components/soknob_ui/scr_queue.c
 msgid "Keine Warteschlange bei dieser Quelle"
 msgstr ""
@@ -561,14 +257,6 @@ msgstr ""
 
 #: components/soknob_ui/sok_opts.c components/soknob_sonos/sk_sonos_task.c
 msgid "Klang"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Klassisch"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Kräftig"
 msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
@@ -591,14 +279,6 @@ msgstr ""
 msgid "Loudness"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Lädt %d %%"
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "Mai"
-msgstr ""
-
 #: components/soknob_ui/sok_opts.c
 msgid "Maximallautstärke"
 msgstr ""
@@ -615,24 +295,8 @@ msgstr ""
 msgid "Meine Songs"
 msgstr ""
 
-#: components/knobcore/ui/scr_standby.c
-msgid "Mi."
-msgstr ""
-
-#: components/knobcore/ui/scr_wifi.c
-msgid "Mit dem Handy scannen"
-msgstr ""
-
 #: components/soknob_ui/scr_splink.c
 msgid "Mit dem Handy scannen, bei Spotify anmelden"
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "Mo."
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "März"
 msgstr ""
 
 #: components/soknob_ui/scr_playback.c
@@ -651,28 +315,8 @@ msgstr ""
 msgid "Nachtmodus"
 msgstr ""
 
-#: components/knobcore/ui/scr_wifi.c
-msgid "Netz nicht gefunden"
-msgstr ""
-
-#: components/knobcore/ui/ui_app.c
-msgid "Neu starten"
-msgstr ""
-
 #: components/soknob_sonos/sk_spotify.c
 msgid "Neuerscheinungen"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Neustart gleich …"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Neustart …"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Nicht ausschalten"
 msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
@@ -691,48 +335,12 @@ msgstr ""
 msgid "Nicht verfügbar"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Nie"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c components/soknob_ui/scr_volume.c components/soknob_ui/ui_nav.c
-msgid "Normal"
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "Nov."
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c components/knobcore/ui/ui_app.c
-msgid "Nur am Gerät"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c components/soknob_ui/sok_opts.c
-msgid "Nur Anzeige"
-msgstr ""
-
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Nur lesen: %s nicht gesendet"
 msgstr ""
 
-#: components/knobcore/ui/scr_standby.c
-msgid "Okt."
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Orange"
-msgstr ""
-
 #: components/soknob_ui/sok_opts.c
 msgid "Original"
-msgstr ""
-
-#: components/knobcore/ui/scr_wifi.c
-msgid "Passwort falsch?"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Pink"
 msgstr ""
 
 #: components/soknob_ui/sok_opts.c
@@ -767,28 +375,8 @@ msgstr ""
 msgid "Reihenfolge"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Rot"
-msgstr ""
-
-#: components/knobcore/ui/scr_wifi.c
-msgid "Router antwortet nicht"
-msgstr ""
-
 #: components/soknob_ui/scr_rooms.c
 msgid "Räume"
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "Sa."
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Schieben"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Schlafmodus"
 msgstr ""
 
 #: components/soknob_ui/scr_music.c
@@ -797,18 +385,6 @@ msgstr ""
 
 #: components/soknob_ui/scr_music.c
 msgid "Sender lassen sich nicht einreihen"
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "Sep."
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Simulator"
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "So."
 msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
@@ -851,10 +427,6 @@ msgstr ""
 msgid "Spotify-Fehler"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Sprache"
-msgstr ""
-
 #: components/soknob_ui/sok_opts.c
 msgid "Sprachverbesserung"
 msgstr ""
@@ -883,14 +455,6 @@ msgstr ""
 msgid "Suche Lautsprecher …"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Suche …"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Suchen"
-msgstr ""
-
 #: components/soknob_ui/sok_opts.c
 msgid "Surround"
 msgstr ""
@@ -899,40 +463,12 @@ msgstr ""
 msgid "Surround-Pegel"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Textgröße"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Tippen installiert"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Tippen richtet ein"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Tippen schaltet um"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Tippen sucht"
-msgstr ""
-
 #: components/soknob_ui/sok_opts.c
 msgid "Tippen verbindet"
 msgstr ""
 
-#: components/knobcore/ui/scr_actions.c
-msgid "Tippen wählt · Wischen schließt"
-msgstr ""
-
 #: components/soknob_ui/scr_music.c
 msgid "Tippen zum Öffnen"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Tippen, dann bestätigen"
 msgstr ""
 
 #: components/soknob_ui/scr_volume.c
@@ -955,48 +491,12 @@ msgstr ""
 msgid "Titelsprung"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Uhr analog"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Uhr digital"
-msgstr ""
-
 #: components/soknob_sonos/sk_items.c components/soknob_sonos/sk_track.c
 msgid "Unbekannter Titel"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Update"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Update %s verfügbar"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "USB 1 Uhr"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "USB 10 Uhr"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "USB 4 Uhr"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "USB 7 Uhr"
-msgstr ""
-
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Verbinde mit WLAN …"
-msgstr ""
-
-#: components/knobcore/ui/scr_wifi.c
-msgid "Verbinde mit „%s“ …"
 msgstr ""
 
 #: components/soknob_ui/scr_status.c
@@ -1011,24 +511,8 @@ msgstr ""
 msgid "Verbindung zu den Lautsprechern verloren"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c components/knobcore/ui/scr_wifi.c components/soknob_ui/sok_opts.c
-msgid "Verbunden"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Version"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Violett"
-msgstr ""
-
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Von dieser Quelle nicht unterstützt"
-msgstr ""
-
-#: components/knobcore/ui/scr_standby.c
-msgid "Vorschau · Tippen beendet"
 msgstr ""
 
 #: components/soknob_ui/scr_queue.c components/soknob_sonos/sk_sonos_task.c
@@ -1039,16 +523,8 @@ msgstr ""
 msgid "Warteschlange ist leer"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Wechsel ↑↓"
-msgstr ""
-
 #: components/soknob_ui/scr_music.c
 msgid "Weitere"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "Werkseinstellungen"
 msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
@@ -1083,20 +559,8 @@ msgstr ""
 msgid "Wird hinzugefügt"
 msgstr ""
 
-#: components/knobcore/ui/scr_opts.c
-msgid "Wirklich?"
-msgstr ""
-
 #: components/soknob_ui/scr_splink.c
 msgid "Wischen bricht ab"
-msgstr ""
-
-#: components/knobcore/ui/scr_opts.c
-msgid "WLAN"
-msgstr ""
-
-#: components/knobcore/ui/scr_wifi.c
-msgid "WLAN einrichten"
 msgstr ""
 
 #: components/soknob_ui/sok_opts.c

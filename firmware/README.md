@@ -463,9 +463,10 @@ Bands liegt ein weicher Randschatten darunter, auf dem Gerät aus zehn Bögen st
 
 **Sprachen** (`components/knobcore/i18n`, Einstellungen → Sprache): Der Quelltext ist Deutsch. Sichtbare
 Texte stehen als `TR("…")` im Code, in statischen Tabellen als `N_("…")` und werden bei der Anzeige mit
-`TR()` übersetzt. Übersetzungen sind gettext-Dateien in `firmware/lang/` (`en.po`), damit sie mit üblichen
-Werkzeugen (Poedit, Weblate) gepflegt werden können; Anleitung in `lang/README.md`. Beim Bauen erzeugt
-`tools/i18n.py` daraus C-Tabellen und bricht bei abweichenden Platzhaltern ab (ein falsches `%s` könnte
+`TR()` übersetzt. Übersetzungen sind gettext-Dateien in zwei Katalogen, damit sie mit üblichen
+Werkzeugen (Poedit, Weblate) gepflegt werden können: `components/knobcore/lang/` für die Texte des Kerns,
+`firmware/lang/` für die der App; Anleitung in `lang/README.md`. Beim Bauen führt
+`components/knobcore/tools/i18n.py` beide je Sprache zu C-Tabellen zusammen und bricht bei abweichenden Platzhaltern ab (ein falsches `%s` könnte
 sonst abstürzen). Das Gerät braucht so kein Dateisystem für Sprachen; neue Sprachen kommen per Update.
 Beim Umschalten wird einmal ein sortierter Index gebaut, danach kostet `TR()` eine binäre Suche; die
 Wahl wird als Kürzel (`language=en`) gespeichert und wirkt sofort. Statusmeldungen des Sonos-Kerns

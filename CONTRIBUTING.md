@@ -40,8 +40,9 @@ kurze englische Fassung steht [unten](#english).
 - **Sprache im Code:** Kommentare sind derzeit deutsch. Englische Kommentare in neuen Beiträgen sind in
   Ordnung; eine Umstellung des ganzen Codes ist geplant.
 - **Sichtbare Texte:** als `TR("deutscher Text")` (in statischen Tabellen `N_("…")`), danach
-  `python3 firmware/tools/i18n.py update` und die englische Übersetzung in `firmware/lang/en.po` eintragen.
-  Neue Sprachen: eine weitere `.po`-Datei in `firmware/lang/`. Sichtbare Texte nennen die Marke „Sonos“
+  `python3 firmware/tools/i18n.py update` und die englische Übersetzung in `firmware/lang/en.po` eintragen
+  (Texte des Kerns: `firmware/components/knobcore/lang/en.po`). Neue Sprachen: je eine weitere `.po`-Datei
+  in beiden Ordnern. Sichtbare Texte nennen die Marke „Sonos“
   nicht („Lautsprecher“ statt „Sonos-Lautsprecher“).
 - **Keine privaten Daten:** keine echten Raumnamen, IP-Adressen, Seriennummern (`RINCON_…`), Tokens oder
   Zugangsdaten in Code, Tests, Doku, Bildern oder Commit-Nachrichten. Für Beispiele erfundene Namen und

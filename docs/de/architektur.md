@@ -67,7 +67,8 @@ ansehen, ohne Gerät.
 ## Sprachen
 
 Sichtbare Texte stehen als `TR("deutscher Text")` im Code. `firmware/tools/i18n.py update` sammelt sie,
-`firmware/lang/en.po` enthält die englische Übersetzung. Der Test `test_i18n` meldet Lücken.
+`firmware/lang/en.po` (App) und `firmware/components/knobcore/lang/en.po` (Kern) enthalten die englische
+Übersetzung. Der Test `test_i18n` meldet Lücken.
 
 ## Bauen und Testen
 

@@ -30,6 +30,9 @@ foreach(git_file logs/HEAD packed-refs)
   endif()
 endforeach()
 
+# Übersetzungen der App (lang/*.po); der Kern (components/knobcore) bringt seine eigenen mit
+set(KNOB_APP_LANG_DIR "${CMAKE_CURRENT_LIST_DIR}/lang")
+
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(soknob)
 
