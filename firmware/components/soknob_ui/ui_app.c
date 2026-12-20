@@ -391,6 +391,14 @@ static void step_off(uint32_t now)
     }
 }
 
+void ui_power_state(ui_power_state_t *out)
+{
+    out->level = (int)(s_level * 100.0f + 0.5f);
+    out->playing = ui.st.room_playing;
+    if (s_sleeping) out->mode = wants_clock() ? UI_PM_CLOCK : UI_PM_DARK;
+    else out->mode = s_dimmed ? UI_PM_DIMMED : UI_PM_ACTIVE;
+}
+
 static void step_power(uint32_t now, float dt)
 {
     /* now stammt vom Taktbeginn; eine Eingabe im selben Takt setzt s_last_input danach. lv_tick_diff

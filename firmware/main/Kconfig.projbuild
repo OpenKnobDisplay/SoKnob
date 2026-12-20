@@ -151,6 +151,20 @@ menu "SoKnob"
             ~2–3 ms und lässt das Display dabei aufblitzen. Ohne diese Option zeigt das Log nur die
             Auslastung je Kern (ohne Sperre).
 
+    config SOKNOB_POWERLOG
+        bool "Akkuprotokoll über WLAN (Laufzeitmessung, Entwicklung)"
+        default n
+        help
+            Misst alle 30 s und bei jedem Wechsel des Betriebsmodus Ladestand, Akkuspannung und
+            Modus und hält die Werte im PSRAM (auch ohne WLAN). Abruf im Heimnetz unter
+            http://<Gerät>:<Port>/akku.csv, Auswertung mit firmware/tools/akkulog.py. Öffnet einen
+            Port ohne Anmeldung (nur Messwerte, keine privaten Daten); im Release aus.
+
+    config SOKNOB_POWERLOG_PORT
+        int "Port des Akkuprotokolls"
+        depends on SOKNOB_POWERLOG
+        default 8099
+
     config SOKNOB_BENCH
         string "Messablauf (Entwicklung)"
         default ""

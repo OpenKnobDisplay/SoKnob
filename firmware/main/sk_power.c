@@ -11,6 +11,9 @@
  *   0x03 Chip-Kennung (0x47 oder 0x4A)
  *   0x10 Bit 0: ausschalten
  *   0x27 Einschalttaste (gelesen 19.12.: 0x14 = ein nach 128 ms, aus nach 6 s, „lang“ ab 1,5 s)
+ *   0x30 Messwandler (ADC) je Kanal ein: Bit 0 Akkuspannung, Bit 3 Systemspannung
+ *   0x34/0x35 Akkuspannung in mV (oberes Byte nur Bit 4..0; wie examples/esp-idf/05_axp2101)
+ *   0x3A/0x3B Systemspannung in mV (oberes Byte Bit 5..0)
  *   0xA4 Ladestand in % (Ladezustandsschätzung des Chips, „Fuel Gauge“)
  *   0x18 Bit 3 Schätzung ein, 0x68 Bit 0 Akkuerkennung ein (beim Start gesetzt, wie die Werks-Firmware)
  *
@@ -31,6 +34,9 @@ static const char *TAG = "sk_power";
 #define REG_CHIP_ID    0x03
 #define REG_POWER_OFF  0x10
 #define REG_GAUGE_CTRL 0x18
+#define REG_ADC_CTRL   0x30
+#define REG_VBAT       0x34
+#define REG_VSYS       0x3A
 #define REG_BAT_DET    0x68
 #define REG_PERCENT    0xA4
 
@@ -80,6 +86,9 @@ esp_err_t sk_power_init(void)
     if (set_bits(REG_GAUGE_CTRL, 1 << 3) != ESP_OK || set_bits(REG_BAT_DET, 1 << 0) != ESP_OK) {
         ESP_LOGW(TAG, "AXP2101: Ladestandsschätzung nicht eingeschaltet");
     }
+    if (set_bits(REG_ADC_CTRL, (1 << 0) | (1 << 3)) != ESP_OK) {
+        ESP_LOGW(TAG, "AXP2101: Spannungsmessung nicht eingeschaltet");
+    }
     ESP_LOGI(TAG, "AXP2101 gefunden (Kennung 0x%02x)", id);
     return ESP_OK;
 }
@@ -114,6 +123,28 @@ bool sk_power_read(ui_battery_t *out)
         s_logged = true;
     }
     s_last = *out;
+    return true;
+}
+
+/* Messwert in mV aus zwei Registern (oberes Byte zuerst, mask = gültige Bits darin) */
+static int rd_mv(uint8_t reg, uint8_t mask)
+{
+    uint8_t v[2];
+    if (rd(reg, v, sizeof v) != ESP_OK) return 0;
+    return ((v[0] & mask) << 8) | v[1];
+}
+
+bool sk_power_measure(sk_power_meas_t *out)
+{
+    if (!s_dev) return false;
+    uint8_t st[2], pct;
+    if (rd(REG_STATUS1, st, sizeof st) != ESP_OK || rd(REG_PERCENT, &pct, 1) != ESP_OK) return false;
+    out->bat.present = st[0] & (1 << 3);
+    out->bat.usb = st[0] & (1 << 5);
+    out->bat.charging = ((st[1] >> 5) & 0x03) == 1;
+    out->bat.percent = pct > 100 ? 100 : pct;
+    out->vbat_mv = out->bat.present ? rd_mv(REG_VBAT, 0x1F) : 0;
+    out->vsys_mv = rd_mv(REG_VSYS, 0x3F);
     return true;
 }
 

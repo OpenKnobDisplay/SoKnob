@@ -598,6 +598,30 @@ wenn der Akku über 15 % lag oder USB dran war). Im Standby ist das Symbol aus (
   ist eine Schätzung des Chips; er braucht nach dem ersten Einlegen des Akkus einige Ladezyklen.
 - Simulator: `--battery 42`.
 
+### Akkulaufzeit messen (Entwicklung)
+
+Mit menuconfig „Akkuprotokoll über WLAN“ (`SOKNOB_POWERLOG`, im Repo und im Release aus) misst das
+Gerät alle 30 s und bei jedem Moduswechsel Ladestand, Akkuspannung, USB, Betriebsmodus (Betrieb,
+gedimmt, Uhr, Display aus; „tief“ nur in älteren Aufzeichnungen), Helligkeit und WLAN-Signal. Die Werte
+liegen im PSRAM (Ringpuffer, ~68 h) und sammeln sich weiter, wenn das WLAN weg ist. So lässt sich
+messen, ohne dass USB den Akku versorgt.
+
+```bash
+curl http://<Gerät>:8099/akku.csv                     # alles; ?ab=N ab Eintrag N
+python3 firmware/tools/akkulog.py sammeln --ip <Gerät> --datei akku.csv
+python3 firmware/tools/akkulog.py auswerten akku.csv --svg akku.svg --profil betrieb=1,uhr=4,aus=19
+```
+
+`sammeln` holt jede Minute neue Einträge und nach einer Funkpause alles Verpasste nach.
+`auswerten` schätzt je Modus Strom und Laufzeit, einmal aus dem Ladestand des Chips und einmal aus der
+Akkuspannung (typische LiPo-Kennlinie). Der AXP2101 misst keinen Strom; die Werte sind Schätzungen aus
+der Entladung, gut für Vergleiche zwischen Modi und vor/nach einer Änderung (je Modus ~30 min).
+
+- `main/sk_plog.c`: Ringpuffer und CSV (Host-Test `test_plog`); `main/sk_powerlog.c`: Messung und
+  Abruf (ein Thread, `select` im 1-s-Takt); `ui_power_state()` liefert den Modus aus `ui_app.c`.
+- `sk_power_measure()` liest zusätzlich die Akkuspannung (0x34/0x35) und die Systemspannung (0x3A/0x3B);
+  die Messwandler schaltet `sk_power_init` über 0x30 ein.
+
 ## Umsetzung auf dem ESP32-P4
 
 - Schriften: im Simulator zur Laufzeit aus den TTF-Dateien (Tiny TTF); auf dem Gerät vorab gerasterte

@@ -31,6 +31,7 @@
 #include "sk_button.h"
 #include "sk_power.h"
 #include "sk_periph.h"
+#include "sk_powerlog.h"
 #include "sk_profile.h"
 #include "sk_setup.h"
 #include "sk_sonos_task.h"
@@ -522,6 +523,12 @@ void app_main(void)
     esp_timer_handle_t t;
     if (esp_timer_create(&sargs, &t) == ESP_OK) {
         esp_timer_start_once(t, 60ULL * 1000 * 1000);
+    }
+#endif
+#if CONFIG_SOKNOB_POWERLOG /* Akkuprotokoll für die Laufzeitmessung (Entwicklung) */
+    if (has_power) {
+        pthread_stacks_in_psram("powerlog", 1);
+        sk_powerlog_start();
     }
 #endif
     pthread_stacks_in_psram("watch", 1);

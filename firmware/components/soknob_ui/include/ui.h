@@ -121,3 +121,21 @@ void ui_input_hold(void); /* 3 s halten: Standby */
 /** Knopf am Gehäuse (Erkennung: ui_button.h). Kurz = Display aus/an (Standby), halten = Menü
  *  Ausschalten/Neu starten. */
 void ui_input_button(ui_btn_event_t ev);
+
+/** Betriebsmodus für das Akkuprotokoll (Gerät, sk_powerlog.c). */
+typedef enum {
+    UI_PM_ACTIVE = 0, /* Bedienung, volle Helligkeit */
+    UI_PM_DIMMED,     /* gedimmt nach Ruhe */
+    UI_PM_CLOCK,      /* Standby mit Uhr */
+    UI_PM_DARK,       /* Standby, Display aus (WLAN an) */
+} ui_power_mode_t;
+
+typedef struct {
+    ui_power_mode_t mode;
+    int level;    /* angezeigte Helligkeit 0–100 */
+    bool playing; /* im eigenen Raum läuft Musik */
+} ui_power_state_t;
+
+/** Zustand lesen. Darf aus einem anderen Task kommen: liest nur einzelne Werte ohne Sperre (für die
+ *  Messung reicht das; ein Wechsel kann um einen Takt verspätet erscheinen). */
+void ui_power_state(ui_power_state_t *out);
