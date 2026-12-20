@@ -7,43 +7,43 @@ msgstr ""
 "Language: en\n"
 "X-Language-Name: English\n"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "  ·  ‹ › Raum wechseln"
 msgstr "  ·  ‹ › Switch room"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "%d %%"
 msgstr "%d %%"
 
-#: components/soknob_ui/scr_opts.c components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_opts.c components/soknob_ui/core/scr_standby.c
 msgid "%d %% · lädt"
 msgstr "%d %% · charging"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "%d %% · USB"
 msgstr "%d %% · USB"
 
-#: components/soknob_ui/scr_status.c
+#: components/soknob_ui/soknob/scr_status.c
 msgid "%d Lautsprecher gefunden"
 msgstr "%d speakers found"
 
-#: components/soknob_ui/scr_status.c
+#: components/soknob_ui/soknob/scr_status.c
 msgid "%d Lautsprecher in %d Raum"
 msgstr "%d speakers in %d room"
 
-#: components/soknob_ui/scr_status.c
+#: components/soknob_ui/soknob/scr_status.c
 msgid "%d Lautsprecher in %d Räumen"
 msgstr "%d speakers in %d rooms"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "%s %d."
 msgstr "%s %d"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "%s %d. %s"
 msgstr "%s %d %s"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "%s bereit"
 msgstr "%s ready"
 
@@ -55,59 +55,59 @@ msgstr "%s is not reachable"
 msgid "%s nicht erreichbar – steuere jetzt %s"
 msgstr "%s not reachable – now controlling %s"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "%s steuert die Gruppe"
 msgstr "%s controls the group"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "+ Gruppe"
 msgstr "+ Group"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "1 min"
 msgstr "1 min"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "10 min"
 msgstr "10 min"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "10 s"
 msgstr "10 s"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "15 min"
 msgstr "15 min"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "2 min"
 msgstr "2 min"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "30 min"
 msgstr "30 min"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "30 s"
 msgstr "30 s"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "3D-Würfel"
 msgstr "3D cube"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "5 min"
 msgstr "5 min"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "60 min"
 msgstr "60 min"
 
-#: components/soknob_ui/scr_wifi.c
+#: components/soknob_ui/core/scr_wifi.c
 msgid "Abbrechen"
 msgstr "Cancel"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Abfragen"
 msgstr "Polling"
 
@@ -115,23 +115,23 @@ msgstr "Polling"
 msgid "Abspielen"
 msgstr "Play"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Akku"
 msgstr "Battery"
 
-#: components/soknob_ui/ui_app.c
+#: components/soknob_ui/core/ui_app.c
 msgid "Akku fast leer"
 msgstr "Battery low"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Akku zu leer: erst laden oder USB anstecken"
 msgstr "Battery too low: charge first or plug in USB"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Aktuell"
 msgstr "Up to date"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Akzentfarbe"
 msgstr "Accent colour"
 
@@ -139,43 +139,43 @@ msgstr "Accent colour"
 msgid "Album"
 msgstr "Album"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Alle"
 msgstr "All"
 
-#: components/soknob_ui/scr_music.c
+#: components/soknob_ui/soknob/scr_music.c
 msgid "Alle abspielen"
 msgstr "Play all"
 
-#: components/soknob_ui/scr_volume.c
+#: components/soknob_ui/soknob/scr_volume.c
 msgid "Alle Räume"
 msgstr "All rooms"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Alles löschen"
 msgstr "Erase all"
 
-#: components/soknob_ui/scr_music.c
+#: components/soknob_ui/soknob/scr_music.c
 msgid "Als Nächstes spielen"
 msgstr "Play next"
 
-#: components/soknob_ui/scr_playback.c
+#: components/soknob_ui/soknob/scr_playback.c
 msgid "Als Nächstes: %s"
 msgstr "Up next: %s"
 
-#: components/soknob_ui/scr_playback.c
+#: components/soknob_ui/soknob/scr_playback.c
 msgid "Als Nächstes: %s – %s"
 msgstr "Up next: %s – %s"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "An"
 msgstr "On"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Anheben weckt"
 msgstr "Lift to wake"
 
-#: components/soknob_ui/scr_splink.c
+#: components/soknob_ui/soknob/scr_splink.c
 msgid "Anmeldelink wird geholt …"
 msgstr "Getting sign-in link …"
 
@@ -183,63 +183,63 @@ msgstr "Getting sign-in link …"
 msgid "Anmeldung abgelaufen"
 msgstr "Sign-in expired"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Ansicht in diesem Raum"
 msgstr "View in this room"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Antippen · ↓ Klang"
 msgstr "Tap · ↓ Sound"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Antippen, dann drehen"
 msgstr "Tap, then turn"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Apr."
 msgstr "Apr"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Aug."
 msgstr "Aug"
 
-#: components/soknob_ui/mus_opts.c components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c components/soknob_ui/soknob/sok_opts.c
 msgid "Aus"
 msgstr "Off"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Aus Cover"
 msgstr "From cover"
 
-#: components/soknob_ui/scr_queue.c
+#: components/soknob_ui/soknob/scr_queue.c
 msgid "Aus Warteschlange entfernen"
 msgstr "Remove from queue"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Ausrichtung"
 msgstr "Orientation"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Ausrichtung bleibt"
 msgstr "Orientation unchanged"
 
-#: components/soknob_ui/ui_app.c
+#: components/soknob_ui/core/ui_app.c
 msgid "Ausschalten"
 msgstr "Power off"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Ausschalten (Akku)"
 msgstr "Power off (battery)"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Autodimmen"
 msgstr "Auto dim"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "A–Z"
 msgstr "A–Z"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Bass"
 msgstr "Bass"
 
@@ -247,19 +247,19 @@ msgstr "Bass"
 msgid "Beliebte Playlists"
 msgstr "Featured playlists"
 
-#: components/soknob_ui/ui_debug.c
+#: components/soknob_ui/core/ui_debug.c
 msgid "Bilder/s"
 msgstr "frames/s"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Bitte warten"
 msgstr "Please wait"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Blau"
 msgstr "Blue"
 
-#: components/soknob_ui/scr_opts.c components/soknob_ui/scr_volume.c components/soknob_ui/ui_nav.c
+#: components/soknob_ui/core/scr_opts.c components/soknob_ui/soknob/scr_volume.c components/soknob_ui/soknob/ui_nav.c
 msgid "Boost"
 msgstr "Boost"
 
@@ -267,91 +267,91 @@ msgstr "Boost"
 msgid "Charts"
 msgstr "Charts"
 
-#: components/soknob_ui/scr_splink.c
+#: components/soknob_ui/soknob/scr_splink.c
 msgid "Code: %s"
 msgstr "Code: %s"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Cover"
 msgstr "Cover"
 
-#: components/soknob_ui/scr_playback.c
+#: components/soknob_ui/soknob/scr_playback.c
 msgid "Coveransicht"
 msgstr "Cover view"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Debug"
 msgstr "Debug"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Design"
 msgstr "Design"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Dez."
 msgstr "Dec"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Dezent"
 msgstr "Subtle"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Di."
 msgstr "Tue"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Display aus"
 msgstr "Display off"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Do."
 msgstr "Thu"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Drehen · Tippen beendet"
 msgstr "Turn · tap to finish"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Drehmodus"
 msgstr "Turn mode"
 
-#: components/soknob_ui/ui_nav.c
+#: components/soknob_ui/soknob/ui_nav.c
 msgid "Drehmodus: %s"
 msgstr "Turn mode: %s"
 
-#: components/soknob_ui/scr_opts.c components/soknob_ui/scr_volume.c components/soknob_ui/ui_nav.c
+#: components/soknob_ui/core/scr_opts.c components/soknob_ui/soknob/scr_volume.c components/soknob_ui/soknob/ui_nav.c
 msgid "Dynamisch"
 msgstr "Dynamic"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Einrichtung"
 msgstr "Setup"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Einstellungen"
 msgstr "Settings"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Einzelraum"
 msgstr "Single room"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Erneut tippen löscht alles"
 msgstr "Tap again to erase all"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Events"
 msgstr "Events"
 
-#: components/soknob_ui/mus_opts.c components/soknob_ui/scr_music.c
+#: components/soknob_ui/soknob/scr_music.c components/soknob_ui/soknob/sok_opts.c
 msgid "Favoriten"
 msgstr "Favourites"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Feb."
 msgstr "Feb"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Fehler"
 msgstr "Error"
 
@@ -359,11 +359,11 @@ msgstr "Error"
 msgid "Folge"
 msgstr "Episode"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Fr."
 msgstr "Fri"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Gelb"
 msgstr "Yellow"
 
@@ -371,35 +371,35 @@ msgstr "Yellow"
 msgid "Genres & Stimmungen"
 msgstr "Genres & moods"
 
-#: components/soknob_ui/ui_app.c
+#: components/soknob_ui/core/ui_app.c
 msgid "Gerät"
 msgstr "Device"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Geräte"
 msgstr "Devices"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "gesteuert von %s"
 msgstr "controlled by %s"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Getrennt"
 msgstr "Disconnected"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Glas"
 msgstr "Glass"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Glaseffekt"
 msgstr "Glass effect"
 
-#: components/soknob_ui/scr_status.c
+#: components/soknob_ui/soknob/scr_status.c
 msgid "Gleiches WLAN wie die Lautsprecher?"
 msgstr "Same Wi-Fi as the speakers?"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Groß"
 msgstr "Large"
 
@@ -415,15 +415,15 @@ msgstr "Group updated"
 msgid "Gruppe aufgelöst"
 msgstr "Group ungrouped"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Gruppe bearbeiten"
 msgstr "Edit group"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Gruppe mit "
 msgstr "Grouped with "
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Gruppe nicht erreichbar"
 msgstr "Group unreachable"
 
@@ -431,35 +431,35 @@ msgstr "Group unreachable"
 msgid "Gruppe nicht vollständig geändert"
 msgstr "Group only partly changed"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Grün"
 msgstr "Green"
 
-#: components/soknob_ui/scr_music.c
+#: components/soknob_ui/soknob/scr_music.c
 msgid "Halten für mehr"
 msgstr "Hold for more"
 
-#: components/soknob_ui/scr_wifi.c
+#: components/soknob_ui/core/scr_wifi.c
 msgid "Handy verbunden – Seite öffnet sich"
 msgstr "Phone connected – page opens"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Helligkeit"
 msgstr "Brightness"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Helligkeit (Akku)"
 msgstr "Brightness (battery)"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Helligkeit (USB)"
 msgstr "Brightness (USB)"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Helligkeit Uhr"
 msgstr "Clock brightness"
 
-#: components/soknob_ui/scr_wifi.c
+#: components/soknob_ui/core/scr_wifi.c
 msgid "Hotspot wird geöffnet …"
 msgstr "Opening hotspot …"
 
@@ -467,51 +467,51 @@ msgstr "Opening hotspot …"
 msgid "Höchstlautstärke %d erreicht"
 msgstr "Maximum volume %d reached"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Höhen"
 msgstr "Treble"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Im Schlafmodus"
 msgstr "When asleep"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Im Schlafmodus (Akku)"
 msgstr "When asleep (battery)"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Im Schlafmodus (USB)"
 msgstr "When asleep (USB)"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "In der Gruppe"
 msgstr "In the group"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Jan."
 msgstr "Jan"
 
-#: components/soknob_ui/scr_music.c components/soknob_ui/scr_queue.c
+#: components/soknob_ui/soknob/scr_music.c components/soknob_ui/soknob/scr_queue.c
 msgid "Jetzt spielen"
 msgstr "Play now"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Juli"
 msgstr "Jul"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Juni"
 msgstr "Jun"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Kacheln"
 msgstr "Tiles"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Karussell"
 msgstr "Carousel"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Kein Akku"
 msgstr "No battery"
 
@@ -519,11 +519,11 @@ msgstr "No battery"
 msgid "Kein erreichbarer Raum"
 msgstr "No reachable room"
 
-#: components/soknob_ui/scr_wifi.c
+#: components/soknob_ui/core/scr_wifi.c
 msgid "Keine Adresse vom Router"
 msgstr "No address from router"
 
-#: components/soknob_ui/scr_music.c
+#: components/soknob_ui/soknob/scr_music.c
 msgid "Keine Einträge"
 msgstr "No items"
 
@@ -535,7 +535,7 @@ msgstr "No reachable rooms for volume"
 msgid "Keine Events der Lautsprecher – Firewall? Nutze Abfragen"
 msgstr "No events from the speakers – firewall? Polling instead"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Keine Klangeinstellungen"
 msgstr "No sound settings"
 
@@ -543,31 +543,31 @@ msgstr "No sound settings"
 msgid "Keine Lautsprecher gefunden"
 msgstr "No speakers found"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Keine Räume gefunden"
 msgstr "No rooms found"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Keine Update-Adresse"
 msgstr "No update address"
 
-#: components/soknob_ui/scr_queue.c
+#: components/soknob_ui/soknob/scr_queue.c
 msgid "Keine Warteschlange bei dieser Quelle"
 msgstr "No queue for this source"
 
-#: components/soknob_ui/scr_playback.c
+#: components/soknob_ui/soknob/scr_playback.c
 msgid "Keine Wiedergabe"
 msgstr "Nothing playing"
 
-#: components/soknob_ui/mus_opts.c components/soknob_sonos/sk_sonos_task.c
+#: components/soknob_ui/soknob/sok_opts.c components/soknob_sonos/sk_sonos_task.c
 msgid "Klang"
 msgstr "Sound"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Klassisch"
 msgstr "Classic"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Kräftig"
 msgstr "Strong"
 
@@ -583,23 +583,23 @@ msgstr "Speaker unreachable"
 msgid "Lautsprecher-Fehler %d"
 msgstr "Speaker error %d"
 
-#: components/soknob_ui/scr_volume.c components/soknob_sonos/sk_sonos_task.c
+#: components/soknob_ui/soknob/scr_volume.c components/soknob_sonos/sk_sonos_task.c
 msgid "Lautstärke"
 msgstr "Volume"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Loudness"
 msgstr "Loudness"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Lädt %d %%"
 msgstr "Loading %d %%"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Mai"
 msgstr "May"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Maximallautstärke"
 msgstr "Maximum volume"
 
@@ -615,47 +615,47 @@ msgstr "My playlists"
 msgid "Meine Songs"
 msgstr "My songs"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Mi."
 msgstr "Wed"
 
-#: components/soknob_ui/scr_wifi.c
+#: components/soknob_ui/core/scr_wifi.c
 msgid "Mit dem Handy scannen"
 msgstr "Scan with your phone"
 
-#: components/soknob_ui/scr_splink.c
+#: components/soknob_ui/soknob/scr_splink.c
 msgid "Mit dem Handy scannen, bei Spotify anmelden"
 msgstr "Scan with your phone, sign in to Spotify"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Mo."
 msgstr "Mon"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "März"
 msgstr "Mar"
 
-#: components/soknob_ui/scr_playback.c
+#: components/soknob_ui/soknob/scr_playback.c
 msgid "Nach oben wischen für Musik"
 msgstr "Swipe up for music"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Nach Typ gruppieren"
 msgstr "Group by type"
 
-#: components/soknob_ui/scr_playback.c
+#: components/soknob_ui/soknob/scr_playback.c
 msgid "Nach unten wischen für Räume"
 msgstr "Swipe down for rooms"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Nachtmodus"
 msgstr "Night mode"
 
-#: components/soknob_ui/scr_wifi.c
+#: components/soknob_ui/core/scr_wifi.c
 msgid "Netz nicht gefunden"
 msgstr "Network not found"
 
-#: components/soknob_ui/ui_app.c
+#: components/soknob_ui/core/ui_app.c
 msgid "Neu starten"
 msgstr "Restart"
 
@@ -663,19 +663,19 @@ msgstr "Restart"
 msgid "Neuerscheinungen"
 msgstr "New releases"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Neustart gleich …"
 msgstr "Restarting shortly …"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Neustart …"
 msgstr "Restarting …"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Nicht ausschalten"
 msgstr "Do not switch off"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Nicht erreichbar"
 msgstr "Unreachable"
 
@@ -683,31 +683,31 @@ msgstr "Unreachable"
 msgid "Nicht erreichbare Räume können nicht gruppiert werden"
 msgstr "Unreachable rooms can't be grouped"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Nicht verbunden"
 msgstr "Not connected"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Nicht verfügbar"
 msgstr "Not available"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Nie"
 msgstr "Never"
 
-#: components/soknob_ui/scr_opts.c components/soknob_ui/scr_volume.c components/soknob_ui/ui_nav.c
+#: components/soknob_ui/core/scr_opts.c components/soknob_ui/soknob/scr_volume.c components/soknob_ui/soknob/ui_nav.c
 msgid "Normal"
 msgstr "Normal"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Nov."
 msgstr "Nov"
 
-#: components/soknob_ui/scr_opts.c components/soknob_ui/ui_app.c
+#: components/soknob_ui/core/scr_opts.c components/soknob_ui/core/ui_app.c
 msgid "Nur am Gerät"
 msgstr "Device only"
 
-#: components/soknob_ui/mus_opts.c components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c components/soknob_ui/soknob/sok_opts.c
 msgid "Nur Anzeige"
 msgstr "Display only"
 
@@ -715,27 +715,27 @@ msgstr "Display only"
 msgid "Nur lesen: %s nicht gesendet"
 msgstr "Read-only: %s not sent"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Okt."
 msgstr "Oct"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Orange"
 msgstr "Orange"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Original"
 msgstr "Original"
 
-#: components/soknob_ui/scr_wifi.c
+#: components/soknob_ui/core/scr_wifi.c
 msgid "Passwort falsch?"
 msgstr "Wrong password?"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Pink"
 msgstr "Pink"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Player"
 msgstr "Player"
 
@@ -743,7 +743,7 @@ msgstr "Player"
 msgid "Playlist"
 msgstr "Playlist"
 
-#: components/soknob_ui/scr_music.c
+#: components/soknob_ui/soknob/scr_music.c
 msgid "Playlists"
 msgstr "Playlists"
 
@@ -751,7 +751,7 @@ msgstr "Playlists"
 msgid "Podcast"
 msgstr "Podcast"
 
-#: components/soknob_ui/scr_playback.c
+#: components/soknob_ui/soknob/scr_playback.c
 msgid "Quelle unterstützt kein Überspringen"
 msgstr "Source doesn't support skipping"
 
@@ -759,55 +759,55 @@ msgstr "Source doesn't support skipping"
 msgid "Raum ist gerade nicht verfügbar"
 msgstr "Room is unavailable right now"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Raumdarstellung"
 msgstr "Room display"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Reihenfolge"
 msgstr "Order"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Rot"
 msgstr "Red"
 
-#: components/soknob_ui/scr_wifi.c
+#: components/soknob_ui/core/scr_wifi.c
 msgid "Router antwortet nicht"
 msgstr "Router not responding"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Räume"
 msgstr "Rooms"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Sa."
 msgstr "Sat"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Schieben"
 msgstr "Slide"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Schlafmodus"
 msgstr "Sleep"
 
-#: components/soknob_ui/scr_music.c
+#: components/soknob_ui/soknob/scr_music.c
 msgid "Sender"
 msgstr "Stations"
 
-#: components/soknob_ui/scr_music.c
+#: components/soknob_ui/soknob/scr_music.c
 msgid "Sender lassen sich nicht einreihen"
 msgstr "Stations can't be queued"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Sep."
 msgstr "Sep"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Simulator"
 msgstr "Simulator"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "So."
 msgstr "Sun"
 
@@ -815,15 +815,15 @@ msgstr "Sun"
 msgid "Spielt als Nächstes"
 msgstr "Playing next"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Spielt mit %s"
 msgstr "Playing with %s"
 
-#: components/soknob_ui/mus_app.c components/soknob_ui/scr_music.c components/soknob_ui/scr_queue.c
+#: components/soknob_ui/soknob/scr_music.c components/soknob_ui/soknob/scr_queue.c components/soknob_ui/soknob/sok_app.c
 msgid "Spielt: %s"
 msgstr "Playing: %s"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Spotify"
 msgstr "Spotify"
 
@@ -839,11 +839,11 @@ msgstr "Spotify not signed in"
 msgid "Spotify nicht erreichbar"
 msgstr "Spotify not reachable"
 
-#: components/soknob_ui/scr_splink.c
+#: components/soknob_ui/soknob/scr_splink.c
 msgid "Spotify verbinden"
 msgstr "Connect Spotify"
 
-#: components/soknob_ui/scr_splink.c
+#: components/soknob_ui/soknob/scr_splink.c
 msgid "Spotify verbunden"
 msgstr "Spotify connected"
 
@@ -851,31 +851,31 @@ msgstr "Spotify connected"
 msgid "Spotify-Fehler"
 msgstr "Spotify error"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Sprache"
 msgstr "Language"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Sprachverbesserung"
 msgstr "Speech enhancement"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Stereopaar %s"
 msgstr "Stereo pair %s"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Steuert die Gruppe"
 msgstr "Controls the group"
 
-#: components/soknob_ui/scr_playback.c components/soknob_ui/scr_volume.c components/soknob_sonos/sk_sonos_task.c
+#: components/soknob_ui/soknob/scr_playback.c components/soknob_ui/soknob/scr_volume.c components/soknob_sonos/sk_sonos_task.c
 msgid "Stumm"
 msgstr "Muted"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Subwoofer"
 msgstr "Subwoofer"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Subwoofer-Pegel"
 msgstr "Subwoofer level"
 
@@ -883,71 +883,71 @@ msgstr "Subwoofer level"
 msgid "Suche Lautsprecher …"
 msgstr "Searching for speakers …"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Suche …"
 msgstr "Searching …"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Suchen"
 msgstr "Search"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Surround"
 msgstr "Surround"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Surround-Pegel"
 msgstr "Surround level"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Textgröße"
 msgstr "Text size"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Tippen installiert"
 msgstr "Tap to install"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Tippen richtet ein"
 msgstr "Tap to set up"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Tippen schaltet um"
 msgstr "Tap to toggle"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Tippen sucht"
 msgstr "Tap to search"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Tippen verbindet"
 msgstr "Tap to connect"
 
-#: components/soknob_ui/scr_actions.c
+#: components/soknob_ui/core/scr_actions.c
 msgid "Tippen wählt · Wischen schließt"
 msgstr "Tap selects · swipe closes"
 
-#: components/soknob_ui/scr_music.c
+#: components/soknob_ui/soknob/scr_music.c
 msgid "Tippen zum Öffnen"
 msgstr "Tap to open"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Tippen, dann bestätigen"
 msgstr "Tap, then confirm"
 
-#: components/soknob_ui/scr_volume.c
+#: components/soknob_ui/soknob/scr_volume.c
 msgid "Tippen: Raum wählen"
 msgstr "Tap: choose room"
 
-#: components/soknob_ui/mus_opts.c components/soknob_sonos/sk_smapi.c
+#: components/soknob_ui/soknob/sok_opts.c components/soknob_sonos/sk_smapi.c
 msgid "Titel"
 msgstr "Track"
 
-#: components/soknob_ui/scr_playback.c
+#: components/soknob_ui/soknob/scr_playback.c
 msgid "Titelansicht"
 msgstr "Track view"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Titellisten"
 msgstr "Track lists"
 
@@ -955,11 +955,11 @@ msgstr "Track lists"
 msgid "Titelsprung"
 msgstr "Skip"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Uhr analog"
 msgstr "Analogue clock"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Uhr digital"
 msgstr "Digital clock"
 
@@ -967,27 +967,27 @@ msgstr "Digital clock"
 msgid "Unbekannter Titel"
 msgstr "Unknown track"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Update"
 msgstr "Update"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Update %s verfügbar"
 msgstr "Update %s available"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "USB 1 Uhr"
 msgstr "USB at 1 o'clock"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "USB 10 Uhr"
 msgstr "USB at 10 o'clock"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "USB 4 Uhr"
 msgstr "USB at 4 o'clock"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "USB 7 Uhr"
 msgstr "USB at 7 o'clock"
 
@@ -995,15 +995,15 @@ msgstr "USB at 7 o'clock"
 msgid "Verbinde mit WLAN …"
 msgstr "Connecting to Wi-Fi …"
 
-#: components/soknob_ui/scr_wifi.c
+#: components/soknob_ui/core/scr_wifi.c
 msgid "Verbinde mit „%s“ …"
 msgstr "Connecting to “%s” …"
 
-#: components/soknob_ui/scr_status.c
+#: components/soknob_ui/soknob/scr_status.c
 msgid "Verbinde …"
 msgstr "Connecting …"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Verbindung"
 msgstr "Connection"
 
@@ -1011,15 +1011,15 @@ msgstr "Connection"
 msgid "Verbindung zu den Lautsprechern verloren"
 msgstr "Lost connection to the speakers"
 
-#: components/soknob_ui/mus_opts.c components/soknob_ui/scr_opts.c components/soknob_ui/scr_wifi.c
+#: components/soknob_ui/core/scr_opts.c components/soknob_ui/core/scr_wifi.c components/soknob_ui/soknob/sok_opts.c
 msgid "Verbunden"
 msgstr "Connected"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Version"
 msgstr "Version"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Violett"
 msgstr "Violet"
 
@@ -1027,27 +1027,27 @@ msgstr "Violet"
 msgid "Von dieser Quelle nicht unterstützt"
 msgstr "Not supported by this source"
 
-#: components/soknob_ui/scr_standby.c
+#: components/soknob_ui/core/scr_standby.c
 msgid "Vorschau · Tippen beendet"
 msgstr "Preview · tap to finish"
 
-#: components/soknob_ui/scr_queue.c components/soknob_sonos/sk_sonos_task.c
+#: components/soknob_ui/soknob/scr_queue.c components/soknob_sonos/sk_sonos_task.c
 msgid "Warteschlange"
 msgstr "Queue"
 
-#: components/soknob_ui/scr_queue.c
+#: components/soknob_ui/soknob/scr_queue.c
 msgid "Warteschlange ist leer"
 msgstr "Queue is empty"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Wechsel ↑↓"
 msgstr "Transition ↑↓"
 
-#: components/soknob_ui/scr_music.c
+#: components/soknob_ui/soknob/scr_music.c
 msgid "Weitere"
 msgstr "More"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Werkseinstellungen"
 msgstr "Factory reset"
 
@@ -1059,63 +1059,63 @@ msgstr "Playback"
 msgid "Wiedergabemodus"
 msgstr "Play mode"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Wiederholen"
 msgstr "Repeat"
 
-#: components/soknob_ui/scr_playback.c
+#: components/soknob_ui/soknob/scr_playback.c
 msgid "Wiederholen: Alle"
 msgstr "Repeat: all"
 
-#: components/soknob_ui/scr_playback.c
+#: components/soknob_ui/soknob/scr_playback.c
 msgid "Wiederholen: Titel"
 msgstr "Repeat: track"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Wird entfernt"
 msgstr "Will be removed"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Wird geprüft"
 msgstr "Checking"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Wird hinzugefügt"
 msgstr "Will be added"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "Wirklich?"
 msgstr "Sure?"
 
-#: components/soknob_ui/scr_splink.c
+#: components/soknob_ui/soknob/scr_splink.c
 msgid "Wischen bricht ab"
 msgstr "Swipe to cancel"
 
-#: components/soknob_ui/scr_opts.c
+#: components/soknob_ui/core/scr_opts.c
 msgid "WLAN"
 msgstr "Wi-Fi"
 
-#: components/soknob_ui/scr_wifi.c
+#: components/soknob_ui/core/scr_wifi.c
 msgid "WLAN einrichten"
 msgstr "Set up Wi-Fi"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Zeilen"
 msgstr "Rows"
 
-#: components/soknob_ui/mus_opts.c components/soknob_ui/scr_playback.c
+#: components/soknob_ui/soknob/scr_playback.c components/soknob_ui/soknob/sok_opts.c
 msgid "Zufall"
 msgstr "Shuffle"
 
-#: components/soknob_ui/scr_music.c
+#: components/soknob_ui/soknob/scr_music.c
 msgid "Zuletzt"
 msgstr "Recent"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "Zuletzt gespielt"
 msgstr "Recently played"
 
-#: components/soknob_ui/scr_music.c
+#: components/soknob_ui/soknob/scr_music.c
 msgid "Zur Warteschlange"
 msgstr "Add to queue"
 
@@ -1123,27 +1123,27 @@ msgstr "Add to queue"
 msgid "Zur Warteschlange hinzugefügt"
 msgstr "Added to queue"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Übernehmen (%d Raum)"
 msgstr "Apply (%d room)"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "Übernehmen (%d Räume)"
 msgstr "Apply (%d rooms)"
 
-#: components/soknob_ui/mus_opts.c
+#: components/soknob_ui/soknob/sok_opts.c
 msgid "‹ Warteschlange"
 msgstr "‹ Queue"
 
-#: components/soknob_ui/scr_music.c
+#: components/soknob_ui/soknob/scr_music.c
 msgid "‹ Zurück"
 msgstr "‹ Back"
 
-#: components/soknob_ui/scr_queue.c
+#: components/soknob_ui/soknob/scr_queue.c
 msgid "↓ Zurück"
 msgstr "↓ Back"
 
-#: components/soknob_ui/scr_rooms.c
+#: components/soknob_ui/soknob/scr_rooms.c
 msgid "● Aktiv · "
 msgstr "● Active · "
 

@@ -15,7 +15,7 @@
 firmware/
 ├── components/          plattformunabhängig (Gerät, Simulator, Tests)
 │   ├── soknob_sonos/   Sonos-Kern: HTTP, XML, SOAP, SSDP, GENA-Events, Topologie, Spotify (SMAPI), Sonos-Task
-│   ├── soknob_ui/      Oberfläche mit LVGL: Screens, Gesten, Glas-Design, Cover-Cache, Einstellungen
+│   ├── soknob_ui/      Oberfläche mit LVGL: core/ (Rahmen, Glas, Einstellungen), soknob/ (Screens, Cover)
 │   ├── soknob_setup/   WLAN-Einrichtung (Hotspot, HTTP/DNS-Server, Seite), Update-Logik
 │   ├── soknob_i18n/    Sprachen (gettext-.po-Dateien aus lang/)
 │   └── esp_driver_ppa/  gepatchte Kopie des PPA-Treibers von ESP-IDF

@@ -172,7 +172,7 @@ static void add_page(const char *title, const sk_item_t *const *src, int n, bool
     p->count = n;
     p->items = n > 0 ? take(n) : NULL;
     for (int i = 0; i < n; i++) p->items[i] = src[i];
-    if (sort && mus_cfg.sort == 1 && n > 1) qsort(p->items, (size_t)n, sizeof *p->items, by_title);
+    if (sort && sok_cfg.sort == 1 && n > 1) qsort(p->items, (size_t)n, sizeof *p->items, by_title);
 }
 
 /* weitere Einträge hinten an die zuletzt angelegte Seite hängen (eigens sortiert) */
@@ -183,7 +183,7 @@ static void append_page(const sk_item_t *const *src, int n, bool sort)
     const sk_item_t **more = take(n); /* liegt direkt hinter p->items (take reiht hintereinander) */
     if (!p->items) p->items = more;
     for (int i = 0; i < n; i++) more[i] = src[i];
-    if (sort && mus_cfg.sort == 1 && n > 1) qsort(more, (size_t)n, sizeof *more, by_title);
+    if (sort && sok_cfg.sort == 1 && n > 1) qsort(more, (size_t)n, sizeof *more, by_title);
     p->count += n;
 }
 
@@ -198,7 +198,7 @@ static void favorite_pages(void)
     int nf = favs->n, np = ui.list_loaded[SK_LIST_PLAYLISTS] ? pls->n : 0;
     const sk_item_t **all = malloc((size_t)(nf + np + 1) * sizeof *all);
     if (!all) return;
-    if (mus_cfg.group_by_type) {
+    if (sok_cfg.group_by_type) {
         static const char *const TITLES[] = {N_("Sender"), N_("Playlists"), N_("Weitere")};
         bool any = false;
         for (int type = 0; type < 3; type++) {
@@ -226,28 +226,28 @@ static void build_pages(void)
 {
     const sk_list_t *favs = &ui.lists[SK_LIST_FAVORITES], *pls = &ui.lists[SK_LIST_PLAYLISTS];
     uint32_t v = ui.list_seq[SK_LIST_FAVORITES] * 31u + ui.list_seq[SK_LIST_PLAYLISTS] * 7u +
-                 (uint32_t)mus_cfg.recent.n * 131u + (uint32_t)mus_cfg.sort * 3u + (uint32_t)mus_cfg.group_by_type * 5u +
-                 (uint32_t)mus_cfg.show_recent * 11u + (uint32_t)mus_cfg.show_favorites * 13u + (mus_cfg.recent.n ? (uint32_t)(uintptr_t)mus_cfg.recent.items : 0) +
+                 (uint32_t)sok_cfg.recent.n * 131u + (uint32_t)sok_cfg.sort * 3u + (uint32_t)sok_cfg.group_by_type * 5u +
+                 (uint32_t)sok_cfg.show_recent * 11u + (uint32_t)sok_cfg.show_favorites * 13u + (sok_cfg.recent.n ? (uint32_t)(uintptr_t)sok_cfg.recent.items : 0) +
                  (sp_on() ? 1000003u + s_sp_version * 17u : 0);
     if (v == s_version && s_n_pages) return;
     s_version = v;
-    int need = mus_cfg.recent.n + favs->n + pls->n + s_sp_list.n + 1;
+    int need = sok_cfg.recent.n + favs->n + pls->n + s_sp_list.n + 1;
     if (need > s_buf_cap) {
         s_buf_cap = need * 2;
         s_buf = realloc(s_buf, (size_t)s_buf_cap * sizeof *s_buf);
     }
     take(-1);
     s_n_pages = 0;
-    if (mus_cfg.show_recent && mus_cfg.recent.n) {
-        const sk_item_t **src = malloc((size_t)mus_cfg.recent.n * sizeof *src);
-        for (int i = 0; src && i < mus_cfg.recent.n; i++) src[i] = &mus_cfg.recent.items[i];
-        if (src) add_page(N_("Zuletzt"), src, mus_cfg.recent.n, false);
+    if (sok_cfg.show_recent && sok_cfg.recent.n) {
+        const sk_item_t **src = malloc((size_t)sok_cfg.recent.n * sizeof *src);
+        for (int i = 0; src && i < sok_cfg.recent.n; i++) src[i] = &sok_cfg.recent.items[i];
+        if (src) add_page(N_("Zuletzt"), src, sok_cfg.recent.n, false);
         free(src);
     }
     /* Ebenen von der Wiedergabe aus nach oben: Zuletzt, Favoriten (Sonos-Playlists hinten angehängt;
      * nach Typ gruppiert: Sender, Playlists, Weitere), Spotify. Senkrecht wischen wechselt die Ebene,
      * waagerecht blättert im Karussell (früher: Seiten nebeneinander, Abweichung vom Emulator bis 19.12.) */
-    if (mus_cfg.show_favorites) favorite_pages();
+    if (sok_cfg.show_favorites) favorite_pages();
     if (sp_on()) {
         int n = s_sp_loaded ? s_sp_list.n : -1;
         const sk_item_t **src = n > 0 ? malloc((size_t)n * sizeof *src) : NULL;
@@ -371,7 +371,7 @@ void scr_music_render(uint32_t now, float dt)
     if (p->spotify) {
         if (s_sp_n > 1) v.top_button = TR("‹ Zurück"), v.top_hit = HIT_SP_BACK;
         if (sp_top()->has_container && p->count > 0) v.bottom_button = TR("Alle abspielen"), v.bottom_hit = HIT_SP_ALL;
-        if (mus_cfg.track_style == 0 && sp_song_list()) {
+        if (sok_cfg.track_style == 0 && sp_song_list()) {
             v.playing = playing_of;
             v.tile = NULL; /* Titellisten ohne Cover: viele Vorschaubilder kosteten am Gerät Bildrate */
             scr_list_rows(&v, now, dt);
@@ -435,7 +435,7 @@ static void sp_activate(int sel)
             free(copy);
             return;
         }
-        mus_add_recent(it);
+        sok_add_recent(it);
         char t2[200];
         snprintf(t2, sizeof t2, TR("Spielt: %s"), it->title);
         ui_toast(t2);
@@ -527,6 +527,6 @@ bool scr_music_long_press(int hit)
     static const char *const LABELS[] = {N_("Jetzt spielen"), N_("Als Nächstes spielen"), N_("Zur Warteschlange")};
     static const ui_action_fn FNS[] = {act_play, act_enqueue, act_enqueue};
     static const int ARGS[] = {0, 1, 0};
-    scr_actions_open(it, LABELS, FNS, ARGS, 3);
+    scr_actions_open(it->title, it->subtitle, it->art_url, LABELS, FNS, ARGS, 3);
     return true;
 }

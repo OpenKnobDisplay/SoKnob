@@ -9,7 +9,7 @@
  * wandert die Uhr dabei jedes Mal um ein paar Pixel (Spirale, höchstens SHIFT_MAX).
  * Auf dem Gerät: Zeit aus der RTC (PCF85063) bzw. per SNTP, zwischen den Minuten Light-Sleep.
  */
-#include "ui_priv.h"
+#include "ui_core.h"
 
 #include <math.h>
 #include <stdio.h>

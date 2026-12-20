@@ -24,9 +24,9 @@ add_subdirectory(../components/soknob_sonos "${CMAKE_BINARY_DIR}/soknob_sonos")
 add_subdirectory(../components/soknob_setup "${CMAKE_BINARY_DIR}/soknob_setup")
 
 # Bildrechnung der Oberfläche (ohne LVGL)
-add_library(soknob_imgproc STATIC ../components/soknob_ui/ui_imgproc.c ../components/soknob_ui/ui_glassproc.c
-            ../components/soknob_ui/ui_cube.c ../components/soknob_ui/ui_devart.c)
-target_include_directories(soknob_imgproc PUBLIC ../components/soknob_ui/include)
+add_library(soknob_imgproc STATIC ../components/soknob_ui/core/ui_imgproc.c ../components/soknob_ui/core/ui_glassproc.c
+            ../components/soknob_ui/core/ui_cube.c ../components/soknob_ui/soknob/ui_devart.c)
+target_include_directories(soknob_imgproc PUBLIC ../components/soknob_ui/core/include ../components/soknob_ui/soknob/include)
 
 enable_testing()
 foreach(name test_xml test_topology test_track test_items test_gena test_smapi)
@@ -74,21 +74,21 @@ target_compile_options(test_update PRIVATE -Wall -Wextra)
 add_test(NAME test_update COMMAND test_update)
 
 # Akkuanzeige: Sichtbarkeit, Füllstand, Warnung (ohne LVGL)
-add_executable(test_battery test_battery.c ../components/soknob_ui/ui_battery.c)
-target_include_directories(test_battery PRIVATE ../components/soknob_ui/include)
+add_executable(test_battery test_battery.c ../components/soknob_ui/core/ui_battery.c)
+target_include_directories(test_battery PRIVATE ../components/soknob_ui/core/include)
 target_compile_options(test_battery PRIVATE -Wall -Wextra)
 add_test(NAME test_battery COMMAND test_battery)
 
 # Wischgesten: Geschwindigkeit und Weiterlaufen beim Loslassen (ohne LVGL)
-add_executable(test_gesture test_gesture.c ../components/soknob_ui/ui_gesture.c)
-target_include_directories(test_gesture PRIVATE ../components/soknob_ui/include)
+add_executable(test_gesture test_gesture.c ../components/soknob_ui/core/ui_gesture.c)
+target_include_directories(test_gesture PRIVATE ../components/soknob_ui/core/include)
 target_link_libraries(test_gesture PRIVATE m)
 target_compile_options(test_gesture PRIVATE -Wall -Wextra)
 add_test(NAME test_gesture COMMAND test_gesture)
 
 # Knopf am Gehäuse: kurz, halten (ohne LVGL)
-add_executable(test_button test_button.c ../components/soknob_ui/ui_button.c)
-target_include_directories(test_button PRIVATE ../components/soknob_ui/include)
+add_executable(test_button test_button.c ../components/soknob_ui/core/ui_button.c)
+target_include_directories(test_button PRIVATE ../components/soknob_ui/core/include)
 target_compile_options(test_button PRIVATE -Wall -Wextra)
 add_test(NAME test_button COMMAND test_button)
 

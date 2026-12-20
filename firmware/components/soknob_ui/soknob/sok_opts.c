@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * mus_opts.c – Wertelisten der Musik-App (screens/opts.py): Einstellungsseite, Player, Klang.
+ * sok_opts.c – Wertelisten der App SoKnob (screens/opts.py): Einstellungsseite, Player, Klang.
  *
  * Die Einstellungsseite zeigt die Geräte-Einstellungen des Rahmens (ui_device_opts) und fügt die der
- * Musik-App an festen Stellen ein (MUS_SETTINGS: jeweils vor einem Geräte-Eintrag). Werte lesen und setzen
+ * App SoKnob an festen Stellen ein (MUS_SETTINGS: jeweils vor einem Geräte-Eintrag). Werte lesen und setzen
  * die Einträge selbst (Zeiger bzw. Rückrufe im ui_opt_t); die Darstellung übernimmt scr_opts.c.
  */
 #include "ui_priv.h"
@@ -15,7 +15,7 @@
 
 #define CHOICE(v, l) OPT_CHOICE, 0, 0, 1, v, l, (int)(sizeof v / sizeof v[0])
 
-/* Kennungen der Musik-Einträge: ab 200, damit sie sich nicht mit denen des Rahmens überschneiden */
+/* Kennungen der SoKnob-Einträge: ab 200, damit sie sich nicht mit denen des Rahmens überschneiden */
 enum {
     M_MAX_VOLUME = 200, M_VIEW, M_ROOM_ART, M_SORT, M_GROUP_TYPE, M_SHOW_RECENT, M_SHOW_FAVS, M_TRACK_STYLE,
     M_SPOTIFY, M_LINK, M_SHUFFLE, M_REPEAT,
@@ -38,19 +38,19 @@ static const char *const SP_L[] = {N_("Wird geprüft"), N_("Nicht verfügbar"), 
 
 static void set_max_volume(int v)
 {
-    mus_cfg.max_volume = v;
+    sok_cfg.max_volume = v;
     sk_sonos_set_max_volume(v);
     ui_settings_save();
 }
 
 static int get_view(void)
 {
-    return mus_text_view(ui.st.room_uuid);
+    return sok_text_view(ui.st.room_uuid);
 }
 
 static void set_view(int v)
 {
-    mus_set_text_view(ui.st.room_uuid, v != 0);
+    sok_set_text_view(ui.st.room_uuid, v != 0);
 }
 
 static int get_link(void)
@@ -95,24 +95,24 @@ static void set_repeat(int v)
 
 /* ------------------------------------------------------------------ Einstellungsseite */
 
-/* Musik-Einträge und der Geräte-Eintrag, vor dem sie stehen (wie bisher in der gemeinsamen Liste) */
+/* SoKnob-Einträge und der Geräte-Eintrag, vor dem sie stehen (wie bisher in der gemeinsamen Liste) */
 typedef struct {
     int before;
     ui_opt_t opt;
-} mus_setting_t;
+} sok_setting_t;
 
-static const mus_setting_t MUS_SETTINGS[] = {
+static const sok_setting_t MUS_SETTINGS[] = {
     {O_DIM, {M_MAX_VOLUME, N_("Maximallautstärke"), OPT_RANGE, 20, 100, 5, NULL, NULL, 0, NULL,
-             .val = &mus_cfg.max_volume, .set = set_max_volume}}, /* .val zum Lesen, .set gibt die Grenze weiter */
+             .val = &sok_cfg.max_volume, .set = set_max_volume}}, /* .val zum Lesen, .set gibt die Grenze weiter */
     {O_TRANSITION, {M_VIEW, N_("Ansicht in diesem Raum"), CHOICE(TWO_V, VIEW_L), NULL, .get = get_view, .set = set_view}},
-    {O_WIFI, {M_ROOM_ART, N_("Raumdarstellung"), CHOICE(TWO_V, ROOMART_L), NULL, .val = &mus_cfg.room_art}},
-    {O_WIFI, {M_SORT, N_("Reihenfolge"), CHOICE(TWO_V, SORT_L), NULL, .val = &mus_cfg.sort}},
+    {O_WIFI, {M_ROOM_ART, N_("Raumdarstellung"), CHOICE(TWO_V, ROOMART_L), NULL, .val = &sok_cfg.room_art}},
+    {O_WIFI, {M_SORT, N_("Reihenfolge"), CHOICE(TWO_V, SORT_L), NULL, .val = &sok_cfg.sort}},
     {O_WIFI, {M_GROUP_TYPE, N_("Nach Typ gruppieren"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL,
-              .val = &mus_cfg.group_by_type}},
+              .val = &sok_cfg.group_by_type}},
     {O_WIFI, {M_SHOW_RECENT, N_("Zuletzt gespielt"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL,
-              .val = &mus_cfg.show_recent}},
-    {O_WIFI, {M_SHOW_FAVS, N_("Favoriten"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL, .val = &mus_cfg.show_favorites}},
-    {O_WIFI, {M_TRACK_STYLE, N_("Titellisten"), CHOICE(TWO_V, STYLE_L), NULL, .val = &mus_cfg.track_style}},
+              .val = &sok_cfg.show_recent}},
+    {O_WIFI, {M_SHOW_FAVS, N_("Favoriten"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL, .val = &sok_cfg.show_favorites}},
+    {O_WIFI, {M_TRACK_STYLE, N_("Titellisten"), CHOICE(TWO_V, STYLE_L), NULL, .val = &sok_cfg.track_style}},
     {O_WIFI, {M_SPOTIFY, N_("Spotify"), OPT_ACTION, 0, 0, 1, SP_V, SP_L, (int)(sizeof SP_V / sizeof SP_V[0]), NULL,
               .get = get_spotify, .tap = tap_spotify, .hint = hint_spotify}},
     {O_DEBUG, {M_LINK, N_("Verbindung"), OPT_INFO, 0, 0, 1, LINK_V, LINK_L, (int)(sizeof LINK_V / sizeof LINK_V[0]),
@@ -169,7 +169,7 @@ void scr_settings_turn(int n)
 }
 
 /* Wertelisten ausblenden; die Spotify-Anmeldung endet, sobald die Einstellungsseite verlassen wird */
-void mus_opts_hide(void)
+void sok_opts_hide(void)
 {
     scr_opts_hide();
     if (scr_splink_active() && ui_nav_screen() != SCR_SETTINGS) scr_splink_cancel(); /* Seite verlassen */

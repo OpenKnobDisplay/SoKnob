@@ -5,7 +5,7 @@
  * scr_opts.c – Wertelisten (screens/opts.py) und die Einstellungen des Geräts.
  *
  * Die Darstellung ist für alle Module gleich; ein Modul bringt eigene Einträge über Zeiger und Rückrufe im
- * ui_opt_t mit (Musik: mus_opts.c). Die Geräte-Einstellungen (Helligkeit, Standby, Sprache, WLAN, Update …)
+ * ui_opt_t mit (Musik: sok_opts.c). Die Geräte-Einstellungen (Helligkeit, Standby, Sprache, WLAN, Update …)
  * stehen hier, ein Modul fügt sie mit ui_device_opts() in seine Einstellungsseite ein.
  *
  * Der gewählte Wert steht groß in der Mitte (Name, Wert, Regler/Schalter/Punkte), die Nachbarn
@@ -14,7 +14,7 @@
  */
 #include "sk_setup.h"
 #include "ui_battery.h"
-#include "ui_priv.h"
+#include "ui_core.h"
 #include "ui_module.h"
 
 #include <math.h>
@@ -34,6 +34,7 @@ static lv_obj_t *s_edit_arc[2];                             /* grüne Bögen bei
 static lv_obj_t *s_rows[ROW_POOL];
 static lv_obj_t *s_pos[MAX_DOTS];                           /* Positionspunkte am Rand */
 static void (*s_hide_others)(void); /* andere Ansichten im selben Behälter ausblenden (Modul) */
+static ui_header_t *s_header;       /* gemeinsame Kopfzeile des Behälters (Modul) */
 
 /* ------------------------------------------------------------------ Werte lesen und setzen */
 
@@ -463,6 +464,11 @@ void scr_opts_set_hide_others(void (*fn)(void))
     s_hide_others = fn;
 }
 
+void scr_opts_set_header(ui_header_t *h)
+{
+    s_header = h;
+}
+
 void scr_opts_hide(void)
 {
     lv_obj_set_hidden(s_root, true);
@@ -509,7 +515,7 @@ void scr_opts_render(const char *title, const char *subtitle, const char *key, c
     (void)dt;
     if (s_hide_others) s_hide_others();
     ui_vis(s_root, false);
-    ui_header_set(ui_menu_header(), title, subtitle, pages, page);
+    if (s_header) ui_header_set(s_header, title, subtitle, pages, page);
     ui_vis(s_spinner, n >= 0);
     ui_vis(s_empty, n != 0);
     ui_vis(s_hint, n <= 0);

@@ -42,5 +42,8 @@ void ui_frames_tick(uint64_t t0);
 /** lv_snapshot_take mit Zeitmessung (für Übergänge der Oberfläche). */
 lv_draw_buf_t *ui_snapshot(lv_obj_t *obj, lv_color_format_t cf);
 
+/** Arbeitszeit eines Hintergrund-Threads in jeder Ausgabe mitnennen (z. B. „Cover-Thread“, ms seit Start). */
+void ui_frames_set_worker(const char *name, uint32_t (*ms)(void));
+
 /** Messabschnitt abschließen und ausgeben (printf), dann neu beginnen. name = Name des Abschnitts. */
 void ui_frames_section(const char *name);

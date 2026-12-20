@@ -5,7 +5,7 @@
  * ui_widgets.c – wiederkehrende Bausteine der Menü-Screens (ui_kit.py im Emulator):
  * Kopfzeile mit Seitenpunkten, Pillenknopf, Vorschau-Kachel mit Platzhalter, Ladeanzeige.
  */
-#include "ui_priv.h"
+#include "ui_core.h"
 #include "lvgl_private.h" /* Lauftext: aktueller Versatz des Labels */
 
 #include <ctype.h>
@@ -191,7 +191,7 @@ void ui_header_set(ui_header_t *h, const char *title, const char *subtitle, int 
         if (!on) continue;
         int32_t x = UI_R + (int32_t)((i - (pages - 1) / 2.0f) * 16);
         lv_obj_set_pos(h->dots[i], x - 3, y - 3);
-        ui_bg(h->dots[i], i == page ? ui.accent : lv_color_make(70, 70, 76));
+        ui_bg(h->dots[i], i == page ? ui_accent() : lv_color_make(70, 70, 76));
     }
 }
 
@@ -240,7 +240,7 @@ void ui_pill_set(lv_obj_t *pill, const char *text, int32_t cx, int32_t cy)
     if (lv_obj_get_style_bg_opa(pill, 0) != bg) lv_obj_set_style_bg_opa(pill, bg, 0);
     if (glass) {
         ui_glass_style_t st;
-        ui_glass_style(&st, UI_GLASS_BUTTON_DARK, ui.accent, UI_GLASS_BUTTON_TINT);
+        ui_glass_style(&st, UI_GLASS_BUTTON_DARK, ui_accent(), UI_GLASS_BUTTON_TINT);
         pd->glass.ox = cx - w / 2;
         pd->glass.oy = cy - h / 2;
         ui_glass_place(&pd->glass, cx - w / 2, cy - h / 2, w, h, h / 2, &st, 1);
@@ -318,12 +318,22 @@ void ui_tile_create(ui_tile_t *t, lv_obj_t *parent)
     lv_obj_move_foreground(t->initials); /* Initialen über dem Platzhalterbild */
 }
 
+static const lv_image_dsc_t *(*s_tile_image)(const char *url);
+static const lv_image_dsc_t *(*s_tile_placeholder)(const char *seed);
+
+void ui_tile_set_loader(const lv_image_dsc_t *(*image)(const char *url),
+                        const lv_image_dsc_t *(*placeholder)(const char *seed))
+{
+    s_tile_image = image;
+    s_tile_placeholder = placeholder;
+}
+
 void ui_tile_set(ui_tile_t *t, const char *url, const char *name)
 {
-    const lv_image_dsc_t *d = ui_thumb(url);
+    const lv_image_dsc_t *d = s_tile_image ? s_tile_image(url) : NULL;
     bool ph = false;
-    if (!d) { /* kein Cover: Verlauf als vorgerechnetes Bild mit Raster (ohne Farbstufen) */
-        d = ui_thumb_placeholder(name);
+    if (!d && s_tile_placeholder) { /* kein Cover: Verlauf als vorgerechnetes Bild mit Raster (ohne Farbstufen) */
+        d = s_tile_placeholder(name);
         ph = d != NULL;
     }
     if (d != t->src) {

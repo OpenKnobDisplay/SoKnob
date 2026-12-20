@@ -7,7 +7,7 @@
  * Gezeichnet im LV_EVENT_DRAW_MAIN des Objekts mit Dreiecken und abgerundeten Rechtecken. Das ist
  * schärfer als ein Schriftsymbol, skaliert beliebig und kostet auf dem Gerät nur wenige Füllungen.
  */
-#include "ui_priv.h"
+#include "ui_core.h"
 
 typedef struct {
     ui_icon_t icon;

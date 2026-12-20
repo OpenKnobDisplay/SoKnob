@@ -9,7 +9,7 @@ firmware/
 ├── components/
 │   ├── soknob_i18n/    Sprachauswahl: liest die Sprachdateien aus lang/
 │   ├── soknob_sonos/   Sonos-Kern: HTTP, XML, SOAP, SSDP, Topologie, Titel, Sonos-Task
-│   └── soknob_ui/      Oberfläche: Theme, Schriften, Cover, Screens
+│   └── soknob_ui/      Oberfläche: core/ (Kern, Bausteine, Glas) und soknob/ (die App)
 ├── lang/                Sprachdateien (gettext .po), siehe lang/README.md
 ├── sim/                 PC-Simulator: SDL-Fenster, Maus = Touch, Mausrad = Drehring
 ├── test/                Host-Tests (Parser, Bildrechnung; laufen am PC, ohne Netz)
@@ -84,7 +84,7 @@ firmware/sim/build/soknob_sim --settings /tmp/test.ini \
 
 Schritte: `wait MS`, `tap X Y`, `long X Y` (langes Drücken), `hold` (3 s halten → Standby), `button` bzw. `button hold` (Gehäusetaste kurz bzw. gehalten), `turn N`,
 `key up|down|left|right|enter|back|play|mute|view|rotation`, `press X Y`/`move X Y`/`release` (Finger),
-`shot DATEI.png`, `echo NAME`, `quit`. Die Abläufe stecken in `components/soknob_ui/ui_script.c` und
+`shot DATEI.png`, `echo NAME`, `quit`. Die Abläufe stecken in `components/soknob_ui/core/ui_script.c` und
 laufen auf dem Gerät genauso (siehe „Bildzeiten messen“).
 
 ### Bildzeiten messen (Simulator und Gerät)
@@ -307,21 +307,54 @@ HTTPS-GET: am PC über libcurl, auf dem Gerät über `esp_http_client` mit dem Z
 
 ## Oberfläche (`soknob_ui`)
 
+Die Oberfläche besteht aus zwei Teilen:
+
+- **`core/`** ist der Kern (später das eigene Repo KnobCore): Rahmen, Einstellungsspeicher, Bausteine,
+  Glas-Design, Wertelisten, Mehr-Menü, Standby und WLAN-Einrichtung. Er kennt keine App, kein Sonos und
+  keine Cover.
+- **`soknob/`** ist die App SoKnob. Sie hängt sich als Modul in den Kern (`ui_module.h`): eine Tabelle von
+  Funktionen für Aufbau, Takt, Drehring, Schlafen und Wecken. Die Firmware und der Simulator geben sie in
+  `ui_config_t.module` an (`sok_module()`).
+
+Was der Kern vom Inhalt braucht, holt er über Haken, die das Modul beim Start setzt: den Glas-Hintergrund
+(`ui_glass_set_source`, bei SoKnob das angezeigte Cover, sonst ein Verlauf in der Akzentfarbe), Bilder für
+Kacheln (`ui_tile_set_loader`), die Kopfzeile der Wertelisten (`scr_opts_set_header`) und die Akzentfarbe.
+Eigene Einstellungen meldet ein Modul als Abschnitt an (`ui_settings_register`); die Datei bleibt ein Text.
+
+Der Simulator baut den Kern als eigene Bibliothek, die die Header von SoKnob und vom Sonos-Kern nicht sieht.
+Greift der Kern doch darauf zu, bricht der Bau ab. Ein Rahmenprogramm mit mehreren Apps (HomeKnob) kann so
+später denselben Kern mit eigenen Modulen nutzen.
+
+**Kern (`core/`)**
+
 | Datei | Inhalt | Emulator |
 |---|---|---|
-| `ui_app.c` | Takt (16 ms), Zustand/Cover abholen, Drehring, Hinweise | `class App` |
+| `ui_app.c` | Rahmen: Takt (16 ms), Helligkeit, Dimmen, Standby, Akku, Hinweise, Gehäusetaste; ruft das Modul auf | `class App` |
 | `ui_theme.c` | Farben, Zeiten, Schriften, Kreisbreite | `ui_kit.py`, `screens/common.py` |
-| `ui_cover.c` | Cover-Lade-Thread, Zwischenspeicher für 6 Cover, Nachbartitel vorladen; rechnet je Titel einmal Titelansicht-Hintergrund, Frost, Menühintergrund und die Glas-Coveransicht | `ImageStore`, Cover-Vorladen in `backend.py` |
-| `ui_cover_decode_sw.c` | JPEG (TJpgDec) und PNG (lodepng) in Software; LVGLs TJpgDec liefert B, G, R, wird hier getauscht | Pillow |
 | `ui_imgproc.c` | mittiger Zuschnitt, Skalieren, Weichzeichnen, Sättigung, RGB565 mit Raster, Akzentfarbe (ohne LVGL, getestet) | `vivid_color()`, PIL |
 | `ui_glassproc.c` | Glas-Rechenkern: Glaskörper mit Brechung, Spiegelung, Glanzkante; Stellschrauben oben in `ui_glassproc.h` (ohne LVGL, getestet) | `ui_glass.py` |
 | `ui_cube.c` | 3D-Würfel für senkrechte Wechsel: spaltenweise Perspektive in Festkomma, ohne 3D-Pipeline (ohne LVGL, getestet) | `cube.py` |
-| `ui_fly.c` | fliegendes Cover beim Abspielen aus der Musikauswahl | `screens/motion.py` |
 | `ui_glass.c` | Glasflächen als LVGL-Bild, neu gerechnet nur bei neuem Hintergrund, Größe oder Stil | `screens/design.py` |
 | `ui_icons.c` | Play/Pause/Zurück/Weiter als Vektoren | `ui_kit.py` Icons |
-| `ui_nav.c` | Gesten (Tippen, Wischen, langes Drücken, Halten), Navigation, Übergänge, Listenfedern | `emulator.py` Eingaben, `cube.py` |
-| `ui_settings.c` | Einstellungen als Textdatei `key=value`, „Zuletzt“, Ansicht je Raum | `settings.py` |
+| `ui_settings.c` | Einstellungen als Textdatei `key=value`, mit Abschnitten je Modul | `settings.py` |
 | `ui_widgets.c` | Bausteine: Kopfzeile, Knopf, Kachel mit Initialen, Ladekreis | `ui_kit.py` |
+| `scr_opts.c` | Wertelisten und Geräte-Einstellungen | `screens/opts.py` |
+| `scr_actions.c` | Mehr-Menü nach langem Drücken | `screens/actions.py` |
+| `scr_standby.c` | Standby-Uhr analog/digital mit Pixelversatz | `screens/standby.py` |
+| `ui_lists.c` | Trefferkreise, Listen mit Feder, Easing, verzögertes Ausblenden | `screens/common.py` |
+| `scr_wifi.c` | WLAN-Einrichtung über dem Inhalt | – |
+
+**App SoKnob (`soknob/`)**
+
+| Datei | Inhalt | Emulator |
+|---|---|---|
+| `sok_app.c` | das Modul: Zustand vom Sonos-Task, Befehle, Glas-Hintergrund und Kachelbilder für den Kern | `class App` (Musikteil) |
+| `sok_settings.c` | eigene Einstellungen: Raum, Sortierung, „Zuletzt“, Ansicht je Raum | `settings.py` |
+| `sok_opts.c` | SoKnob-Einträge der Einstellungen, Player (Zufall, Wiederholen), Klang | `screens/opts.py`, `sound.py` |
+| `ui_cover.c` | Cover-Lade-Thread, Zwischenspeicher für 6 Cover, Nachbartitel vorladen; rechnet je Titel einmal Titelansicht-Hintergrund, Frost, Menühintergrund und die Glas-Coveransicht | `ImageStore`, Cover-Vorladen in `backend.py` |
+| `ui_cover_decode_sw.c` | JPEG (TJpgDec) und PNG (lodepng) in Software; LVGLs TJpgDec liefert B, G, R, wird hier getauscht | Pillow |
+| `ui_fly.c` | fliegendes Cover beim Abspielen aus der Musikauswahl | `screens/motion.py` |
+| `ui_nav.c` | Gesten (Tippen, Wischen, langes Drücken, Halten), Navigation, Übergänge | `emulator.py` Eingaben, `cube.py` |
 | `ui_thumbs.c` | Vorschaubilder für Listen (172 px, 96 im Speicher, Laden im Cover-Thread) | `ImageStore` |
 | `ui_devart.c` | Gezeichnete Lautsprecher der Raumkacheln (Raumdarstellung „Geräte“), ohne LVGL | `device_art.py` |
 | `scr_status.c` | Startbild mit Suche, Fehlermeldung | Splash |
@@ -331,9 +364,6 @@ HTTPS-GET: am PC über libcurl, auf dem Gerät über `esp_http_client` mit dem Z
 | `scr_music.c` | Musik: Ebenen Zuletzt, Favoriten samt Playlists (bzw. nach Typ), Spotify | `screens/music.py` |
 | `scr_queue.c` | Warteschlange (am Gerät ohne Cover: Vorschaubilder kosteten Bildrate, das Display flackerte) | `screens/playqueue.py` |
 | `scr_rooms.c` | Räume und Gruppe bearbeiten | `screens/rooms.py` |
-| `scr_opts.c` | Einstellungen, Player (Zufall, Wiederholen), Klang | `screens/opts.py`, `sound.py` |
-| `scr_actions.c` | Mehr-Menü nach langem Drücken | `screens/actions.py` |
-| `scr_standby.c` | Standby-Uhr analog/digital mit Pixelversatz | `screens/standby.py` |
 
 ### Bedienung
 
@@ -591,7 +621,7 @@ Ladestand) steht oben in der Mitte über dem Raumnamen, aber nur im Akkubetrieb 
 USB). Ab 15 % wird die Füllung rot, bei 10 % kommt einmal der Hinweis „Akku fast leer“ (erneut erst,
 wenn der Akku über 15 % lag oder USB dran war). Im Standby ist das Symbol aus (Einbrennen).
 
-- `components/soknob_ui/ui_battery.c`: was gezeigt wird (ohne LVGL, Host-Test `test_battery`);
+- `components/soknob_ui/core/ui_battery.c`: was gezeigt wird (ohne LVGL, Host-Test `test_battery`);
   gezeichnet und alle 5 s abgefragt in `ui_app.c` über `ui_config_t.battery`.
 - `main/sk_power.c`: liest den Power-Chip AXP2101 (I2C 0x34, Bus des Touch mitbenutzt). Register wie
   in der Werks-Firmware: 0x00 (USB, Akku erkannt), 0x01 (lädt), 0xA4 (Ladestand in %). Der Ladestand

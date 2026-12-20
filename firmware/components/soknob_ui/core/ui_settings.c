@@ -5,7 +5,7 @@
  * ui_settings.c – Einstellungsspeicher des Rahmens (settings.py im Emulator).
  *
  * Alle Module teilen sich einen Text; jedes meldet seinen Abschnitt an (ui_settings_register): Zahlen als
- * Tabelle, alles andere über eigene Lese- und Schreibfunktionen. Die Musik-App steht in mus_settings.c.
+ * Tabelle, alles andere über eigene Lese- und Schreibfunktionen. Die App SoKnob steht in sok_settings.c.
  *
  * Format: eine Zeile pro Wert, „schlüssel=wert“. Unbekannte Schlüssel werden ignoriert, fehlende
  * behalten ihren Standardwert – so bleiben alte Dateien nach Updates lesbar.
@@ -19,7 +19,7 @@
  * (ui_config_t.settings_read/settings_write, main/sk_settings.c). Gespeichert wird gebündelt erst
  * SAVE_DELAY_MS nach der letzten Änderung: Drehen an einem Wert schreibt so nicht bei jeder Raste.
  */
-#include "ui_priv.h"
+#include "ui_core.h"
 
 #include <stdarg.h>
 #include <stdio.h>

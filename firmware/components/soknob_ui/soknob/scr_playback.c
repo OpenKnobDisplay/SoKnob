@@ -168,7 +168,7 @@ static bool playing(void)
 
 static bool text_view(void)
 {
-    return mus_text_view(ui.st.room_uuid);
+    return sok_text_view(ui.st.room_uuid);
 }
 
 static ui_cover_t *cover(const char *url)
@@ -644,7 +644,7 @@ void scr_playback_toggle_view(void)
 {
     bool tv = !text_view();
     fade_from_current();
-    mus_set_text_view(ui.st.room_uuid, tv);
+    sok_set_text_view(ui.st.room_uuid, tv);
     ui_toast(tv ? TR("Titelansicht") : TR("Coveransicht"));
 }
 

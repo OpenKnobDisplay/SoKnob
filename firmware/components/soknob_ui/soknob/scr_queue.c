@@ -114,6 +114,7 @@ bool scr_queue_long_press(int hit)
     static const char *const LABELS[] = {N_("Jetzt spielen"), N_("Aus Warteschlange entfernen")};
     const ui_action_fn fns[] = {act_jump, act_remove};
     const int args[] = {i, i};
-    scr_actions_open(&items()->items[i], LABELS, fns, args, 2);
+    const sk_item_t *it = &items()->items[i];
+    scr_actions_open(it->title, it->subtitle, it->art_url, LABELS, fns, args, 2);
     return true;
 }

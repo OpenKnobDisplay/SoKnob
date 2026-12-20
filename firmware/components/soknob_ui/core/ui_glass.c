@@ -12,7 +12,7 @@
  * Hintergrund des Glases ist der „Frost“ des angezeigten Covers; ohne Cover ein weicher Verlauf in
  * der Akzentfarbe (gradient_frost im Emulator).
  */
-#include "ui_priv.h"
+#include "ui_core.h"
 #include "ui_glassproc.h"
 
 #include <stdlib.h>
@@ -27,14 +27,20 @@ bool ui_glass_on(void)
     return ui_cfg.design == 1;
 }
 
+static const ui_glass_source_t *s_src; /* Hintergrund vom Modul (Musik: Cover); NULL = Verlauf */
+
+void ui_glass_set_source(const ui_glass_source_t *src)
+{
+    s_src = src;
+}
+
 /* Hintergrund aller Glasflächen; merkt sich, wann er sich ändert */
 static const uint8_t *source(void)
 {
-    ui_cover_t *c = ui.shown_art && ui.shown_art[0] ? ui_cover_get(ui.shown_art) : NULL;
-    const uint8_t *src = c && c->has_extras ? c->frost : NULL;
+    const uint8_t *src = s_src && s_src->frost ? s_src->frost() : NULL;
     if (!src) {
-        uint8_t col[3] = {(uint8_t)(ui.accent.red / 16 * 16), (uint8_t)(ui.accent.green / 16 * 16),
-                          (uint8_t)(ui.accent.blue / 16 * 16)};
+        lv_color_t acc = ui_accent();
+        uint8_t col[3] = {(uint8_t)(acc.red / 16 * 16), (uint8_t)(acc.green / 16 * 16), (uint8_t)(acc.blue / 16 * 16)};
         int fs = UI_GLASS_FROST_SIZE(UI_D);
         if (!s_gradient) s_gradient = malloc((size_t)fs * fs * 3);
         if (!s_gradient) return NULL;
@@ -54,15 +60,14 @@ static const uint8_t *source(void)
 
 const lv_image_dsc_t *ui_glass_backdrop(void)
 {
-    ui_cover_t *c = ui.shown_art && ui.shown_art[0] ? ui_cover_get(ui.shown_art) : NULL;
-    return c && c->has_extras ? &c->backdrop : NULL;
+    return s_src && s_src->backdrop ? s_src->backdrop() : NULL;
 }
 
 lv_color_t ui_glass_tone(void)
 {
     if (!ui_glass_on()) return UI_COL_PANEL;
     const lv_image_dsc_t *b = ui_glass_backdrop();
-    if (!b) return ui_mix(ui.accent, UI_COL_BLACK, 0.3f);
+    if (!b) return ui_mix(ui_accent(), UI_COL_BLACK, 0.3f);
     /* mittlere Farbe des Menühintergrunds (grob abgetastet) */
     const uint16_t *px = (const uint16_t *)b->data;
     unsigned long r = 0, g = 0, bl = 0, n = 0;

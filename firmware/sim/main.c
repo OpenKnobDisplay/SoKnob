@@ -16,6 +16,7 @@
 #endif
 #include "lvgl.h"
 #include "ui.h"
+#include "sok_app.h"
 #include "ui_theme.h"
 #include "ui_script.h"
 #include "sk_http.h"
@@ -358,7 +359,7 @@ int main(int argc, char **argv)
         snprintf(settings_buf, sizeof settings_buf, "%s/settings.ini", dir);
         settings = settings_buf;
     }
-    ui_config_t cfg = {.font_dir = SOKNOB_FONT_DIR, .settings_path = settings};
+    ui_config_t cfg = {.font_dir = SOKNOB_FONT_DIR, .settings_path = settings, .module = sok_module(), .product = "SoKnob"};
     if (demo) { /* nur lesen: Demo-Einstellungen, --settings DATEI ergänzt sie (z. B. design=0) */
         cfg.settings_path = NULL;
         cfg.settings_read = sim_demo_settings_read;

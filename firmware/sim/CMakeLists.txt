@@ -58,10 +58,23 @@ endif()
 add_subdirectory("${FW_DIR}/components/soknob_sonos" "${CMAKE_BINARY_DIR}/soknob_sonos")
 add_subdirectory("${FW_DIR}/components/soknob_setup" "${CMAKE_BINARY_DIR}/soknob_setup")
 
-file(GLOB UI_SRC "${FW_DIR}/components/soknob_ui/*.c")
-add_library(soknob_ui STATIC ${UI_SRC})
-target_include_directories(soknob_ui PUBLIC "${FW_DIR}/components/soknob_ui/include")
-target_link_libraries(soknob_ui PUBLIC lvgl soknob_sonos soknob_setup)
+# Kern der Oberfläche (künftig KnobCore): eigene Bibliothek ohne Sonos. Er sieht nur seine eigenen Header,
+# LVGL und die Schnittstellen von Sprachen und WLAN-Einrichtung; greift er auf die App SoKnob oder den
+# Sonos-Kern zu, bricht der Bau ab. So bleibt die Grenze für den späteren Umzug sauber.
+set(UI_DIR "${FW_DIR}/components/soknob_ui")
+file(GLOB UI_CORE_SRC CONFIGURE_DEPENDS "${UI_DIR}/core/*.c")
+add_library(soknob_ui_core STATIC ${UI_CORE_SRC})
+target_include_directories(soknob_ui_core PUBLIC "${UI_DIR}/core/include" PRIVATE "${UI_DIR}/core"
+  "${FW_DIR}/components/soknob_i18n/include" "${FW_DIR}/components/soknob_setup/include")
+target_link_libraries(soknob_ui_core PUBLIC lvgl)
+
+# App SoKnob (Musik) als Modul des Kerns
+file(GLOB UI_SOKNOB_SRC CONFIGURE_DEPENDS "${UI_DIR}/soknob/*.c")
+add_library(soknob_ui STATIC ${UI_SOKNOB_SRC})
+target_include_directories(soknob_ui PUBLIC "${UI_DIR}/soknob/include" PRIVATE "${UI_DIR}/soknob" "${UI_DIR}/core")
+target_link_libraries(soknob_ui PUBLIC soknob_ui_core lvgl soknob_sonos soknob_setup)
+# Kern und App rufen sich gegenseitig auf (Modul, Haken): beim Binden beide Seiten auflösen
+target_link_libraries(soknob_ui_core INTERFACE soknob_ui soknob_i18n soknob_setup)
 
 # Kommandozeilen-Werkzeug: Räume und Wiedergabe anzeigen (nur lesen), wie sonos_local.py
 add_executable(sonos_cli "${FW_DIR}/tools/sonos_cli.c")

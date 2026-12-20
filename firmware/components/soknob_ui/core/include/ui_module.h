@@ -6,7 +6,7 @@
  *
  * Der Rahmen (ui_app.c) kümmert sich um alles, was zum Gerät gehört: Takt, Helligkeit, Dimmen, Standby
  * mit Uhr, Akku, Hinweise, Gehäusetaste, Sparen, WLAN-Einrichtung, Einstellungsspeicher. Was auf dem
- * Display läuft, liefert ein Modul. In SoKnob ist das die Musik-App (mus_app.c); ein Rahmenprogramm mit
+ * Display läuft, liefert ein Modul. In SoKnob ist das die App SoKnob (sok_app.c); ein Rahmenprogramm mit
  * mehreren Apps reicht stattdessen sein eigenes Modul herein (ui_config_t.module), etwa einen Umschalter,
  * der die Aufrufe an die gerade aktive App weitergibt.
  *
@@ -59,6 +59,3 @@ typedef struct ui_module_s {
     /* Die angezeigte Akzentfarbe hat sich geändert (gleitet weich zur neuen Farbe). */
     void (*accent_changed)(lv_color_t c);
 } ui_module_t;
-
-/** Das Musik-Modul von SoKnob (Vorgabe, wenn ui_config_t.module NULL ist). */
-const ui_module_t *mus_module(void);

@@ -41,6 +41,7 @@
 #include "ui_script.h"
 #include "sk_wifi.h"
 #include "ui.h"
+#include "sok_app.h"
 
 #include <pthread.h>
 #include <stdio.h>
@@ -465,6 +466,8 @@ void app_main(void)
         .rotation = sk_board_rotation(),
         .set_rotation = sk_board_set_rotation_and_restart,
         .version = esp_app_get_description()->version, /* aus git describe beim Bauen */
+        .module = sok_module(), /* Inhalt: die App SoKnob */
+        .product = "SoKnob",
         .factory_reset = factory_reset,
         .power_save = power_save,
         .radio_off = sk_net_pause, /* Funkchip im Standby ganz aus (sk_wifi.c drv_radio) */

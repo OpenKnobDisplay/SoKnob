@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * mus_app.c – die Musik-App als Modul des Rahmens (ui_module.h).
+ * sok_app.c – die App SoKnob als Modul des Rahmens (ui_module.h).
  *
  * Holt im Takt neue Zustände und Listen vom Sonos-Task und vom Spotify-Thread, fertige Cover und
  * Vorschaubilder vom Lade-Thread und reicht sie an die Screens weiter. Dazu die Hilfen der Screens für
@@ -11,6 +11,7 @@
  */
 #include "ui_priv.h"
 #include "ui_module.h"
+#include "ui_script.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -88,7 +89,7 @@ void ui_play_item_track(const sk_item_t *it, int start, const sk_item_t *track)
         key = key && key[1] ? key + 1 : NULL;
     }
     send_item_track(SK_CMD_PLAY_ITEM, &keep, start, key);
-    mus_add_recent(&keep);
+    sok_add_recent(&keep);
     char t[200];
     snprintf(t, sizeof t, TR("Spielt: %s"), track ? track->title : keep.title);
     ui_toast(t);
@@ -120,8 +121,8 @@ static void on_state(void)
     if (strcmp(s_last_room, ui.st.room_uuid) != 0) { /* anderer Raum: lokale Werte gelten nicht mehr */
         snprintf(s_last_room, sizeof s_last_room, "%s", ui.st.room_uuid);
         ui.volume_ui = -1;
-        if (ui.st.room_uuid[0] && strcmp(mus_cfg.last_room, ui.st.room_uuid) != 0) {
-            snprintf(mus_cfg.last_room, sizeof mus_cfg.last_room, "%s", ui.st.room_uuid);
+        if (ui.st.room_uuid[0] && strcmp(sok_cfg.last_room, ui.st.room_uuid) != 0) {
+            snprintf(sok_cfg.last_room, sizeof sok_cfg.last_room, "%s", ui.st.room_uuid);
             ui_settings_save();
         }
         if (ui_nav_screen() == SCR_SOUND) scr_sound_set_uuid(ui.st.room_uuid);
@@ -136,9 +137,33 @@ static void on_state(void)
 
 /* ------------------------------------------------------------------ Modul */
 
+/* Glas-Hintergrund aus dem angezeigten Cover (ohne Cover: Verlauf in der Akzentfarbe, ui_glass.c) */
+static ui_cover_t *shown_cover(void)
+{
+    ui_cover_t *c = ui.shown_art && ui.shown_art[0] ? ui_cover_get(ui.shown_art) : NULL;
+    return c && c->has_extras ? c : NULL;
+}
+
+static const uint8_t *glass_frost(void)
+{
+    ui_cover_t *c = shown_cover();
+    return c ? c->frost : NULL;
+}
+
+static const lv_image_dsc_t *glass_backdrop(void)
+{
+    ui_cover_t *c = shown_cover();
+    return c ? &c->backdrop : NULL;
+}
+
+static const ui_glass_source_t GLASS_SOURCE = {.frost = glass_frost, .backdrop = glass_backdrop};
+
 static void mod_init(void)
 {
-    sk_sonos_set_max_volume(mus_cfg.max_volume);
+    ui_glass_set_source(&GLASS_SOURCE);
+    ui_tile_set_loader(ui_thumb, ui_thumb_placeholder); /* Kacheln: Cover bzw. Platzhalter-Verlauf */
+    ui_frames_set_worker("Cover-Thread", ui_cover_work_ms);
+    sk_sonos_set_max_volume(sok_cfg.max_volume);
     ui.volume_ui = -1;
     ui.st.group = -1;
     ui.accent = UI_COL_ACCENT;
@@ -238,8 +263,8 @@ static void mod_accent_changed(lv_color_t c)
 }
 
 static const ui_module_t MODULE = {
-    .name = "Musik",
-    .register_settings = mus_settings_register,
+    .name = "SoKnob",
+    .register_settings = sok_settings_register,
     .init = mod_init,
     .create = mod_create,
     .create_top = mod_create_top,
@@ -256,7 +281,7 @@ static const ui_module_t MODULE = {
     .accent_changed = mod_accent_changed,
 };
 
-const ui_module_t *mus_module(void)
+const ui_module_t *sok_module(void)
 {
     return &MODULE;
 }

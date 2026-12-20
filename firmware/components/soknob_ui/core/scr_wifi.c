@@ -18,7 +18,7 @@
  * Display, sonst dimmt und schläft es wie gewohnt; außerdem wandert alles jede Minute um ein paar Pixel.
  */
 #include "sk_setup.h"
-#include "ui_priv.h"
+#include "ui_core.h"
 
 #include <stdint.h>
 #include <stdio.h>

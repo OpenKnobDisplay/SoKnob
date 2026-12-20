@@ -115,7 +115,8 @@ static int scan_file(const char *path)
 
 TEST(sources_complete)
 {
-    static const char *const DIRS[] = {SOKNOB_COMPONENTS "/soknob_ui", SOKNOB_COMPONENTS "/soknob_sonos"};
+    static const char *const DIRS[] = {SOKNOB_COMPONENTS "/soknob_ui/core", SOKNOB_COMPONENTS "/soknob_ui/soknob",
+                                       SOKNOB_COMPONENTS "/soknob_sonos"};
     int total = 0;
     for (size_t d = 0; d < sizeof DIRS / sizeof DIRS[0]; d++) {
         DIR *dir = opendir(DIRS[d]);

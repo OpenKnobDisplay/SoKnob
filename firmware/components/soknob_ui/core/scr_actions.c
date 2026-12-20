@@ -8,7 +8,7 @@
  * Aktionen. Drehen wählt, Tippen auf die gewählte Aktion führt sie aus, Tippen daneben oder
  * Wischen schließt.
  */
-#include "ui_priv.h"
+#include "ui_core.h"
 #include "ui_script.h"
 
 #include "ui_imgproc.h"
@@ -27,7 +27,7 @@ static uint16_t *s_bg_px;
 static uint8_t *s_frost; /* RGB888, Hintergrund der Glasfläche */
 static uint32_t s_frost_seq;
 static ui_glass_t s_sel_glass;
-static char s_art[SK_URL_LEN], s_name[SK_TEXT_LEN];
+static char s_art[512], s_name[160]; /* Platz wie Adresse und Titel eines Eintrags */
 static ui_action_fn s_fns[MAX_ACTS];
 static int s_args[MAX_ACTS], s_n, s_sel;
 static bool s_open;
@@ -86,7 +86,7 @@ static void layout(void)
     lv_obj_set_hidden(s_sel_bg, glass);
     if (glass) {
         ui_glass_style_t st;
-        ui_glass_style(&st, UI_GLASS_MENU_DARK, ui.accent, UI_GLASS_MENU_TINT);
+        ui_glass_style(&st, UI_GLASS_MENU_DARK, ui_accent(), UI_GLASS_MENU_TINT);
         ui_glass_place_on(&s_sel_glass, s_frost, s_frost_seq, UI_R - 150, act_y(s_sel) - 24, 300, 48, 24, &st, 1);
     } else {
         ui_glass_hide(&s_sel_glass);
@@ -145,7 +145,8 @@ static bool make_frost(void)
     return true;
 }
 
-void scr_actions_open(const sk_item_t *it, const char *const *labels, const ui_action_fn *fns, const int *args, int n)
+void scr_actions_open(const char *title, const char *subtitle, const char *art_url, const char *const *labels,
+                      const ui_action_fn *fns, const int *args, int n)
 {
     lv_label_set_text(s_hint, TR("Tippen wählt · Wischen schließt"));
     s_n = n < MAX_ACTS ? n : MAX_ACTS;
@@ -155,11 +156,11 @@ void scr_actions_open(const sk_item_t *it, const char *const *labels, const ui_a
         s_args[i] = args[i];
     }
     s_sel = 0;
-    snprintf(s_art, sizeof s_art, "%s", it->art_url);
-    snprintf(s_name, sizeof s_name, "%s", it->title);
-    lv_label_set_text(s_title, it->title);
-    const char *sub = strstr(it->subtitle, " · "); /* „Titel · “ weglassen */
-    lv_label_set_text(s_sub, sub ? sub + strlen(" · ") : it->subtitle);
+    snprintf(s_art, sizeof s_art, "%s", art_url ? art_url : "");
+    snprintf(s_name, sizeof s_name, "%s", title);
+    lv_label_set_text(s_title, title);
+    const char *sub = strstr(subtitle, " · "); /* „Titel · “ weglassen */
+    lv_label_set_text(s_sub, sub ? sub + strlen(" · ") : subtitle);
     ui_tile_set(&s_tile, s_art, s_name);
     ui_tile_place(&s_tile, UI_R, 62 + 38, 76, 1, 1);
     bool glass = ui_glass_on() && make_frost(); /* vor dem Einblenden: Menü selbst nicht im Bild */

@@ -9,7 +9,7 @@
  * LVGL (sysmon) zählte stattdessen die Prüfungen des Bild-Timers und zeigte in Ruhe 60. Die Anzeige
  * zeichnet sich nur neu, wenn sich ihr Text ändert; in Ruhe steht deshalb 0 oder 1.
  */
-#include "ui_priv.h"
+#include "ui_core.h"
 
 #include <stdio.h>
 #include <string.h>

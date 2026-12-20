@@ -22,7 +22,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent  # firmware/
 LANG_DIR = ROOT / "lang"
-SOURCES = [ROOT / "components" / "soknob_ui", ROOT / "components" / "soknob_sonos"]
+SOURCES = [ROOT / "components" / "soknob_ui" / "core", ROOT / "components" / "soknob_ui" / "soknob",
+           ROOT / "components" / "soknob_sonos"]
 MARK = re.compile(r'(?<![A-Za-z0-9_])(?:TR|N_)\("((?:[^"\\]|\\.)*)"\)')
 FMT = re.compile(r"%[-+ #0-9.]*[hlz]*([a-zA-Z%])")
 

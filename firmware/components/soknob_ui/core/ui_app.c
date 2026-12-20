@@ -2,14 +2,14 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * ui_app.c – Rahmen der Oberfläche (Shell; class App in emulator.py ohne die Musik).
+ * ui_app.c – Rahmen der Oberfläche (Shell; class App in emulator.py ohne die App SoKnob).
  *
  * Ein LVGL-Timer (alle 16 ms) treibt das Modul an, das den Inhalt liefert (ui_module.h, in SoKnob die
- * Musik-App in mus_app.c). Der Rahmen selbst kümmert sich um das Gerät: Abdunkeln, Schlafmodus mit Uhr,
+ * App SoKnob in sok_app.c). Der Rahmen selbst kümmert sich um das Gerät: Abdunkeln, Schlafmodus mit Uhr,
  * Helligkeit, Akkuanzeige, Hinweise, Gehäusetaste, Sparen und Ausschalten. Alles hier läuft im LVGL-Thread.
  */
 #include "lvgl_private.h" /* Display: ausstehende Bereiche */
-#include "ui_priv.h"
+#include "ui_core.h"
 #include "ui_module.h"
 #include "ui_script.h"
 #include "ui_battery.h"
@@ -37,7 +37,8 @@
 #define UPD_DOT      8    /* Punkt „Update bereit“ */
 #define BATT_COL_LOW lv_color_make(255, 90, 80)
 
-static const ui_module_t *s_mod; /* liefert den Inhalt (Vorgabe: Musik-App) */
+static const ui_module_t *s_mod; /* liefert den Inhalt (ui_config_t.module) */
+static const char *s_product;    /* Produktname im Menü der Gehäusetaste */
 static lv_obj_t *s_toast, *s_dimmer;
 static void (*s_set_brightness)(float level); /* Gerät: Panel-Helligkeit; NULL = Fläche (Simulator) */
 static void (*s_haptic)(int ms, float strength); /* Gerät: Vibrationsmotor; NULL = keiner */
@@ -177,11 +178,7 @@ void ui_power_menu(void)
     static const int args[2] = {0, 1};
     labels[0] = TR("Ausschalten");
     labels[1] = TR("Neu starten");
-    sk_item_t it;
-    memset(&it, 0, sizeof it);
-    snprintf(it.title, sizeof it.title, "SoKnob");
-    snprintf(it.subtitle, sizeof it.subtitle, "%s", TR("Gerät"));
-    scr_actions_open(&it, labels, fns, args, 3);
+    scr_actions_open(s_product, TR("Gerät"), "", labels, fns, args, 3);
 }
 
 /* ------------------------------------------------------------------ Schlafen und Wecken */
@@ -360,7 +357,7 @@ const ui_module_t *ui_module(void)
     return s_mod;
 }
 
-/* Modul beschäftigt (Musik läuft): Funk bleibt an, Ausschalten wartet */
+/* Modul beschäftigt (SoKnob: Musik läuft): Funk bleibt an, Ausschalten wartet */
 static bool mod_busy(void)
 {
     return s_mod->busy && s_mod->busy();
@@ -645,7 +642,12 @@ bool ui_init(const ui_config_t *cfg)
     } else {
         fonts_ok = ui_fonts_init(cfg->font_dir);
     }
-    s_mod = cfg->module ? cfg->module : mus_module();
+    s_mod = cfg->module;
+    s_product = cfg->product ? cfg->product : "";
+    if (!s_mod) {
+        printf("[ui] kein Modul angegeben (ui_config_t.module)\n");
+        return false;
+    }
     if (s_mod->register_settings) s_mod->register_settings(); /* eigener Abschnitt im Einstellungstext */
     ui_settings_load(cfg);
     if (s_mod->init) s_mod->init();

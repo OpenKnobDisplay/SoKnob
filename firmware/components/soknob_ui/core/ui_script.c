@@ -16,7 +16,6 @@
 #include <string.h>
 
 #include "ui.h"
-#include "ui_cover.h"
 
 /* ------------------------------------------------------------------ Bildzeiten */
 
@@ -27,6 +26,16 @@ static struct {
     uint64_t render, wait, flush, render_max, gap, extra, snap, tick; /* Summen in µs */
     char name[40];
 } s_fr;
+
+/* Arbeitszeit eines Hintergrund-Threads des Moduls (SoKnob: Cover-Thread), ui_frames_set_worker */
+static const char *s_worker_name = "Hintergrund";
+static uint32_t (*s_worker_ms)(void);
+
+void ui_frames_set_worker(const char *name, uint32_t (*ms)(void))
+{
+    s_worker_name = name;
+    s_worker_ms = ms;
+}
 
 static void frame_event(lv_event_t *e)
 {
@@ -84,15 +93,15 @@ void ui_frames_section(const char *name)
         uint64_t busy = s_fr.render - (s_fr.wait + s_fr.flush < s_fr.render ? s_fr.wait + s_fr.flush : s_fr.render);
         printf("[bilder] %s: %lu Bilder in %.1f s, Takt Ø %.1f ms (%.0f/s), Zeichnen Ø %.2f ms (max %.1f), "
                "Warten Ø %.2f, Flush Ø %.2f, Schnappschüsse %.1f ms (%lu×), Würfelbild %.1f ms (%lu×), "
-               "UI-Takt Ø %.2f ms (%lu×), Cover-Thread %lu ms\n",
+               "UI-Takt Ø %.2f ms (%lu×), %s %lu ms\n",
                s_fr.name, (unsigned long)n, sec, s_fr.gaps ? s_fr.gap / 1000.0 / s_fr.gaps : 0,
                s_fr.gaps && s_fr.gap ? 1e6 * s_fr.gaps / s_fr.gap : 0, busy / 1000.0 / n, s_fr.render_max / 1000.0,
                s_fr.wait / 1000.0 / n, s_fr.flush / 1000.0 / n, s_fr.snap / 1000.0, (unsigned long)s_fr.snaps,
                s_fr.extra / 1000.0, (unsigned long)s_fr.extras, s_fr.ticks ? s_fr.tick / 1000.0 / s_fr.ticks : 0,
-               (unsigned long)s_fr.ticks, (unsigned long)ui_cover_work_ms());
+               (unsigned long)s_fr.ticks, s_worker_name, (unsigned long)(s_worker_ms ? s_worker_ms() : 0));
     } else {
-        printf("[bilder] %s: keine Bilder in %.1f s, Cover-Thread %lu ms\n", s_fr.name, sec,
-               (unsigned long)ui_cover_work_ms());
+        printf("[bilder] %s: keine Bilder in %.1f s, %s %lu ms\n", s_fr.name, sec, s_worker_name,
+               (unsigned long)(s_worker_ms ? s_worker_ms() : 0));
     }
     fflush(stdout);
     s_fr.frames = 0;
