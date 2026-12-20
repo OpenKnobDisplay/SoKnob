@@ -21,6 +21,7 @@
  * I2C-Treiber sperrt den Bus je Übertragung selbst). Gelesen wird im LVGL-Task, alle 5 s.
  */
 #include "sk_power.h"
+#include "sk_board.h"
 
 #include "driver/i2c_master.h"
 #include "esp_log.h"
@@ -61,10 +62,7 @@ static esp_err_t set_bits(uint8_t reg, uint8_t bits)
 esp_err_t sk_power_init(void)
 {
     if (s_dev) return ESP_OK;
-    i2c_master_bus_handle_t bus = NULL;
-    for (int port = 0; port < 2 && !bus; port++) {
-        if (i2c_master_get_bus_handle((i2c_port_num_t)port, &bus) != ESP_OK) bus = NULL;
-    }
+    i2c_master_bus_handle_t bus = sk_board_i2c_bus();
     if (!bus) {
         ESP_LOGW(TAG, "kein I2C-Bus – keine Akkuanzeige");
         return ESP_ERR_NOT_FOUND;

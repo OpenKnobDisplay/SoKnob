@@ -52,6 +52,15 @@ esp_err_t sk_board_init(void)
     return esp_board_manager_prepare();
 }
 
+i2c_master_bus_handle_t sk_board_i2c_bus(void)
+{
+    /* Direkt beim Board-Manager nach dem Namen fragen: Ports durchprobieren (i2c_master_get_bus_handle)
+     * schreibt für jeden nicht eingerichteten Port einen Fehler ins Log */
+    void *bus = NULL;
+    if (esp_board_manager_get_periph_handle("i2c_master", &bus) != ESP_OK) return NULL;
+    return (i2c_master_bus_handle_t)bus;
+}
+
 static esp_err_t start_device(const char *name, void **handle)
 {
     ESP_RETURN_ON_ERROR(esp_board_manager_init_device_by_name(name), TAG, "%s: Start fehlgeschlagen", name);

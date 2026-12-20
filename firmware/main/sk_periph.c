@@ -17,6 +17,7 @@
  * Task, damit der Start nicht wartet.
  */
 #include "sk_periph.h"
+#include "sk_board.h"
 
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
@@ -51,15 +52,6 @@ static const reg_step_t ES8389_OFF[] = {
     {0x00, 0x7E, 0}, {0x40, 0x00, 0}, {0x01, 0x28, 0}, {0x60, 0x00, 0}, {0x00, 0x00, 0},
     {0x10, 0xCC, 500}, {0x10, 0x00, 0}, {0x61, 0x08, 0}, {0xF3, 0xC1, 0}, {0xF2, 0x00, 0},
 };
-
-static i2c_master_bus_handle_t find_bus(void)
-{
-    i2c_master_bus_handle_t bus = NULL;
-    for (int port = 0; port < 2 && !bus; port++) {
-        if (i2c_master_get_bus_handle((i2c_port_num_t)port, &bus) != ESP_OK) bus = NULL;
-    }
-    return bus;
-}
 
 /* Folge an einen Chip schreiben; false, wenn er nicht antwortet */
 static bool run_steps(i2c_master_bus_handle_t bus, uint8_t addr, const reg_step_t *steps, int n, const char *name)
@@ -105,7 +97,7 @@ void sk_periph_quiet(void)
     if (gpio_config(&pa) == ESP_OK) gpio_set_level(PA_GPIO, 0);
     else ESP_LOGW(TAG, "Verstärker-Pin nicht einstellbar");
 
-    i2c_master_bus_handle_t bus = find_bus();
+    i2c_master_bus_handle_t bus = sk_board_i2c_bus();
     if (!bus) {
         ESP_LOGW(TAG, "kein I2C-Bus – Audio-Chips bleiben, wie sie sind");
         return;
