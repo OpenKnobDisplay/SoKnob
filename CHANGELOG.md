@@ -21,8 +21,8 @@ with a release installed update over Wi-Fi (Settings → Update).
 ### Changed
 - On battery power, Wi-Fi sleeps between the router's beacons while in standby (fewer current peaks);
   waking up is as fast as before.
-- On battery power with the display off in standby, the processor runs at 40 instead of 400 MHz
-  (roughly a third less standby current).
+- On battery power in standby, the processor runs slower: 100 instead of 400 MHz while the clock is shown,
+  40 MHz with the display off (roughly a third less standby current).
 
 ## [0.2.0] – 2026-12-20
 

@@ -164,9 +164,20 @@ menu "SoKnob"
         depends on PM_ENABLE
         default y
         help
-            Schläft das Panel im Standby (Display aus), laufen die Kerne mit 40 statt 400 MHz;
-            vor dem Wecken des Panels wieder mit vollem Takt. Wie der Funk-Sparmodus nur im
+            Im Standby laufen die Kerne langsamer: mit Uhr SOKNOB_PM_CLOCK_MHZ, bei schlafendem Panel
+            (Display aus) 40 statt 400 MHz; vor dem Wecken wieder mit vollem Takt. Wie der Funk-Sparmodus nur im
             Akkubetrieb (bzw. mit SOKNOB_SAVE_ON_USB). Braucht Power-Management (PM_ENABLE).
+
+    config SOKNOB_PM_CLOCK_MHZ
+        int "Takt im Standby mit Uhr (MHz; 400 = nicht senken)"
+        depends on SOKNOB_PM_STANDBY
+        range 100 400
+        default 100
+        help
+            Takt, solange im Standby die Uhr zu sehen ist (Panel wach). Erlaubt sind 100, 200 und 400.
+            Der Bilddatenstrom liest das Bild dabei laufend aus dem PSRAM; ist der Takt zu niedrig,
+            kommt es zu spät beim Panel an und das Display blitzt auf (Einstellung „Debug“ zeigt das
+            rot). 100 MHz am Gerät geprüft (20.12.): kein Unterlauf; 40 MHz reicht dafür nicht.
 
     config SOKNOB_SAVE_ON_USB
         bool "Sparmaßnahmen auch am USB (Entwicklung, Messen)"

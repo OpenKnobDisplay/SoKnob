@@ -7,8 +7,8 @@
  * Der Treiber des Bilddatenstroms (esp_lcd_panel_dpi.c) hält ab dem Start eine Sperre, die den
  * Prozessor auf dem *eingestellten* Höchsttakt hält. Statt das Panel abzubauen, setzen wir diesen
  * Höchsttakt im Standby herab: Sind Sparen erlaubt (UI: Standby, Akku) und das Panel im Schlaf
- * (Display aus), laufen beide Kerne mit SK_PM_LOW_MHZ, sonst wie immer mit vollem Takt.
- * Die Uhr im Standby bleibt so bei vollem Takt (das Panel ist dabei wach).
+ * (Display aus), laufen beide Kerne mit 40 MHz; zeigt der Standby die Uhr (Panel wach), mit
+ * SOKNOB_PM_CLOCK_MHZ (menuconfig, Vorgabe 100). Im Betrieb immer voller Takt.
  */
 #pragma once
 
