@@ -139,6 +139,17 @@ static void list_clear(void)
     xSemaphoreGive(wifi_tx->list_lock);
 }
 
+/* Paket als erledigt melden (gesendet oder verworfen) */
+static void tx_done(esf_buf *eb)
+{
+    if (esp_wifi_is_tx_callback(eb)) {
+        net80211_en_txdq(eb);
+        esp_sip_txd_post();
+    } else {
+        esp_sip_recycle(eb);
+    }
+}
+
 static void wifi_send_task(void *args)
 {
     esp_err_t err = ESP_OK;
@@ -159,6 +170,12 @@ static void wifi_send_task(void *args)
         if (eb == NULL) {
             continue;
         }
+        /* SoKnob: Chip aus oder startet neu – verwerfen statt auf den Bus */
+        if (esp_extconn_tx_held()) {
+            tx_done(eb);
+            continue;
+        }
+        uint32_t gen = esp_extconn_tx_gen();
 
         uint32_t send_len = 0;
         struct sip_hdr *shdr = (struct sip_hdr *)send_buf;
@@ -195,11 +212,17 @@ static void wifi_send_task(void *args)
             abort();
         }
 
+        bool stale = false;
         while (1) {
             uint32_t num = 0;
             uint32_t cnt = 0;
 
             esp_extconn_sdio_lock();
+            if (esp_extconn_tx_held() || gen != esp_extconn_tx_gen()) { /* wartete, während der Chip ausging */
+                esp_extconn_sdio_unlock();
+                stale = true;
+                break;
+            }
             esp_extconn_sdio_get_buffer_size(&num);
             esp_extconn_sdio_unlock();
             cnt++;
@@ -217,17 +240,22 @@ static void wifi_send_task(void *args)
             shdr->seq = esp_sip_increase_txseq();
         }
 
+        if (stale) {
+            tx_done(eb);
+            continue;
+        }
+
         esp_extconn_sdio_lock();
+        if (esp_extconn_tx_held() || gen != esp_extconn_tx_gen()) {
+            esp_extconn_sdio_unlock();
+            tx_done(eb);
+            continue;
+        }
         err = esp_extconn_sdio_send_packet(EXT_CONN_WIFI_SDIO_FUNC, send_buf, send_len);
         esp_extconn_sdio_unlock();
         ESP_RETURN_ON_FALSE(err == ESP_OK,, TAG, "WiFi send error");
 
-        if (esp_wifi_is_tx_callback(eb)) {
-            net80211_en_txdq(eb);
-            esp_sip_txd_post();
-        } else {
-            esp_sip_recycle(eb);
-        }
+        tx_done(eb);
     }
     vTaskDelete(NULL);
 }

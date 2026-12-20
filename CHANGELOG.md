@@ -7,6 +7,10 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+### Fixed
+- Waking from standby could hang on the start screen without Wi-Fi until the device restarted: data still
+  queued for the switched-off Wi-Fi chip disturbed its restart. Waking now connects at once.
+
 ## [0.3.0] – 2026-12-20
 
 ### Added

@@ -41,6 +41,11 @@ esp_err_t esp_extconn_sdio_clear_intr(uint32_t intr_0, uint32_t intr_1);
 esp_err_t esp_extconn_sdio_wait_int(uint32_t wait);
 /* SoKnob: Empfangs-Task anhalten (true) bzw. weiterlaufen lassen (false), siehe esp_extconn_restart */
 void esp_extconn_recv_hold(bool hold);
+/* SoKnob: Sende-Task anhalten, solange der Chip aus ist oder neu startet. Pakete aus dieser Zeit werden
+ * verworfen (der neu gestartete Chip kennt sie nicht, und sie kämen dem Startbefehl in die Quere). */
+void esp_extconn_tx_hold(bool hold);
+bool esp_extconn_tx_held(void);
+uint32_t esp_extconn_tx_gen(void);
 
 esp_err_t esp_extconn_sdio_get_buffer_size(uint32_t *buffer_size);
 

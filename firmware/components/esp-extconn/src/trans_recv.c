@@ -42,6 +42,27 @@ void esp_extconn_recv_hold(bool hold)
     s_rx_hold = hold;
 }
 
+static volatile bool s_tx_hold;
+static volatile uint32_t s_tx_gen; /* zählt jedes Anhalten: ein Paket von vorher wird nicht mehr gesendet */
+
+void esp_extconn_tx_hold(bool hold)
+{
+    if (hold) {
+        s_tx_gen++;
+    }
+    s_tx_hold = hold;
+}
+
+bool esp_extconn_tx_held(void)
+{
+    return s_tx_hold;
+}
+
+uint32_t esp_extconn_tx_gen(void)
+{
+    return s_tx_gen;
+}
+
 void esp_extconn_sdio_lock(void)
 {
     xSemaphoreTake(sdio_mutex, portMAX_DELAY);

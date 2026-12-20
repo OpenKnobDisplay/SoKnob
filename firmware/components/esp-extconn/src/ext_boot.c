@@ -201,6 +201,7 @@ static bool s_off_locked;
 
 void esp_extconn_power_off(void)
 {
+    esp_extconn_tx_hold(true); /* vor der Sperre: ein wartendes Paket verfällt */
     if (!s_off_locked) {
         esp_extconn_sdio_lock();
         s_off_locked = true;
@@ -221,6 +222,7 @@ esp_err_t esp_extconn_restart(void)
         esp_extconn_sdio_lock();
     }
     s_off_locked = false;
+    esp_extconn_tx_hold(true); /* falls nicht schon durch esp_extconn_power_off */
     esp_extconn_recv_hold(true); /* bis der Startbefehl draußen ist (esp_sip_bootup) */
     reset_2_dl_mode();
     for (int i = 0; i < 10; i++) {
@@ -246,6 +248,9 @@ esp_err_t esp_extconn_restart(void)
         ret = esp_sip_bootup(((struct esp_fw_hdr *)fw)->entry_addr);
     }
     esp_extconn_recv_hold(false);
+    if (ret == ESP_OK) {
+        esp_extconn_tx_hold(false); /* erst der laufende Chip bekommt wieder Pakete */
+    }
     ESP_LOGI(TAG, "slave restart ret 0x%X", ret);
     return ret;
 }

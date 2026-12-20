@@ -22,3 +22,11 @@ neu, ohne das Gerät neu zu starten.
   antwortete der Chip schneller, ging die Antwort verloren („bootup failed“ nach 10 s).
 - `esp_sip_write_mem()`: ohne `vTaskDelay(1)` je 256-Byte-Block. Das Laden der Chip-Firmware dauert damit
   ~0,2 statt ~2,2 s.
+
+## Sende-Task beim Abschalten und Neustart anhalten
+
+`esp_extconn_tx_hold()` (in `trans_recv.c`): `esp_extconn_power_off()` und `esp_extconn_restart()` halten
+den WLAN-Sende-Task (`trans_wifi.c`) an; erst ein erfolgreicher Neustart gibt ihn frei. Pakete aus dieser
+Zeit werden verworfen (als erledigt gemeldet), auch eines, das schon vor dem Abschalten an der Bussperre
+wartete (Zähler `esp_extconn_tx_gen()`). Vorher ging so ein Paket nach dem Firmware-Download auf den Bus
+und ließ den Startbefehl scheitern; danach meldete sich der Chip nicht mehr, bis das Gerät neu startete.
