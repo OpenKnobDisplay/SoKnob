@@ -7,6 +7,8 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+## [0.2.0] – 2026-12-20
+
 ### Added
 - On battery power the device switches off completely after a set time in standby without music in its own
   room ("Power off (battery)": never, 5–60 min, default 15 min). The case button switches it on again.
@@ -77,7 +79,8 @@ First public release.
   rollback, battery symbol and low-battery warning.
 - Web flasher, release images and license texts.
 
-[Unreleased]: https://github.com/timo-g/SoKnob/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/timo-g/SoKnob/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/timo-g/SoKnob/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/timo-g/SoKnob/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/timo-g/SoKnob/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/timo-g/SoKnob/releases/tag/v0.1.0
