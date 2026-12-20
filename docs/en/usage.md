@@ -89,7 +89,7 @@ Classic design:
 | Language, design, accent colour | German/English; classic or glass; colour from the cover or fixed (green, blue, violet, pink, red, orange, yellow) |
 | Glass effect | glass design only: subtle, normal or strong (highlight edge, refraction, tint of the selected card; unselected settings recede smaller, fainter and blurred). On the playback screen from the next track on |
 | Text size | normal or large (titles and lists) |
-| Lift to wake | in standby, lifting or moving the device wakes it fully (the motion sensor reports by itself; the processor does not poll) |
+| Lift to wake | in standby, lifting or moving the device wakes it fully; while in use, a dimmed display becomes bright again (the motion sensor reports by itself; the processor does not poll) |
 | Room display | drawn devices or tiles |
 | Order, group by type, recently played, favourites, track lists | music selection |
 | Spotify, Wi-Fi | start login / Wi-Fi setup |

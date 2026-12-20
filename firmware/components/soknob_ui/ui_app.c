@@ -328,16 +328,17 @@ bool ui_motion_present(void)
 
 bool ui_motion_wanted(void)
 {
-    return s_motion && ui_cfg.lift_wake && s_sleeping;
+    return s_motion && ui_cfg.lift_wake; /* im Standby wecken, im Betrieb wie eine Bedienung (Dimmen) */
 }
 
 bool ui_wake(void);
 
-/* Bewegung: ganz wach, auch aus „Display aus“ per Halten (dort weckt Tippen erst zur Uhr) */
+/* Bewegung: im Standby ganz wach, auch aus „Display aus“ per Halten (dort weckt Tippen erst zur Uhr). Im
+ * Betrieb zählt sie wie eine Bedienung: gedimmtes Display wird hell, die Zeit bis zum Dimmen beginnt neu. */
 void ui_input_motion(void)
 {
     if (!ui_motion_wanted()) return;
-    s_sleep_view = 0;
+    if (s_sleeping) s_sleep_view = 0;
     ui_wake();
 }
 
@@ -346,6 +347,7 @@ bool ui_wake(void)
     set_calm(false);
     s_last_input = lv_tick_get();
     s_dimmed = false;
+    if (s_sleeping) printf("[ui] Wecken aus Ansicht %d\n", s_sleep_view); /* selten, hilft bei Fehlersuche */
     if (s_sleeping && s_sleep_view == 2) { /* per Halten ausgeschaltet: erst zurück zur Uhr */
         enter_sleep(1, false);
         return false;

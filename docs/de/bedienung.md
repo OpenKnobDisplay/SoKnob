@@ -88,7 +88,7 @@ Design Klassisch:
 | Sprache, Design, Akzentfarbe | Deutsch/Englisch; Klassisch oder Glas; Farbe aus dem Cover oder fest (Grün, Blau, Violett, Pink, Rot, Orange, Gelb) |
 | Glaseffekt | nur im Glas-Design: Dezent, Normal oder Kräftig (Glanzkante, Brechung, Tönung der gewählten Karte; nicht gewählte Einstellungen treten kleiner, blasser und unscharf zurück). Auf der Wiedergabe ab dem nächsten Titel |
 | Textgröße | Normal oder Groß (Titel und Listen) |
-| Anheben weckt | Im Schlafmodus weckt Anheben oder Bewegen das Gerät ganz auf (Lagesensor, der selbst meldet; der Prozessor fragt nichts ab) |
+| Anheben weckt | Im Schlafmodus weckt Anheben oder Bewegen das Gerät ganz auf; im Betrieb wird ein gedimmtes Display wieder hell (Lagesensor, der selbst meldet; der Prozessor fragt nichts ab) |
 | Raumdarstellung | gezeichnete Geräte oder Kacheln |
 | Reihenfolge, Nach Typ gruppieren, Zuletzt gespielt, Favoriten, Titellisten | Musikauswahl |
 | Spotify, WLAN | Anmeldung bzw. WLAN-Einrichtung starten |

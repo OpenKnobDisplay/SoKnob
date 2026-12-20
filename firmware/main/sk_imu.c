@@ -121,14 +121,14 @@ static void task(void *arg)
             want = ui_motion_wanted();
             sk_board_unlock();
         }
-        if (!want) continue; /* außerhalb des Standby nichts tun */
+        if (!want) continue; /* Einstellung aus */
         if (!confirm_lift()) {
-            ESP_LOGW(TAG, "Bewegung ohne Lageänderung (Klopfen?) – kein Wecken");
+            ESP_LOGI(TAG, "Bewegung ohne Lageänderung (Klopfen?) – nichts tun");
             continue;
         }
         if (sk_board_lock(-1)) {
             if (ui_motion_wanted()) {
-                ESP_LOGW(TAG, "Bewegung: wecken");
+                ESP_LOGI(TAG, "Bewegung: wecken bzw. Dimmen zurücksetzen");
                 ui_input_motion();
             }
             sk_board_unlock();
