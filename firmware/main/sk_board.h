@@ -30,12 +30,9 @@ void sk_board_unlock(void);
 /** Helligkeit des AMOLED in Prozent (0–100). */
 esp_err_t sk_board_brightness(int percent);
 
-/** Helligkeit als Stufe 0.0–1.0 (Rückruf für ui_config_t.set_brightness). */
+/** Helligkeit als Stufe 0.0–1.0 (Rückruf für ui_config_t.set_brightness). Bleibt sie 2 s auf 0, schläft
+ *  das Panel (Strom sparen); die nächste Stufe über 0 weckt es (~0,12 s). */
 void sk_board_set_level(float level);
-
-/** Tiefschlaf: Panel schlafen legen (Display aus, Sleep In) bzw. wecken (Sleep Out, Display an).
- *  Wecken blockiert ~120 ms (Vorgabe des Panels). Helligkeit danach wie gewohnt setzen. */
-void sk_board_panel_sleep(bool sleep);
 
 /** Füllwert bei Unterlauf der DSI-Brücke: rot (Fehlersuche, jeder Unterlauf sichtbar) oder schwarz. */
 void sk_board_underrun_red(bool on);

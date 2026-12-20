@@ -5,7 +5,7 @@
 # erzeugt daraus beim Konfigurieren C-Tabellen; sk_board.c greift über Gerätenamen darauf zu.
 
 set(SK_BOARD_NAME "esp32_p4_knob_touch_amoled_1_75")
-set(main_srcs main.c sk_board.c sk_button.c sk_irqwatch.c sk_jpeg.c sk_knob.c sk_lv_mem.c sk_ota.c sk_power.c sk_profile.c sk_realloc.c sk_settings.c
+set(main_srcs main.c sk_board.c sk_button.c sk_irqwatch.c sk_jpeg.c sk_knob.c sk_lv_mem.c sk_ota.c sk_periph.c sk_power.c sk_profile.c sk_realloc.c sk_settings.c
               sk_time.c sk_wifi.c)
 set(main_includes .)
 

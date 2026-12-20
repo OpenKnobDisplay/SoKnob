@@ -45,7 +45,7 @@ static int wifi_value(void)
 
 enum {
     /* Einstellungen */
-    O_BRIGHTNESS = 1, O_ROTATION, O_MAX_VOLUME, O_DIM, O_SLEEP, O_STANDBY, O_STANDBY_BRIGHT, O_DEEP, O_DEEP_USB, O_VIEW,
+    O_BRIGHTNESS = 1, O_ROTATION, O_MAX_VOLUME, O_DIM, O_SLEEP, O_STANDBY, O_STANDBY_BRIGHT, O_OFF, O_VIEW,
     O_TRANSITION, O_DESIGN, O_ACCENT, O_ROOM_ART, O_ORIENT, O_LINK, O_LANGUAGE, O_SPOTIFY, O_WIFI, O_DEBUG,
     O_RESET, O_VERSION, O_UPDATE, O_BATTERY,
     /* Musikoptionen */
@@ -244,10 +244,9 @@ int ui_opt_get(const ui_opt_t *o)
     case O_MAX_VOLUME: return ui_cfg.max_volume;
     case O_DIM: return ui_cfg.dim_after;
     case O_SLEEP: return ui_cfg.sleep_after;
-    case O_STANDBY: return ui_cfg.standby;
+    case O_STANDBY: return *ui_standby_cfg(); /* wie die Helligkeit je Stromquelle */
     case O_STANDBY_BRIGHT: return ui_cfg.standby_brightness;
-    case O_DEEP: return ui_cfg.deep_after;
-    case O_DEEP_USB: return ui_cfg.deep_on_usb;
+    case O_OFF: return ui_cfg.off_after;
     case O_VIEW: return ui_settings_text_view(ui.st.room_uuid);
     case O_TRANSITION: return ui_cfg.transition;
     case O_DESIGN: return ui_cfg.design;
@@ -291,10 +290,9 @@ void ui_opt_set(const ui_opt_t *o, int v)
         break;
     case O_DIM: cfg = &ui_cfg.dim_after; break;
     case O_SLEEP: cfg = &ui_cfg.sleep_after; break;
-    case O_STANDBY: cfg = &ui_cfg.standby; break;
+    case O_STANDBY: cfg = ui_standby_cfg(); break;
     case O_STANDBY_BRIGHT: cfg = &ui_cfg.standby_brightness; break;
-    case O_DEEP: cfg = &ui_cfg.deep_after; break;
-    case O_DEEP_USB: cfg = &ui_cfg.deep_on_usb; break;
+    case O_OFF: cfg = &ui_cfg.off_after; break;
     case O_VIEW: ui_settings_set_text_view(ui.st.room_uuid, v != 0); return;
     case O_TRANSITION: cfg = &ui_cfg.transition; break;
     case O_DESIGN: cfg = &ui_cfg.design; break;
@@ -334,12 +332,16 @@ void ui_opt_set(const ui_opt_t *o, int v)
     ui_settings_save();
 }
 
-/* Angezeigte Bezeichnung. Die Helligkeit gilt je Stromquelle; mit Akku steht dabei, welche gerade gilt.
+/* Angezeigte Bezeichnung. Helligkeit und Schlafmodus gelten je Stromquelle; mit Akku steht dabei, welche
+ * gerade gilt.
  * (o->label bleibt der Schlüssel fürs Bearbeiten, ui_editing.) */
 static const char *opt_label(const ui_opt_t *o)
 {
     if (o->id == O_BRIGHTNESS && battery_seen()) {
         return ui_on_battery() ? TR("Helligkeit (Akku)") : TR("Helligkeit (USB)");
+    }
+    if (o->id == O_STANDBY && battery_seen()) {
+        return ui_on_battery() ? TR("Im Schlafmodus (Akku)") : TR("Im Schlafmodus (USB)");
     }
     return TR(o->label);
 }
@@ -640,9 +642,8 @@ static const char *const SLEEP_L[] = {N_("Aus"), N_("1 min"), N_("2 min"), N_("5
 static const int STANDBY_V[] = {STANDBY_OFF, STANDBY_ANALOG, STANDBY_DIGITAL};
 static const char *const STANDBY_L[] = {N_("Display aus"), N_("Uhr analog"), N_("Uhr digital")};
 static const int TWO_V[] = {0, 1};
-static const int DEEP_V[] = {0, 300, 600, 1800};
-static const char *const DEEP_L[] = {N_("Aus"), N_("5 min"), N_("10 min"), N_("30 min")};
-static const char *const NOYES_L[] = {N_("Nein"), N_("Ja")};
+static const int OFF_V[] = {0, 300, 900, 1800, 3600};
+static const char *const OFF_L[] = {N_("Nie"), N_("5 min"), N_("15 min"), N_("30 min"), N_("60 min")};
 static const char *const VIEW_L[] = {N_("Cover"), N_("Titel")};
 static const char *const TRANS_L[] = {N_("3D-Würfel"), N_("Schieben")};
 #define MAX_LANGS 16
@@ -671,7 +672,7 @@ static const char *const SP_L[] = {N_("Wird geprüft"), N_("Nicht verfügbar"), 
 #define CHOICE(v, l) OPT_CHOICE, 0, 0, 1, v, l, (int)(sizeof v / sizeof v[0])
 
 static ui_opt_t SETTINGS[] = { /* nicht const: Zahl der Sprachen steht erst zur Laufzeit fest */
-    {O_BATTERY, N_("Akku"), OPT_INFO, 0, 0, 1, NULL, NULL, 0, NULL}, /* nur mit Akku (settings_shown), muss vorn stehen */
+    {O_BATTERY, N_("Akku"), OPT_INFO, 0, 0, 1, NULL, NULL, 0, NULL}, /* nur mit Akku (battery_only) */
     {O_BRIGHTNESS, N_("Helligkeit"), OPT_RANGE, 10, 100, 10, NULL, NULL, 0, " %"},
     {O_ROTATION, N_("Drehmodus"), CHOICE(ROT_V, ROT_L), NULL},
     {O_MAX_VOLUME, N_("Maximallautstärke"), OPT_RANGE, 20, 100, 5, NULL, NULL, 0, NULL},
@@ -679,9 +680,9 @@ static ui_opt_t SETTINGS[] = { /* nicht const: Zahl der Sprachen steht erst zur 
     {O_SLEEP, N_("Schlafmodus"), CHOICE(SLEEP_V, SLEEP_L), NULL},
     {O_STANDBY, N_("Im Schlafmodus"), CHOICE(STANDBY_V, STANDBY_L), NULL},
     {O_STANDBY_BRIGHT, N_("Helligkeit Uhr"), OPT_RANGE, 5, 60, 5, NULL, NULL, 0, " %"},
-    /* Tiefschlaf: im Standby, wenn so lange nirgends Musik lief; Funk und Display ganz aus */
-    {O_DEEP, N_("Tiefschlaf ohne Musik"), CHOICE(DEEP_V, DEEP_L), NULL},
-    {O_DEEP_USB, N_("Tiefschlaf am Netzteil"), CHOICE(TWO_V, NOYES_L), NULL},
+    /* Akkubetrieb: im Standby ganz aus (Power-Chip), wenn im Raum so lange keine Musik lief; einschalten
+     * mit der Gehäusetaste */
+    {O_OFF, N_("Ausschalten (Akku)"), CHOICE(OFF_V, OFF_L), NULL},
     {O_VIEW, N_("Ansicht in diesem Raum"), CHOICE(TWO_V, VIEW_L), NULL},
     {O_TRANSITION, N_("Wechsel ↑↓"), CHOICE(TWO_V, TRANS_L), NULL},
     {O_LANGUAGE, N_("Sprache"), OPT_CHOICE, 0, 0, 1, LANG_V, LANG_L, 1, NULL}, /* n_values: init_languages() */
@@ -735,11 +736,25 @@ static void init_languages(void)
 /* „Akku“ steht an erster Stelle und nur, wenn der Power-Chip einen Akku meldet (der Akku ist optional).
  * Einmal erkannt, bleibt der Eintrag bis zum Neustart, damit die Liste bei einer fehlgeschlagenen Messung
  * nicht springt. Ohne Akku beginnt die Liste einen Eintrag später. */
+/* Nur für Geräte mit Akku: ohne Akku nie sichtbar (der Akku ist optional) */
+static bool battery_only(int id)
+{
+    return id == O_BATTERY || id == O_OFF;
+}
+
 static const ui_opt_t *settings_shown(int *n)
 {
-    int skip = battery_seen() ? 0 : 1;
-    *n = N_SETTINGS - skip;
-    return SETTINGS + skip;
+    if (battery_seen()) {
+        *n = N_SETTINGS;
+        return SETTINGS;
+    }
+    static ui_opt_t shown[N_SETTINGS];
+    int k = 0;
+    for (int i = 0; i < N_SETTINGS; i++) {
+        if (!battery_only(SETTINGS[i].id)) shown[k++] = SETTINGS[i];
+    }
+    *n = k;
+    return shown;
 }
 
 void scr_settings_render(uint32_t now, float dt)

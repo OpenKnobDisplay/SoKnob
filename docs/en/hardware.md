@@ -49,8 +49,11 @@ affected.
 ## Power
 
 - Standby: tasks wait for events, rendering and touch run slower, speaker discovery only once a minute.
-- Deep sleep: panel in sleep mode, Wi-Fi off; wake via button, ring or touch.
-- Open: processor light sleep, stopping the display data stream, measuring current.
+- Display off: panel in sleep mode after 2 s (SLPIN command). Amplifier (GPIO53) and the ES8389/ES7210 audio
+  chips are shut down at start.
+- Battery power: switches off completely (AXP2101) after a set time without music in the device's own room.
+  A separate deep sleep (Wi-Fi off, processor on) saved too little (~130 mA) and was removed.
+- Open: processor light sleep, stopping the display data stream.
 
 ## Flashing and logs
 

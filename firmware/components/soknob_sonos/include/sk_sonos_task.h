@@ -34,7 +34,7 @@ typedef enum {
 } sk_link_t;
 
 /** Kompletter Zustand, wie ihn die Oberfläche sieht (SonosState im Emulator). */
-#define SK_ACTIVITY_MS 60000 /* Standby: so oft prüfen, ob irgendwo Musik läuft */
+#define SK_ACTIVITY_MS 60000 /* Standby: so oft prüfen, ob im eigenen Raum Musik läuft */
 
 typedef struct {
     uint32_t seq; /* steigt bei jeder Änderung */
@@ -64,8 +64,7 @@ typedef struct {
     sk_sound_t sound;
 
     bool sleeping;
-    bool deep;        /* Tiefschlaf: Funk aus, keinerlei Netzverkehr */
-    bool any_playing; /* im Standby: spielt irgendein Lautsprecher (geprüft jede SK_ACTIVITY_MS) */
+    bool room_playing; /* im Standby: spielt der gewählte Raum (geprüft jede SK_ACTIVITY_MS) */
     uint32_t activity_seq; /* steigt nach jeder Prüfung */
     sk_link_t link;
     bool write_enabled;
@@ -102,7 +101,6 @@ typedef enum {
     SK_CMD_SET_SOUND,     /* uuid, value: sk_sound_key_t, value2: Wert */
     SK_CMD_SLEEP,         /* Schlafmodus: keine Abfragen mehr */
     SK_CMD_WAKE,
-    SK_CMD_DEEP,          /* Tiefschlaf (nach SK_CMD_SLEEP): auch die Wiedergabe-Prüfung ruht; WAKE beendet */
 } sk_cmd_type_t;
 
 typedef struct {

@@ -19,5 +19,5 @@ void sk_ota_status(ui_ota_t *out);
 /** Suchen (install = false) oder die gefundene Version installieren (ui_config_t.ota_start). Kehrt sofort
  *  zurück; die Arbeit läuft in einem eigenen Task. Läuft schon etwas, passiert nichts. */
 void sk_ota_start(bool install);
-/** Lädt oder schreibt gerade? (Tiefschlaf darf dann das WLAN nicht abschalten.) */
+/** Lädt oder schreibt gerade? */
 bool sk_ota_busy(void);

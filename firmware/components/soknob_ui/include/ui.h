@@ -80,9 +80,6 @@ typedef struct {
      * NULL = nicht möglich (Simulator). */
     void (*power_off)(void);
     void (*restart)(void);
-    /* Tiefschlaf an (Display und Funk ganz aus) bzw. aus (wieder an, WLAN verbinden). Im LVGL-Task.
-     * NULL = nichts abzuschalten (Simulator: nur dunkel). */
-    void (*deep_sleep)(bool on);
     /* Update über WLAN: Zustand lesen (im LVGL-Task, kurz) und Schritt starten (kehrt sofort zurück, die
      * Arbeit läuft im Hintergrund): install = false sucht, true installiert die gefundene Version.
      * NULL = nicht möglich (Simulator). */

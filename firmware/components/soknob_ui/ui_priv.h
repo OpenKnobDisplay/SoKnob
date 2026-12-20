@@ -194,9 +194,9 @@ typedef struct {
     int max_volume;    /* 20–100 */
     int dim_after;     /* Sekunden, 0 = aus */
     int sleep_after;   /* Sekunden, 0 = aus */
-    int deep_after;    /* Tiefschlaf: Sekunden ohne Musik und Bedienung im Standby, 0 = aus */
-    int deep_on_usb;   /* Tiefschlaf auch am Netzteil (sonst nur im Akkubetrieb) */
-    int standby;       /* ui_standby_t */
+    int off_after;     /* Akkubetrieb: ausschalten nach Sekunden ohne Musik im Raum und Bedienung, 0 = nie */
+    int standby;       /* ui_standby_t, am USB (und ohne Akku) */
+    int standby_battery; /* ui_standby_t im Akkubetrieb (Uhr hält Panel und Prozessor wach) */
     int standby_brightness;
     int transition;    /* 0 Würfel, 1 Schieben (vertikale Wechsel) */
     int design;        /* 0 Klassisch, 1 Glas */
@@ -466,6 +466,8 @@ bool ui_power_ok_for_update(void);
 bool ui_on_battery(void);
 /** Die gerade gültige Helligkeit: ui_cfg.brightness_battery im Akkubetrieb, sonst ui_cfg.brightness. */
 int *ui_brightness_cfg(void);
+/** Schlafmodus der aktuellen Stromquelle (ui_cfg.standby oder standby_battery), wie ui_brightness_cfg. */
+int *ui_standby_cfg(void);
 /** Letzte Akkumessung (alle BATT_POLL_MS); false = kein Akku-Chip oder noch keine gültige Messung. */
 bool ui_battery_last(ui_battery_t *out);
 void scr_actions_create(lv_obj_t *parent);

@@ -98,10 +98,9 @@ static uint32_t s_pending_vol_t; /* Eingang der ersten noch nicht gesendeten Än
                                       s_pending_vol ? " (Lautstärke wartet)" : "");          \
     } while (0)
 static uint32_t s_last_vol_send;
-static uint32_t s_next_activity; /* Standby: nächste Prüfung, ob irgendwo Musik läuft */
-/* Nach dem Tiefschlaf: Netz steht gerade erst wieder. Bis hierhin wechselt ein Netzfehler nicht den Raum,
+static uint32_t s_next_activity; /* Standby: nächste Prüfung, ob im Raum Musik läuft */
+/* Netz steht gerade erst wieder (WLAN-Wechsel). Bis hierhin wechselt ein Netzfehler nicht den Raum,
  * sondern es wird gleich erneut gefragt (sonst sprang die Steuerung auf einen anderen Raum). */
-#define WAKE_GRACE_MS 10000
 static volatile uint32_t s_wake_grace_until;
 static void pump_volume(void);
 static int s_vol_snap[SK_MAX_MEMBERS]; /* Gruppe: Raumlautstärken beim Drehbeginn */
@@ -545,7 +544,7 @@ static void poll_state(void)
     const char *ip = coord_ip();
     int rc = sk_get_transport(ip, &s_st.transport);
     if (rc == SK_ERR_NET && (int32_t)(s_wake_grace_until - now) > 0) {
-        printf("[sonos] Netz kurz weg (Tiefschlaf, WLAN-Wechsel) – frage gleich erneut\n");
+        printf("[sonos] Netz kurz weg (WLAN-Wechsel) – frage gleich erneut\n");
         s_next_poll = now + 1000;
         return;
     }
@@ -1194,19 +1193,12 @@ static void handle(sk_cmd_t *c)
     if (c->type == SK_CMD_SLEEP) {
         s_st.sleeping = true;
         unsubscribe_all(); /* im Ruhezustand nur noch die seltene Wiedergabe-Prüfung */
-        s_st.any_playing = s_st.transport == SK_TRANSPORT_PLAYING;
+        s_st.room_playing = s_st.transport == SK_TRANSPORT_PLAYING;
         s_next_activity = sk_now_ms() + SK_ACTIVITY_MS;
         post();
         return;
     }
-    if (c->type == SK_CMD_DEEP) {
-        s_st.deep = true;
-        post();
-        return;
-    }
     if (c->type == SK_CMD_WAKE) {
-        if (s_st.deep) s_wake_grace_until = sk_now_ms() + WAKE_GRACE_MS;
-        s_st.deep = false;
         if (s_st.sleeping && s_st.status == SK_STATUS_ERROR) s_last_try = sk_now_ms() - RETRY_MS; /* gleich suchen */
         if (s_st.sleeping) {
             s_st.sleeping = false;
@@ -1349,20 +1341,21 @@ static bool pop_cmd(sk_cmd_t *out)
 
 /* ------------------------------------------------------------------ Wiedergabe im Standby */
 
-/* Spielt irgendein Lautsprecher? Fragt den Koordinator jeder Gruppe (eine kurze Anfrage je Gruppe).
- * Grundlage für den Tiefschlaf: Die Oberfläche schläft tief erst, wenn lange nirgends Musik lief. */
+/* Spielt der gewählte Raum? Ein SoKnob gehört zu einem Raum, andere Räume zählen nicht. Gefragt wird der
+ * Lautsprecher des Raums selbst: In einer Gruppe meldet er den Zustand der Gruppe, und eine Gruppierung,
+ * die im Standby (ohne Topologie-Events) entstand, verfälscht nichts. Eine kurze Anfrage je Minute.
+ * Grundlage fürs Ausschalten im Akkubetrieb: Die Oberfläche schaltet aus, wenn dort lange keine Musik
+ * lief. */
 static void check_activity(void)
 {
-    bool any = false;
-    for (int g = 0; g < s_st.topo.n_groups && !any; g++) {
-        const sk_player_t *c = sk_coordinator(&s_st.topo, g);
-        if (!c || is_offline(c->uuid)) continue;
-        sk_transport_t t;
-        if (sk_get_transport(c->ip, &t) == 0) {
-            any = t == SK_TRANSPORT_PLAYING || t == SK_TRANSPORT_TRANSITIONING;
-        }
+    bool playing = false;
+    const sk_player_t *p = s_st.room_uuid[0] ? find_player(s_st.room_uuid) : NULL;
+    if (!p && s_st.group >= 0) p = sk_coordinator(&s_st.topo, s_st.group);
+    sk_transport_t t;
+    if (p && !is_offline(p->uuid) && sk_get_transport(p->ip, &t) == 0) {
+        playing = t == SK_TRANSPORT_PLAYING || t == SK_TRANSPORT_TRANSITIONING;
     }
-    s_st.any_playing = any;
+    s_st.room_playing = playing;
     s_st.activity_seq++;
     post();
 }
@@ -1372,7 +1365,7 @@ static void check_activity(void)
 /* Nichts zu tun: auf den nächsten Befehl warten, höchstens ms. Ein Befehl weckt sofort (vorher bis zu
  * 20 ms Verzug). Im Standby lange Pausen: dann gibt es keine Meldungen, nur die Minutenprüfung. */
 #define IDLE_AWAKE_MS 20   /* wach: Meldungen der Lautsprecher kommen ohne Signal an */
-#define IDLE_SLEEP_MS 1000 /* Standby und Tiefschlaf */
+#define IDLE_SLEEP_MS 1000 /* Standby */
 static void idle_wait(uint32_t ms)
 {
     pthread_mutex_lock(&s_lock);
@@ -1416,11 +1409,11 @@ static void *task_main(void *arg)
             }
             if (s_st.status == SK_STATUS_READY && (int32_t)(now - s_next_poll) >= 0) TIMED("Abfrage", poll_state());
             if (s_st.status == SK_STATUS_READY && !any) TIMED("Geräteinfo", load_one_device());
-        } else if (s_st.status == SK_STATUS_READY && s_st.sleeping && !s_st.deep &&
+        } else if (s_st.status == SK_STATUS_READY && s_st.sleeping &&
                    (int32_t)(now - s_next_activity) >= 0) {
             s_next_activity = now + SK_ACTIVITY_MS;
             TIMED("Wiedergabe prüfen", check_activity());
-        } else if (s_st.status == SK_STATUS_ERROR && !s_st.deep &&
+        } else if (s_st.status == SK_STATUS_ERROR &&
                    now - s_last_try >= (s_st.sleeping ? RETRY_SLEEP_MS : RETRY_MS)) {
             connect_sonos();
         }

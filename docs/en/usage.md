@@ -15,7 +15,7 @@ The device UI is available in German and English (Settings → Language). Labels
 | **Swipe left/right** | change track, scroll lists, change pages |
 | **Hold very long** (3 s) | standby clock, on the clock: display off |
 | **Case button short** | display off/on |
-| **Case button hold** | menu: deep sleep, power off, restart (a short press confirms) |
+| **Case button hold** | menu: power off, restart (a short press confirms) |
 
 ## Levels
 
@@ -82,8 +82,8 @@ Classic design:
 | Turn mode | normal, dynamic (fast turning = bigger steps), boost |
 | Maximum volume | upper limit for all rooms |
 | Auto dim, sleep | time without input until dimmed / standby |
-| When asleep, clock brightness | display off, analog or digital clock |
-| Deep sleep without music, deep sleep on power supply | display and radio fully off if no music played for that long |
+| When asleep, clock brightness | display off, analog or digital clock. With a battery, separate values for USB and battery power (battery default: display off) |
+| Power off (battery) | only with a battery: on battery power, switch off completely if no music played in the device's own room for that long in standby (never, 5–60 min, default 15 min) |
 | View in this room | cover or text |
 | Transition ↑↓ | 3D cube or slide |
 | Language, design, accent colour | German/English; classic or glass; colour from the cover or green |
@@ -100,6 +100,9 @@ Classic design:
 
 - After the set time the display goes dark or shows a slim clock. It moves a few pixels every minute
   (AMOLED burn-in protection). The first input only wakes the device.
-- **Deep sleep:** if no music plays anywhere for a long time in standby, panel and Wi-Fi switch off
-  completely. Button, ring or touch wake it; Wi-Fi is back after about 5 s.
+- **Power off on battery:** if no music plays in the device's own room for a long time in standby, the
+  device switches off completely. The case button switches it on again (restart, settings are kept). On USB
+  it stays on.
+- Unused parts (amplifier, audio chips) are always off; "display off" also puts the panel to sleep.
+- While an update downloads, the display neither dims nor jumps back.
 - The device starts in the last selected room.

@@ -253,15 +253,6 @@ static void drv_sta_stop(void)
     esp_wifi_disconnect();
 }
 
-/* Tiefschlaf: Funk des Coprozessors ganz aus bzw. wieder an. Das Trennen dabei meldet sk_net als
- * „pausiert“ und wiederholt nichts. */
-static void drv_radio(bool on)
-{
-    esp_err_t err = on ? esp_wifi_start() : esp_wifi_stop();
-    if (!on) s_sta_busy = false;
-    if (err != ESP_OK) ESP_LOGW(TAG, "Funk %s: %s", on ? "an" : "aus", esp_err_to_name(err));
-}
-
 /* Für die Anzeige nach dem Verbinden: eigene Adresse und Signalstärke */
 static bool drv_link_info(uint8_t ip[4], int8_t *rssi)
 {
@@ -467,7 +458,6 @@ static const sk_net_driver_t DRIVER = {
     .random = drv_random,
     .device_id = drv_device_id,
     .link_info = drv_link_info,
-    .radio = drv_radio,
 };
 
 /* ------------------------------------------------------------------ Ereignisse */

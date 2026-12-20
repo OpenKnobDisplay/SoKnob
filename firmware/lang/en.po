@@ -76,6 +76,10 @@ msgid "10 s"
 msgstr "10 s"
 
 #: components/soknob_ui/scr_opts.c
+msgid "15 min"
+msgstr "15 min"
+
+#: components/soknob_ui/scr_opts.c
 msgid "2 min"
 msgstr "2 min"
 
@@ -94,6 +98,10 @@ msgstr "3D cube"
 #: components/soknob_ui/scr_opts.c
 msgid "5 min"
 msgstr "5 min"
+
+#: components/soknob_ui/scr_opts.c
+msgid "60 min"
+msgstr "60 min"
 
 #: components/soknob_ui/scr_wifi.c
 msgid "Abbrechen"
@@ -214,6 +222,10 @@ msgstr "Orientation unchanged"
 #: components/soknob_ui/ui_app.c
 msgid "Ausschalten"
 msgstr "Power off"
+
+#: components/soknob_ui/scr_opts.c
+msgid "Ausschalten (Akku)"
+msgstr "Power off (battery)"
 
 #: components/soknob_ui/scr_opts.c
 msgid "Autodimmen"
@@ -439,13 +451,17 @@ msgstr "Treble"
 msgid "Im Schlafmodus"
 msgstr "When asleep"
 
+#: components/soknob_ui/scr_opts.c
+msgid "Im Schlafmodus (Akku)"
+msgstr "When asleep (battery)"
+
+#: components/soknob_ui/scr_opts.c
+msgid "Im Schlafmodus (USB)"
+msgstr "When asleep (USB)"
+
 #: components/soknob_ui/scr_rooms.c
 msgid "In der Gruppe"
 msgstr "In the group"
-
-#: components/soknob_ui/scr_opts.c
-msgid "Ja"
-msgstr "Yes"
 
 #: components/soknob_ui/scr_standby.c
 msgid "Jan."
@@ -607,10 +623,6 @@ msgstr "Swipe down for rooms"
 msgid "Nachtmodus"
 msgstr "Night mode"
 
-#: components/soknob_ui/scr_opts.c
-msgid "Nein"
-msgstr "No"
-
 #: components/soknob_ui/scr_wifi.c
 msgid "Netz nicht gefunden"
 msgstr "Network not found"
@@ -650,6 +662,10 @@ msgstr "Not connected"
 #: components/soknob_ui/scr_opts.c
 msgid "Nicht verfügbar"
 msgstr "Not available"
+
+#: components/soknob_ui/scr_opts.c
+msgid "Nie"
+msgstr "Never"
 
 #: components/soknob_ui/scr_opts.c components/soknob_ui/scr_volume.c components/soknob_ui/ui_nav.c
 msgid "Normal"
@@ -843,18 +859,6 @@ msgstr "Surround"
 msgid "Surround-Pegel"
 msgstr "Surround level"
 
-#: components/soknob_ui/ui_app.c
-msgid "Tiefschlaf"
-msgstr "Deep sleep"
-
-#: components/soknob_ui/scr_opts.c
-msgid "Tiefschlaf am Netzteil"
-msgstr "Deep sleep on power supply"
-
-#: components/soknob_ui/scr_opts.c
-msgid "Tiefschlaf ohne Musik"
-msgstr "Deep sleep without music"
-
 #: components/soknob_ui/scr_opts.c
 msgid "Tippen installiert"
 msgstr "Tap to install"
@@ -943,7 +947,7 @@ msgstr "USB at 7 o'clock"
 msgid "Verbinde mit „%s“ …"
 msgstr "Connecting to “%s” …"
 
-#: components/soknob_ui/scr_status.c components/soknob_ui/ui_app.c
+#: components/soknob_ui/scr_status.c
 msgid "Verbinde …"
 msgstr "Connecting …"
 
@@ -1086,6 +1090,21 @@ msgstr "↓ Back"
 #: components/soknob_ui/scr_rooms.c
 msgid "● Aktiv · "
 msgstr "● Active · "
+
+#~ msgid "Ja"
+#~ msgstr "Yes"
+
+#~ msgid "Nein"
+#~ msgstr "No"
+
+#~ msgid "Tiefschlaf"
+#~ msgstr "Deep sleep"
+
+#~ msgid "Tiefschlaf am Netzteil"
+#~ msgstr "Deep sleep on power supply"
+
+#~ msgid "Tiefschlaf ohne Musik"
+#~ msgstr "Deep sleep without music"
 
 #~ msgid "Warteschlange ›"
 #~ msgstr "Queue ›"

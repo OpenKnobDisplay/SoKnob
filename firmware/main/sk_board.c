@@ -43,6 +43,7 @@ static lv_display_t *s_disp;
 /* Helligkeit im Hintergrund senden (Erklärung bei sk_board_set_level) */
 #define LEVEL_GAP_MS    25
 #define LEVEL_TASK_PRIO 2 /* unter LVGL (6) und Zeichenthreads (3) */
+#define PANEL_OFF_AFTER_MS 2000 /* so lange Helligkeit 0, dann schläft das Panel (Strom sparen) */
 static TaskHandle_t s_level_task;
 static void level_task(void *arg);
 
@@ -226,9 +227,17 @@ esp_err_t sk_board_brightness(int percent)
 #define LCD_CMD_SLPOUT  0x11
 #define LCD_CMD_DISPON  0x29
 
-void sk_board_panel_sleep(bool sleep)
+/* Panel schlafen lassen (Display Off, Sleep In) bzw. wecken. Nur aus dem Helligkeits-Task, damit die
+ * Befehle nicht gleichzeitig aus zwei Tasks kommen.
+ * Der Bilddatenstrom (DPI) läuft dabei weiter: Ihn über die DSI-Brücke anzuhalten (wie
+ * esp_lcd_dpi_panel_set_pattern) ließ das Bild nach dem Fortsetzen schwarz – der DMA, der das Bild aus
+ * dem PSRAM liefert, lief nicht wieder an (am Gerät 20.12.). */
+static bool s_panel_asleep;
+
+static void panel_sleep(bool sleep)
 {
-    if (!s_lcd) return;
+    if (!s_lcd || sleep == s_panel_asleep) return;
+    s_panel_asleep = sleep;
     if (sleep) {
         esp_lcd_panel_io_tx_param(s_lcd->io_handle, LCD_CMD_DISPOFF, NULL, 0);
         esp_lcd_panel_io_tx_param(s_lcd->io_handle, LCD_CMD_SLPIN, NULL, 0);
@@ -237,6 +246,7 @@ void sk_board_panel_sleep(bool sleep)
         vTaskDelay(pdMS_TO_TICKS(120)); /* Panel braucht nach Sleep Out 120 ms */
         esp_lcd_panel_io_tx_param(s_lcd->io_handle, LCD_CMD_DISPON, NULL, 0);
     }
+    ESP_LOGW(TAG, "Panel %s", sleep ? "schläft" : "wach"); /* selten, auch im Release-Log */
 }
 
 static volatile uint32_t s_level_cmds; /* gesendete Helligkeitsbefehle (seit letzter Prüfung) */
@@ -253,9 +263,16 @@ static void level_task(void *arg)
     (void)arg;
     int sent = -1;
     for (;;) {
-        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+        /* Bei Helligkeit 0 nach PANEL_OFF_AFTER_MS schlafen legen (Display aus); kurze
+         * Nullen beim Überblenden zur Uhr lassen das Panel wach */
+        bool dark = sent == 0 && !s_panel_asleep;
+        if (!ulTaskNotifyTake(pdTRUE, dark ? pdMS_TO_TICKS(PANEL_OFF_AFTER_MS) : portMAX_DELAY)) {
+            if (dark && s_level_want == 0) panel_sleep(true);
+            continue;
+        }
         for (int want = s_level_want; want >= 0 && want != sent; want = s_level_want) {
             uint8_t v = (uint8_t)want;
+            if (want > 0) panel_sleep(false); /* erst wecken, dann hell */
             s_level_cmds++;
             esp_lcd_panel_io_tx_param(s_lcd->io_handle, LCD_CMD_BRIGHTNESS, &v, 1);
             sent = want;

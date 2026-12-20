@@ -84,6 +84,19 @@ esp_err_t sk_power_init(void)
     return ESP_OK;
 }
 
+/* Stromschienen einmal ins Log (Entwicklung): welche Wandler und LDOs an sind und mit welcher
+ * Spannungsstufe. 0x80 DCDC1..5 an (Bit 0..4), 0x82..0x86 deren Spannung; 0x90 ALDO1..4, BLDO1..2,
+ * CPUSLDO, DLDO1 an (Bit 0..7), 0x91 Bit 0 DLDO2; 0x92..0x9A deren Spannung (Stufen laut Datenblatt). */
+void sk_power_log_rails(void)
+{
+    uint8_t dc[7], ldo[11];
+    if (!s_dev || rd(0x80, dc, sizeof dc) != ESP_OK || rd(0x90, ldo, sizeof ldo) != ESP_OK) return;
+    ESP_LOGW(TAG, "Schienen: DCDC an=0x%02x V=%02x %02x %02x %02x %02x | LDO an=0x%02x 0x%02x "
+             "V=%02x %02x %02x %02x %02x %02x %02x %02x %02x",
+             dc[0], dc[2], dc[3], dc[4], dc[5], dc[6], ldo[0], ldo[1], ldo[2], ldo[3], ldo[4], ldo[5], ldo[6],
+             ldo[7], ldo[8], ldo[9], ldo[10]);
+}
+
 bool sk_power_read(ui_battery_t *out)
 {
     if (!s_dev) return false;

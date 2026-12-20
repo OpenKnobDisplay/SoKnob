@@ -13,7 +13,7 @@
 | **Wischen links/rechts** | Titel wechseln, in Listen blättern, Seiten wechseln |
 | **Sehr lang halten** (3 s) | Standby-Uhr, auf der Uhr: Display aus |
 | **Gehäusetaste kurz** | Display aus/an |
-| **Gehäusetaste halten** | Menü: Tiefschlaf, Ausschalten, Neu starten (kurzer Druck bestätigt) |
+| **Gehäusetaste halten** | Menü: Ausschalten, Neu starten (kurzer Druck bestätigt) |
 
 ## Ebenen
 
@@ -81,8 +81,8 @@ Design Klassisch:
 | Drehmodus | Normal, Dynamisch (schnell drehen = größere Schritte), Boost |
 | Maximallautstärke | Obergrenze für alle Räume |
 | Autodimmen, Schlafmodus | nach welcher Zeit ohne Bedienung abgedunkelt bzw. Standby |
-| Im Schlafmodus, Helligkeit Uhr | Display aus, Uhr analog oder digital |
-| Tiefschlaf ohne Musik, Tiefschlaf am Netzteil | Display und Funk ganz aus, wenn so lange nirgends Musik lief |
+| Im Schlafmodus, Helligkeit Uhr | Display aus, Uhr analog oder digital. Mit Akku getrennt für USB und Akkubetrieb (Vorgabe im Akkubetrieb: Display aus) |
+| Ausschalten (Akku) | Nur mit Akku: im Akkubetrieb ganz ausschalten, wenn im Standby so lange im eigenen Raum keine Musik lief (Nie, 5–60 min, Vorgabe 15 min) |
 | Ansicht in diesem Raum | Cover oder Titel |
 | Wechsel ↑↓ | 3D-Würfel oder Schieben |
 | Sprache, Design, Akzentfarbe | Deutsch/Englisch; Klassisch oder Glas; Farbe aus dem Cover oder Grün |
@@ -99,6 +99,8 @@ Design Klassisch:
 
 - Nach der eingestellten Zeit wird das Display dunkel oder zeigt eine schlanke Uhr. Sie wandert jede
   Minute ein paar Pixel (Schutz gegen Einbrennen am AMOLED). Die erste Bedienung weckt nur.
-- **Tiefschlaf:** Läuft im Standby lange nirgends Musik, schalten Panel und WLAN ganz ab. Taste, Ring oder
-  Touch wecken; nach etwa 5 s ist das WLAN wieder da.
+- **Ausschalten im Akkubetrieb:** Läuft im Standby lange im eigenen Raum keine Musik, schaltet das Gerät
+  ganz aus. Die Gehäusetaste schaltet es wieder ein (Neustart, die Einstellungen bleiben). Am USB bleibt es an.
+- Ungenutzte Bauteile (Verstärker, Audio-Chips) sind immer aus; „Display aus“ legt auch das Panel schlafen.
+- Während ein Update lädt, wird das Display weder dunkel noch springt es zurück.
 - Das Gerät startet im zuletzt gewählten Raum.

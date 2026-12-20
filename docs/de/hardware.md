@@ -51,8 +51,11 @@ optionale Akku ist davon nicht betroffen.
 
 - Standby: Tasks warten auf Ereignisse, Bildaufbau und Touch laufen langsamer, die Sonos-Suche nur noch
   einmal pro Minute.
-- Tiefschlaf: Panel im Schlafmodus, WLAN aus; Wecken per Taste, Ring oder Touch.
-- Offen: Light-Sleep des Prozessors, Display-Datenstrom anhalten, Strom messen.
+- Display aus: Panel nach 2 s im Schlafmodus (Befehl SLPIN). Verstärker (GPIO53) und Audio-Chips ES8389/ES7210
+  werden beim Start stillgelegt.
+- Akkubetrieb: nach einstellbarer Zeit ohne Musik im eigenen Raum ganz aus (AXP2101). Ein eigener Tiefschlaf
+  (WLAN aus, Prozessor an) sparte zu wenig (~130 mA) und wurde entfernt.
+- Offen: Light-Sleep des Prozessors, Display-Datenstrom anhalten.
 
 ## Flashen und Logs
 

@@ -76,6 +76,10 @@ msgid "10 s"
 msgstr ""
 
 #: components/soknob_ui/scr_opts.c
+msgid "15 min"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
 msgid "2 min"
 msgstr ""
 
@@ -93,6 +97,10 @@ msgstr ""
 
 #: components/soknob_ui/scr_opts.c
 msgid "5 min"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "60 min"
 msgstr ""
 
 #: components/soknob_ui/scr_wifi.c
@@ -213,6 +221,10 @@ msgstr ""
 
 #: components/soknob_ui/ui_app.c
 msgid "Ausschalten"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "Ausschalten (Akku)"
 msgstr ""
 
 #: components/soknob_ui/scr_opts.c
@@ -439,12 +451,16 @@ msgstr ""
 msgid "Im Schlafmodus"
 msgstr ""
 
-#: components/soknob_ui/scr_rooms.c
-msgid "In der Gruppe"
+#: components/soknob_ui/scr_opts.c
+msgid "Im Schlafmodus (Akku)"
 msgstr ""
 
 #: components/soknob_ui/scr_opts.c
-msgid "Ja"
+msgid "Im Schlafmodus (USB)"
+msgstr ""
+
+#: components/soknob_ui/scr_rooms.c
+msgid "In der Gruppe"
 msgstr ""
 
 #: components/soknob_ui/scr_standby.c
@@ -607,10 +623,6 @@ msgstr ""
 msgid "Nachtmodus"
 msgstr ""
 
-#: components/soknob_ui/scr_opts.c
-msgid "Nein"
-msgstr ""
-
 #: components/soknob_ui/scr_wifi.c
 msgid "Netz nicht gefunden"
 msgstr ""
@@ -649,6 +661,10 @@ msgstr ""
 
 #: components/soknob_ui/scr_opts.c
 msgid "Nicht verfügbar"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "Nie"
 msgstr ""
 
 #: components/soknob_ui/scr_opts.c components/soknob_ui/scr_volume.c components/soknob_ui/ui_nav.c
@@ -843,18 +859,6 @@ msgstr ""
 msgid "Surround-Pegel"
 msgstr ""
 
-#: components/soknob_ui/ui_app.c
-msgid "Tiefschlaf"
-msgstr ""
-
-#: components/soknob_ui/scr_opts.c
-msgid "Tiefschlaf am Netzteil"
-msgstr ""
-
-#: components/soknob_ui/scr_opts.c
-msgid "Tiefschlaf ohne Musik"
-msgstr ""
-
 #: components/soknob_ui/scr_opts.c
 msgid "Tippen installiert"
 msgstr ""
@@ -943,7 +947,7 @@ msgstr ""
 msgid "Verbinde mit „%s“ …"
 msgstr ""
 
-#: components/soknob_ui/scr_status.c components/soknob_ui/ui_app.c
+#: components/soknob_ui/scr_status.c
 msgid "Verbinde …"
 msgstr ""
 

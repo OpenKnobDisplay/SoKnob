@@ -18,3 +18,6 @@ esp_err_t sk_power_init(void);
 bool sk_power_read(ui_battery_t *out);
 /** Gerät ausschalten (Power-Chip). Kehrt bei Erfolg nicht zurück; Einschalten mit dem Knopf. */
 void sk_power_off(void);
+
+/** Stromschienen des AXP2101 einmal ins Log (Entwicklung). */
+void sk_power_log_rails(void);

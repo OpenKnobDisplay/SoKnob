@@ -7,8 +7,23 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+### Added
+- On battery power the device switches off completely after a set time in standby without music in its own
+  room ("Power off (battery)": never, 5–60 min, default 15 min). The case button switches it on again.
+- "When asleep" has a separate value for battery power (default: display off; the clock keeps the device
+  awake and costs power). Battery settings only appear on devices with a battery.
+
+### Changed
+- "Display off" puts the panel to sleep after 2 s, and the unused amplifier and audio chips are shut down at
+  start (less current in standby).
+
+### Removed
+- Deep sleep (Wi-Fi off in standby). It saved little compared with "display off"; on battery the device now
+  switches off instead.
+
 ### Fixed
 - A swipe right after waking or onto a slow-to-build page (e.g. Spotify) no longer snaps back.
+- Pressing the case button to sleep no longer briefly flashes the home screen.
 
 ## [0.1.2] – 2026-12-19
 

@@ -13,7 +13,6 @@
 #include "ui_priv.h"
 #include "ui_script.h"
 #include "ui_battery.h"
-#include "sk_setup.h" /* WLAN-Stand nach dem Tiefschlaf */
 
 #include <math.h>
 #include <stdio.h>
@@ -223,30 +222,16 @@ void ui_toast(const char *text)
 /* ------------------------------------------------------------------ Ausschalten, Neustart */
 
 static void (*s_power_off)(void);
-static void (*s_deep_sleep)(bool on);
-
-/* Tiefschlaf: im Standby, wenn deep_after lang nirgends Musik lief und niemand bediente */
-#define DEEP_WAKE_WAIT_MS 15000 /* nach dem Wecken höchstens so lange aufs WLAN warten */
-static bool s_deep;         /* Tiefschlaf gewünscht (Bild wird dunkel) */
-static bool s_deep_applied; /* Gerät hat abgeschaltet */
-static bool s_wake_pending; /* geweckt, Sonos-Task wartet aufs WLAN */
-static uint32_t s_quiet_t;  /* zuletzt Bedienung oder Musik */
-static uint32_t s_wake_t;
-static uint32_t s_deep_guard; /* bis hierhin weckt nichts (Finger vom Menüpunkt liegt noch auf) */
 static void (*s_restart)(void);
 
-static void enter_sleep(int view, bool fade);
+/* Akkubetrieb: im Standby ganz ausschalten (Power-Chip), wenn off_after lang im Raum keine Musik lief und
+ * niemand bediente. Einen eigenen Tiefschlaf (Funk und Panel aus, Prozessor läuft) gibt es nicht mehr: er
+ * zog noch ~130 mA und sparte gegenüber „Display aus“ kaum (Messung 20.12.). */
+static uint32_t s_quiet_t; /* zuletzt Bedienung oder Musik */
 
-/* Menü des Knopfs (ui_input_button): 0 = ausschalten, 1 = neu starten, 2 = sofort Tiefschlaf */
+/* Menü des Knopfs (ui_input_button): 0 = ausschalten, 1 = neu starten */
 static void power_action(int arg)
 {
-    if (arg == 2) {
-        enter_sleep(2, true);
-        s_deep = true; /* step_deep schaltet ab, sobald das Bild dunkel ist */
-        s_deep_guard = lv_tick_get() + 800;
-        printf("[ui] Tiefschlaf aus dem Menü\n");
-        return;
-    }
     void (*fn)(void) = arg == 0 ? s_power_off : s_restart;
     if (!fn) {
         ui_toast(TR("Nur am Gerät"));
@@ -258,12 +243,11 @@ static void power_action(int arg)
 
 void ui_power_menu(void)
 {
-    static const char *labels[3];
-    static const ui_action_fn fns[3] = {power_action, power_action, power_action};
-    static const int args[3] = {2, 0, 1};
-    labels[0] = TR("Tiefschlaf");
-    labels[1] = TR("Ausschalten");
-    labels[2] = TR("Neu starten");
+    static const char *labels[2];
+    static const ui_action_fn fns[2] = {power_action, power_action};
+    static const int args[2] = {0, 1};
+    labels[0] = TR("Ausschalten");
+    labels[1] = TR("Neu starten");
     sk_item_t it;
     memset(&it, 0, sizeof it);
     snprintf(it.title, sizeof it.title, "SoKnob");
@@ -280,15 +264,18 @@ bool ui_sleeping(void)
 
 static bool wants_clock(void)
 {
-    return s_sleep_view == 1 || (s_sleep_view == 0 && ui_cfg.standby != STANDBY_OFF);
+    return s_sleep_view == 1 || (s_sleep_view == 0 && *ui_standby_cfg() != STANDBY_OFF);
 }
+
+static bool s_home_pending; /* Standby: zur Wiedergabe wechseln, sobald das Bild ausgeblendet ist */
 
 static void enter_sleep(int view, bool fade)
 {
     if (!s_sleeping) {
         s_sleeping = true;
         ui_send(SK_CMD_SLEEP, 0, 0, NULL);
-        ui_nav_home_silently();
+        /* Nicht sofort: sonst blitzt die Wiedergabe auf, während das Bild noch ausblendet (step_power) */
+        s_home_pending = true;
     }
     s_sleep_view = view;
     s_sleep_t0 = lv_tick_get() - (fade ? 0 : FADE_OUT_MS);
@@ -318,20 +305,6 @@ bool ui_wake(void)
     set_calm(false);
     s_last_input = lv_tick_get();
     s_dimmed = false;
-    if (s_deep && (int32_t)(s_deep_guard - lv_tick_get()) > 0) return false; /* Rest des Tippens */
-    if (s_deep) { /* aus dem Tiefschlaf gleich ganz wach; Sonos erst, wenn das WLAN wieder steht */
-        s_deep = false;
-        if (s_deep_applied && s_deep_sleep) s_deep_sleep(false);
-        s_wake_pending = s_deep_applied && s_deep_sleep;
-        s_deep_applied = false;
-        s_wake_t = lv_tick_get();
-        s_sleeping = false;
-        s_sleep_view = 0;
-        scr_standby_show(-1, false);
-        if (s_wake_pending) ui_toast(TR("Verbinde …"));
-        else ui_send(SK_CMD_WAKE, 0, 0, NULL);
-        return false;
-    }
     if (s_sleeping && s_sleep_view == 2) { /* per Halten ausgeschaltet: erst zurück zur Uhr */
         enter_sleep(1, false);
         return false;
@@ -352,11 +325,11 @@ static bool s_preview; /* Einstellungen: Uhr-Vorschau sichtbar */
 static void step_preview(void)
 {
     char line[96];
-    bool on = !s_sleeping && ui_cfg.standby != STANDBY_OFF && ui_opt_clock_preview(line, sizeof line);
+    bool on = !s_sleeping && *ui_standby_cfg() != STANDBY_OFF && ui_opt_clock_preview(line, sizeof line);
     static int shown_view = -1;
     if (on) {
-        if (!s_preview || shown_view != ui_cfg.standby) scr_standby_show(ui_cfg.standby, false);
-        shown_view = ui_cfg.standby;
+        if (!s_preview || shown_view != *ui_standby_cfg()) scr_standby_show(*ui_standby_cfg(), false);
+        shown_view = *ui_standby_cfg();
         scr_standby_preview(line);
     } else if (s_preview) {
         scr_standby_preview(NULL);
@@ -400,27 +373,21 @@ int *ui_brightness_cfg(void)
     return s_on_battery ? &ui_cfg.brightness_battery : &ui_cfg.brightness;
 }
 
-static void step_deep(uint32_t now)
+int *ui_standby_cfg(void)
 {
-    if (!s_sleeping || ui.st.any_playing) s_quiet_t = now;
-    if (s_sleeping && !s_deep && ui_cfg.deep_after && lv_tick_diff(now, s_quiet_t) >= (uint32_t)ui_cfg.deep_after * 1000 &&
-        (ui_cfg.deep_on_usb || on_battery())) {
-        s_deep = true;
-        s_sleep_view = 2; /* Uhr blendet aus, auch wenn sie eingestellt ist */
-    }
-    /* erst abschalten, wenn das Bild ausgeblendet ist */
-    if (s_deep && !s_deep_applied && s_level < 0.01f) {
-        s_deep_applied = true;
-        ui_send(SK_CMD_DEEP, 0, 0, NULL);
-        if (s_deep_sleep) s_deep_sleep(true);
-    }
-    if (s_wake_pending) {
-        sk_net_status_t ns;
-        sk_net_status(&ns);
-        if (ns.state == SK_NET_CONNECTED || lv_tick_diff(now, s_wake_t) >= DEEP_WAKE_WAIT_MS) {
-            s_wake_pending = false;
-            ui_send(SK_CMD_WAKE, 0, 0, NULL);
-        }
+    return s_on_battery ? &ui_cfg.standby_battery : &ui_cfg.standby;
+}
+
+static void step_off(uint32_t now)
+{
+    if (!s_sleeping || ui.st.room_playing) s_quiet_t = now;
+    /* Aus zieht fast nichts; Einschalten mit der Gehäusetaste startet neu (Einstellungen bleiben) */
+    if (s_sleeping && ui_cfg.off_after && on_battery() && s_power_off &&
+        lv_tick_diff(now, s_quiet_t) >= (uint32_t)ui_cfg.off_after * 1000) {
+        printf("[ui] Ausschalten nach %d min ohne Musik (Akku)\n", ui_cfg.off_after / 60);
+        ui_save_settings_now();
+        s_power_off();
+        s_quiet_t = now; /* kehrt nur zurück, wenn es nicht klappte: nicht in jedem Takt erneut */
     }
 }
 
@@ -442,13 +409,19 @@ static void step_power(uint32_t now, float dt)
         !scr_actions_open_now() && !scr_splink_active() && !scr_wifi_showing()) {
         ui_nav_go(SCR_NOW, 0);
     }
+    /* dunkel, oder die Uhr deckt im selben Bild alles ab (scr_standby_show gleich darunter) */
+    if (s_home_pending &&
+        (!s_sleeping || s_level < 0.01f || (wants_clock() && lv_tick_diff(now, s_sleep_t0) >= FADE_OUT_MS))) {
+        if (s_sleeping) ui_nav_home_silently(); /* im Ausblenden geweckt: bleibt, wo es war */
+        s_home_pending = false;
+    }
     /* Uhr erscheint, sobald das Bild ausgeblendet ist; per Halten aufgerufen auch bei „Display aus“ */
     if (s_sleeping && wants_clock() && lv_tick_diff(now, s_sleep_t0) >= FADE_OUT_MS) {
-        scr_standby_show(ui_cfg.standby == STANDBY_OFF ? STANDBY_DIGITAL : ui_cfg.standby, false);
+        scr_standby_show(*ui_standby_cfg() == STANDBY_OFF ? STANDBY_DIGITAL : *ui_standby_cfg(), false);
     } else if (s_sleeping && !wants_clock() && s_level < 0.01f) {
         scr_standby_show(STANDBY_OFF, false);
     }
-    step_deep(now);
+    step_off(now);
     step_preview();
     scr_standby_tick(now);
     /* Helligkeit gleitet (Start, Aufwecken, Dimmen, Schlafen) statt zu springen. Auf dem Gerät
@@ -661,7 +634,7 @@ static void tick_cb(lv_timer_t *t)
     scr_opts_ota_poll();
     ui_frames_tick(t0);
     /* ruhig, sobald das Bild im Standby steht (Helligkeit angekommen, keine Vorschau, kein Hinweis) */
-    set_calm(s_sleeping && s_level == brightness_goal(now) && !s_preview && !s_wake_pending);
+    set_calm(s_sleeping && s_level == brightness_goal(now) && !s_preview);
 }
 
 /* ------------------------------------------------------------------ Schnittstelle */
@@ -672,7 +645,6 @@ bool ui_init(const ui_config_t *cfg)
     s_haptic = cfg->haptic;
     s_read_battery = cfg->battery;
     s_power_off = cfg->power_off;
-    s_deep_sleep = cfg->deep_sleep;
     s_restart = cfg->restart;
     scr_opts_rotation_init(cfg->rotation, cfg->set_rotation);
     scr_opts_system_init(cfg->version, cfg->factory_reset, cfg->ota_status, cfg->ota_start);

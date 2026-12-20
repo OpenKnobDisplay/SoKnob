@@ -30,8 +30,9 @@ ui_settings_t ui_cfg = {
     .max_volume = 100,
     .dim_after = 30,
     .sleep_after = 300,
-    .deep_after = 600,
+    .off_after = 900, /* Akku: nach 15 min Ruhe ganz aus */
     .standby = STANDBY_DIGITAL,
+    .standby_battery = STANDBY_OFF, /* Akku: die Uhr kostet Strom, Display aus hält länger */
     .standby_brightness = 35,
     .transition = 0,
     .design = 1, /* Glas-Design als Vorgabe (Emulator: classic) */
@@ -104,9 +105,9 @@ static const int_field_t FIELDS[] = {
     {"max_volume", &ui_cfg.max_volume},
     {"dim_after", &ui_cfg.dim_after},
     {"sleep_after", &ui_cfg.sleep_after},
-    {"deep_after", &ui_cfg.deep_after},
-    {"deep_on_usb", &ui_cfg.deep_on_usb},
+    {"off_after", &ui_cfg.off_after},
     {"standby", &ui_cfg.standby},
+    {"standby_battery", &ui_cfg.standby_battery},
     {"standby_brightness", &ui_cfg.standby_brightness},
     {"transition", &ui_cfg.transition},
     {"design", &ui_cfg.design},

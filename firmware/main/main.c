@@ -30,6 +30,7 @@
 #include "sk_ota.h"
 #include "sk_button.h"
 #include "sk_power.h"
+#include "sk_periph.h"
 #include "sk_profile.h"
 #include "sk_setup.h"
 #include "sk_sonos_task.h"
@@ -314,22 +315,14 @@ static void factory_reset(void)
     esp_restart();
 }
 
-/* Knopf halten → „Ausschalten“ (LVGL-Task, Einstellungen sind gespeichert) */
-/* Tiefschlaf (aus dem LVGL-Task): Panel und Funk aus bzw. wieder an. Der Sonos-Task ruht schon. */
-static void deep_sleep(bool on)
-{
-    ESP_LOGI(TAG, "Tiefschlaf %s", on ? "an" : "aus");
-    sk_board_panel_sleep(on);
-    /* Läuft ein Update, bleibt das WLAN an (sonst bräche es ab); das Wecken lässt es dann ebenso */
-    static bool s_net_paused;
-    if (on && sk_ota_busy()) return;
-    if (on == s_net_paused) return;
-    s_net_paused = on;
-    sk_net_pause(on);
-}
-
+/* Ausschalten (LVGL-Task, Einstellungen sind gespeichert): Menü der Gehäusetaste oder automatisch im
+ * Akkubetrieb. Nicht, während ein Update lädt oder schreibt; die Oberfläche versucht es später erneut. */
 static void power_off(void)
 {
+    if (sk_ota_busy()) {
+        ESP_LOGW(TAG, "Ausschalten verschoben: Update läuft");
+        return;
+    }
     sk_board_set_level(0);
     sk_power_off();
 }
@@ -439,6 +432,8 @@ void app_main(void)
     /* LVGL läuft schon in seinem eigenen Task: vor jedem Zugriff die Sperre nehmen */
     if (HAPTIC_ON && sk_haptic_init() != ESP_OK) ESP_LOGW(TAG, "Vibrationsmotor nicht verfügbar");
     bool has_power = sk_power_init() == ESP_OK; /* Akku (AXP2101) am I2C-Bus des Touch */
+    if (has_power) sk_power_log_rails();
+    sk_periph_quiet(); /* Verstärker und Audio-Chips aus (SoKnob spielt keinen Ton) */
     pthread_stacks_in_psram("cover", PRIO_COVER); /* ui_init startet den Cover-Thread */
     fonts_fill();
     const ui_config_t cfg = {
@@ -456,7 +451,6 @@ void app_main(void)
         .factory_reset = factory_reset,
         .power_off = power_off,
         .restart = esp_restart,
-        .deep_sleep = deep_sleep,
         .ota_status = sk_ota_status, /* Update über WLAN (sk_ota.c) */
         .ota_start = sk_ota_start,
     };

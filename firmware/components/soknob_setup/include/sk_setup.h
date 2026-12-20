@@ -116,7 +116,6 @@ typedef enum {
     SK_NET_SETUP,       /* Hotspot offen, wartet aufs Handy */
     SK_NET_TESTING,     /* neue Daten werden ausprobiert, Hotspot bleibt offen */
     SK_NET_DONE,        /* neue Daten passen und sind gespeichert; Hotspot schließt gleich */
-    SK_NET_PAUSED,      /* Tiefschlaf: Funk absichtlich aus, kein Wiederholen, kein Hotspot */
 } sk_net_state_t;
 
 typedef enum {
@@ -140,8 +139,6 @@ typedef enum {
     SK_EV_PHONE,         /* arg: Anzahl Geräte im Hotspot */
     SK_EV_AP_FAILED,     /* Hotspot ließ sich nicht öffnen: später erneut */
     SK_EV_TICK,          /* regelmäßig, für Zeitgrenzen */
-    SK_EV_PAUSE,         /* Tiefschlaf: Funk aus (nur aus „verbunden“/„verbindet“) */
-    SK_EV_RESUME,        /* aus dem Tiefschlaf: Funk an, gespeichertes WLAN verbinden */
 } sk_net_ev_kind_t;
 
 typedef struct {
@@ -159,8 +156,6 @@ typedef struct {
 #define SK_ACT_SAVE          (1u << 5) /* neue Daten speichern */
 #define SK_ACT_DROP_NEW      (1u << 6) /* neue Daten verwerfen (im RAM überschreiben) */
 #define SK_ACT_AP_CLOSE      (1u << 7)
-#define SK_ACT_RADIO_OFF     (1u << 8) /* Funk ganz aus (nach STA_STOP) */
-#define SK_ACT_RADIO_ON      (1u << 9) /* Funk wieder an (vor dem Verbinden) */
 
 #define SK_NET_TEST_MS       20000 /* so lange darf das Ausprobieren neuer Daten dauern */
 #define SK_NET_TEST_TRIES    2     /* Versuche mit neuen Daten, bevor ein Fehler gemeldet wird */
@@ -213,7 +208,6 @@ typedef struct {
     void (*random)(uint8_t *out, size_t n);      /* Zufall für das Hotspot-Passwort */
     const char *(*device_id)(void);              /* 4 Zeichen für „SoKnob-XXXX“ (z. B. aus der MAC) */
     bool (*link_info)(uint8_t ip[4], int8_t *rssi); /* verbunden: eigene IP, Signal in dBm (optional) */
-    void (*radio)(bool on);                      /* Funk aus/an für den Tiefschlaf (optional) */
 } sk_net_driver_t;
 
 typedef struct {
@@ -237,9 +231,6 @@ void sk_net_event(sk_net_ev_kind_t kind, int arg);
 void sk_net_request_setup(void);
 void sk_net_cancel_setup(void);
 void sk_net_forget(void);
-/** Tiefschlaf: WLAN absichtlich aus (true) bzw. wieder an und verbinden (false). Während der Einrichtung
- *  ohne Wirkung. */
-void sk_net_pause(bool pause);
 
 /** Neue Zugangsdaten von der Seite: werden kopiert und ausprobiert. false = gerade nicht möglich. */
 bool sk_net_submit(const sk_wifi_creds_t *c);

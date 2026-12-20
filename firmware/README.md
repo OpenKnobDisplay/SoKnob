@@ -42,7 +42,7 @@ firmware/sim/build/sonos_cli                           # Räume und Wiedergabe a
 | Wischen per Tastatur | Pfeiltasten (Richtung des Fingers) |
 | Ziehen im Testablauf | `--do "press 400 150; move 250 150; shot a.png; release"` |
 | Weitere Tasten | Leertaste Wiedergabe/Pause, `M` stumm, `V` Cover/Titel, `R` Drehmodus, Esc zurück, Enter tippt in die Mitte |
-| Knopf am Gehäuse | `P` kurz (Display aus/an; im Menü: gewählten Punkt ausführen), `H` halten (Menü Tiefschlaf/Ausschalten/Neu starten) |
+| Knopf am Gehäuse | `P` kurz (Display aus/an; im Menü: gewählten Punkt ausführen), `H` halten (Menü Ausschalten/Neu starten) |
 
 Der Simulator steuert das echte Sonos-System im Heimnetz. Optionen:
 
