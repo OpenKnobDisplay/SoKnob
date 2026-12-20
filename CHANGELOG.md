@@ -7,6 +7,9 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+### Added
+- More accent colors: besides the cover color and green, blue, violet, pink, red, orange and yellow.
+
 ## [0.2.0] – 2026-12-20
 
 ### Added

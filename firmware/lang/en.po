@@ -251,6 +251,10 @@ msgstr "frames/s"
 msgid "Bitte warten"
 msgstr "Please wait"
 
+#: components/soknob_ui/scr_opts.c
+msgid "Blau"
+msgstr "Blue"
+
 #: components/soknob_ui/scr_opts.c components/soknob_ui/scr_volume.c components/soknob_ui/ui_nav.c
 msgid "Boost"
 msgstr "Boost"
@@ -350,6 +354,10 @@ msgstr "Episode"
 #: components/soknob_ui/scr_standby.c
 msgid "Fr."
 msgstr "Fri"
+
+#: components/soknob_ui/scr_opts.c
+msgid "Gelb"
+msgstr "Yellow"
 
 #: components/soknob_sonos/sk_spotify.c
 msgid "Genres & Stimmungen"
@@ -692,12 +700,20 @@ msgid "Okt."
 msgstr "Oct"
 
 #: components/soknob_ui/scr_opts.c
+msgid "Orange"
+msgstr "Orange"
+
+#: components/soknob_ui/scr_opts.c
 msgid "Original"
 msgstr "Original"
 
 #: components/soknob_ui/scr_wifi.c
 msgid "Passwort falsch?"
 msgstr "Wrong password?"
+
+#: components/soknob_ui/scr_opts.c
+msgid "Pink"
+msgstr "Pink"
 
 #: components/soknob_ui/scr_opts.c
 msgid "Player"
@@ -730,6 +746,10 @@ msgstr "Room display"
 #: components/soknob_ui/scr_opts.c
 msgid "Reihenfolge"
 msgstr "Order"
+
+#: components/soknob_ui/scr_opts.c
+msgid "Rot"
+msgstr "Red"
 
 #: components/soknob_ui/scr_wifi.c
 msgid "Router antwortet nicht"
@@ -970,6 +990,10 @@ msgstr "Connected"
 #: components/soknob_ui/scr_opts.c
 msgid "Version"
 msgstr "Version"
+
+#: components/soknob_ui/scr_opts.c
+msgid "Violett"
+msgstr "Violet"
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Von dieser Quelle nicht unterstützt"

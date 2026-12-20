@@ -683,7 +683,9 @@ static const char *const TRANS_L[] = {N_("3D-Würfel"), N_("Schieben")};
 static const int LANG_V[MAX_LANGS] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15};
 static const char *LANG_L[MAX_LANGS]; /* Sprachnamen in der eigenen Sprache, aus den Sprachdateien */
 static const char *const DESIGN_L[] = {N_("Klassisch"), N_("Glas")};
-static const char *const ACCENT_L[] = {N_("Aus Cover"), N_("Grün")};
+static const int ACCENT_V[] = {0, 1, 2, 3, 4, 5, 6, 7}; /* 0 = aus dem Cover, sonst ACCENTS in ui_settings.c */
+static const char *const ACCENT_L[] = {N_("Aus Cover"), N_("Grün"), N_("Blau"), N_("Violett"),
+                                       N_("Pink"), N_("Rot"), N_("Orange"), N_("Gelb")};
 static const char *const ROOMART_L[] = {N_("Geräte"), N_("Kacheln")};
 static const int LINK_V[] = {SK_LINK_EVENTS, SK_LINK_POLL, SK_LINK_NONE};
 static const char *const LINK_L[] = {N_("Events"), N_("Abfragen"), N_("Wird geprüft")};
@@ -720,7 +722,7 @@ static ui_opt_t SETTINGS[] = { /* nicht const: Zahl der Sprachen steht erst zur 
     {O_TRANSITION, N_("Wechsel ↑↓"), CHOICE(TWO_V, TRANS_L), NULL},
     {O_LANGUAGE, N_("Sprache"), OPT_CHOICE, 0, 0, 1, LANG_V, LANG_L, 1, NULL}, /* n_values: init_languages() */
     {O_DESIGN, N_("Design"), CHOICE(TWO_V, DESIGN_L), NULL},
-    {O_ACCENT, N_("Akzentfarbe"), CHOICE(TWO_V, ACCENT_L), NULL},
+    {O_ACCENT, N_("Akzentfarbe"), CHOICE(ACCENT_V, ACCENT_L), NULL},
     {O_ROOM_ART, N_("Raumdarstellung"), CHOICE(TWO_V, ROOMART_L), NULL},
     {O_SORT, N_("Reihenfolge"), CHOICE(TWO_V, SORT_L), NULL}, /* Musikauswahl */
     {O_GROUP_TYPE, N_("Nach Typ gruppieren"), OPT_BOOL, 0, 1, 1, NULL, NULL, 0, NULL},

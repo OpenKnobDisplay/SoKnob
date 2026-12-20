@@ -85,7 +85,7 @@ Design Klassisch:
 | Ausschalten (Akku) | Nur mit Akku: im Akkubetrieb ganz ausschalten, wenn im Standby so lange im eigenen Raum keine Musik lief (Nie, 5–60 min, Vorgabe 15 min) |
 | Ansicht in diesem Raum | Cover oder Titel |
 | Wechsel ↑↓ | 3D-Würfel oder Schieben |
-| Sprache, Design, Akzentfarbe | Deutsch/Englisch; Klassisch oder Glas; Farbe aus dem Cover oder Grün |
+| Sprache, Design, Akzentfarbe | Deutsch/Englisch; Klassisch oder Glas; Farbe aus dem Cover oder fest (Grün, Blau, Violett, Pink, Rot, Orange, Gelb) |
 | Raumdarstellung | gezeichnete Geräte oder Kacheln |
 | Reihenfolge, Nach Typ gruppieren, Zuletzt gespielt, Favoriten, Titellisten | Musikauswahl |
 | Spotify, WLAN | Anmeldung bzw. WLAN-Einrichtung starten |

@@ -40,8 +40,12 @@ void lv_image_cache_drop(const void *src);
  * ≈ 95 px bei 266 ppi) */
 #define UI_TOUCH_SLACK 14
 #define UI_COL_PROGRESS    lv_color_make(64, 64, 70) /* Spur von Fortschrittsring und -balken (gleich) */
-#define UI_COL_ACCENT      lv_color_make(52, 211, 153)
-#define UI_COL_ACCENT_DARK lv_color_make(18, 74, 54)
+/* Akzentfarbe aus der Einstellung „Akzentfarbe“ (Grün, Blau …; bei „Aus Cover“ Grün für Bedienelemente
+ * und Cover ohne kräftige Farbe). Die Farbe des Covers selbst gleitet über ui.accent. */
+#define UI_COL_ACCENT      ui_col_accent()
+#define UI_COL_ACCENT_DARK ui_col_accent_dark()
+lv_color_t ui_col_accent(void);
+lv_color_t ui_col_accent_dark(void); /* gedämpft, z. B. als Fläche hinter Text */
 #define UI_COL_BLACK       lv_color_make(0, 0, 0)
 
 /* ------------------------------------------------------------------ Bewegung (screens/common.py)

@@ -200,7 +200,7 @@ typedef struct {
     int standby_brightness;
     int transition;    /* 0 Würfel, 1 Schieben (vertikale Wechsel) */
     int design;        /* 0 Klassisch, 1 Glas */
-    int accent;        /* 0 aus Cover, 1 Grün */
+    int accent;        /* 0 aus Cover, sonst feste Farbe (ui_col_accent: 1 Grün, 2 Blau …) */
     int room_art;      /* 0 Geräte, 1 Kacheln */
     int sort;          /* 0 wie Sonos, 1 A–Z */
     int group_by_type; /* Favoriten nach Typ gruppieren */

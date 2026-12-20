@@ -251,6 +251,10 @@ msgstr ""
 msgid "Bitte warten"
 msgstr ""
 
+#: components/soknob_ui/scr_opts.c
+msgid "Blau"
+msgstr ""
+
 #: components/soknob_ui/scr_opts.c components/soknob_ui/scr_volume.c components/soknob_ui/ui_nav.c
 msgid "Boost"
 msgstr ""
@@ -349,6 +353,10 @@ msgstr ""
 
 #: components/soknob_ui/scr_standby.c
 msgid "Fr."
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "Gelb"
 msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
@@ -692,11 +700,19 @@ msgid "Okt."
 msgstr ""
 
 #: components/soknob_ui/scr_opts.c
+msgid "Orange"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
 msgid "Original"
 msgstr ""
 
 #: components/soknob_ui/scr_wifi.c
 msgid "Passwort falsch?"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "Pink"
 msgstr ""
 
 #: components/soknob_ui/scr_opts.c
@@ -729,6 +745,10 @@ msgstr ""
 
 #: components/soknob_ui/scr_opts.c
 msgid "Reihenfolge"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "Rot"
 msgstr ""
 
 #: components/soknob_ui/scr_wifi.c
@@ -969,6 +989,10 @@ msgstr ""
 
 #: components/soknob_ui/scr_opts.c
 msgid "Version"
+msgstr ""
+
+#: components/soknob_ui/scr_opts.c
+msgid "Violett"
 msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c

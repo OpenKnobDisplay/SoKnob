@@ -86,7 +86,7 @@ Classic design:
 | Power off (battery) | only with a battery: on battery power, switch off completely if no music played in the device's own room for that long in standby (never, 5–60 min, default 15 min) |
 | View in this room | cover or text |
 | Transition ↑↓ | 3D cube or slide |
-| Language, design, accent colour | German/English; classic or glass; colour from the cover or green |
+| Language, design, accent colour | German/English; classic or glass; colour from the cover or fixed (green, blue, violet, pink, red, orange, yellow) |
 | Room display | drawn devices or tiles |
 | Order, group by type, recently played, favourites, track lists | music selection |
 | Spotify, Wi-Fi | start login / Wi-Fi setup |

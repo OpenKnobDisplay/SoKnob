@@ -256,7 +256,7 @@ static ui_cover_t *load(const char *url)
     c->has_accent = ui_img_vivid_color(src, w, h, a);
     c->accent = c->has_accent ? lv_color_make(a[0], a[1], a[2]) : UI_COL_ACCENT;
     free(src);
-    /* Getönt in die Akzentfarbe, die beim Laden gilt (Einstellung „Akzentfarbe“: aus dem Cover oder Grün),
+    /* Getönt in die Akzentfarbe, die beim Laden gilt (Einstellung „Akzentfarbe“: aus dem Cover oder fest),
      * abgedunkelt auf UI_HALO_TINT_LUMA statt Schwarz (wirkte grau) */
     lv_color_t ac = ui_cfg.accent == 0 ? c->accent : UI_COL_ACCENT;
     float la = (0.2126f * ac.red + 0.7152f * ac.green + 0.0722f * ac.blue) / 255.0f;

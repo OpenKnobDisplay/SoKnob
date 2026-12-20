@@ -350,3 +350,31 @@ void ui_settings_set_text_view(const char *uuid, bool text)
         ui_settings_save();
     }
 }
+
+/* ------------------------------------------------------------------ Akzentfarbe */
+
+/* Feste Akzentfarben (Einstellung „Akzentfarbe“ ab 1; 0 = aus dem Cover, dann Grün für Bedienelemente).
+ * Hell genug für Schrift und Ringe auf Schwarz und auf Glas; die Reihenfolge ist gespeichert, also nur
+ * hinten ergänzen. Bezeichnungen in scr_opts.c (ACCENT_L). */
+static const lv_color_t ACCENTS[] = {
+    LV_COLOR_MAKE(52, 211, 153),  /* Grün */
+    LV_COLOR_MAKE(96, 165, 250),  /* Blau */
+    LV_COLOR_MAKE(167, 139, 250), /* Violett */
+    LV_COLOR_MAKE(244, 114, 182), /* Pink */
+    LV_COLOR_MAKE(248, 113, 113), /* Rot */
+    LV_COLOR_MAKE(251, 146, 60),  /* Orange */
+    LV_COLOR_MAKE(250, 204, 21),  /* Gelb */
+};
+#define N_ACCENTS ((int)(sizeof ACCENTS / sizeof ACCENTS[0]))
+
+lv_color_t ui_col_accent(void)
+{
+    int i = ui_cfg.accent - 1;
+    return i >= 0 && i < N_ACCENTS ? ACCENTS[i] : ACCENTS[0];
+}
+
+lv_color_t ui_col_accent_dark(void)
+{
+    lv_color_t c = ui_col_accent(); /* gut ein Drittel der Helligkeit, wie das frühere Dunkelgrün */
+    return lv_color_make((uint8_t)(c.red * 35 / 100), (uint8_t)(c.green * 35 / 100), (uint8_t)(c.blue * 35 / 100));
+}
