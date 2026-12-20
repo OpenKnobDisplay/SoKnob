@@ -1,0 +1,9 @@
+# Dependabot: schlägt monatlich neue Versionen der GitHub-Actions als Pull Request vor.
+# Die Actions sind in den Workflows per Commit-Kennung (SHA) festgenagelt; Dependabot pflegt
+# Kennung und Versionskommentar gemeinsam.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
