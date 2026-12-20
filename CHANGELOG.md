@@ -7,6 +7,9 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+### Fixed
+- A swipe right after waking or onto a slow-to-build page (e.g. Spotify) no longer snaps back.
+
 ## [0.1.2] – 2026-12-19
 
 ### Added

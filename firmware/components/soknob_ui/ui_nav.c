@@ -846,6 +846,8 @@ typedef struct {
     bool down, long_done, hold_done;
     int axis; /* 0 offen, 1 waagerecht, 2 senkrecht */
     int sign; /* Fingerrichtung, die den Live-Wechsel treibt (0 = keiner) */
+    int live_moves;   /* Touch-Punkte, seit der neue Screen aufgebaut ist (Live-Wechsel) */
+    bool live_slow;   /* der Aufbau hielt länger auf als das Fenster für den Schwung */
     bool cover; /* Wiedergabe: Cover folgt dem Finger (waagerecht) */
     ui_list_t *scroll; /* Karussell folgt dem Finger (waagerecht) */
     int scroll_n;
@@ -941,9 +943,18 @@ static void on_motion(lv_point_t p)
             }
         } else {
             int sx = d->axis == 1 ? (dx < 0 ? -1 : 1) : 0, sy = d->axis == 2 ? (dy < 0 ? -1 : 1) : 0;
-            if (live_start(sx, sy)) d->sign = (sx + sy) < 0 ? -1 : 1;
+            uint32_t t_build = lv_tick_get();
+            if (live_start(sx, sy)) {
+                d->sign = (sx + sy) < 0 ? -1 : 1;
+                d->live_moves = 0;
+                d->live_slow = lv_tick_diff(lv_tick_get(), t_build) >= UI_GESTURE_WINDOW_MS;
+                if (d->live_slow) printf("[nav] Wischen: Aufbau von Screen %d dauerte %u ms\n", (int)s_screen,
+                                         (unsigned)lv_tick_diff(lv_tick_get(), t_build));
+                return; /* dieser Punkt stammt von vor dem Aufbau, er zählt nicht als Bewegung danach */
+            }
         }
     }
+    if (d->sign) d->live_moves++;
     if (d->cover) scr_playback_drag(dx);
     if (d->scroll) scroll_drag(d, dx);
     if (d->sign && s_tr.active && s_tr.live) {
@@ -986,6 +997,14 @@ static void on_release(void)
     if (d->cover) {
         scr_playback_drag_end(dx, trail_speed(d, 1)); /* px/ms am Ende der Geste */
         ui_dirty();
+        return;
+    }
+    if (d->sign && d->live_slow && d->live_moves < 2) {
+        /* Der Aufbau des neuen Screens hat den LVGL-Task so lange aufgehalten (beim ersten Mal z. B. die
+         * Einstellungen, ~0,3 s), dass vom weiteren Wischen kein Punkt mehr ankam: Strecke und Schwung
+         * sind unbekannt. Der Finger hatte die Schwelle in diese Richtung schon überschritten, also
+         * gilt der Wechsel (sonst federte er unbemerkt zurück). */
+        live_release(s_tr.active ? (s_tr.p > UI_GESTURE_COMMIT ? s_tr.p : UI_GESTURE_COMMIT) : 1.0f, 0, 0, 0);
         return;
     }
     if (d->sign) {
