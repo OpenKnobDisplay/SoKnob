@@ -62,6 +62,9 @@ typedef enum {
 void ui_nav_create(lv_obj_t *scr);
 void ui_nav_tick(uint32_t now, float dt);
 void ui_nav_detent(int n, uint32_t dt_ms);
+void ui_nav_key(int key);                  /* Tastatur im Simulator (ui_key_t) */
+void ui_nav_tap(int x, int y);             /* Gesten aus Messabläufen */
+void ui_nav_long_press(int x, int y);
 void ui_nav_home_silently(void);
 ui_screen_t ui_nav_screen(void);
 void ui_nav_go(ui_screen_t screen, int direction); /* direction 0: aus der Lage im Stapel */

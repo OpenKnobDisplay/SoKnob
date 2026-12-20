@@ -916,8 +916,9 @@ static void input_cb(lv_event_t *e)
 
 /* ------------------------------------------------------------------ öffentliche Eingaben */
 
-void ui_input_key(ui_key_t key)
+void ui_nav_key(int k)
 {
+    ui_key_t key = (ui_key_t)k;
     switch (key) {
     case UI_KEY_UP: swipe(0, -1); break;
     case UI_KEY_DOWN: swipe(0, 1); break;
@@ -958,12 +959,12 @@ void ui_input_key(ui_key_t key)
     ui_dirty();
 }
 
-void ui_input_tap(int x, int y)
+void ui_nav_tap(int x, int y)
 {
     tap(x, y);
 }
 
-void ui_input_long_press(int x, int y)
+void ui_nav_long_press(int x, int y)
 {
     if (ui_wake()) long_press(x, y);
     if (s_queue_on_release) {

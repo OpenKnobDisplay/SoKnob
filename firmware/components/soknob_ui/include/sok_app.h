@@ -13,3 +13,6 @@
 
 /** Das Modul der App SoKnob. */
 const ui_module_t *sok_module(void);
+
+/** Zuletzt gewählter Raum (UUID) aus den Einstellungen, "" = keiner. Erst nach ui_init gültig. */
+const char *ui_last_room(void);

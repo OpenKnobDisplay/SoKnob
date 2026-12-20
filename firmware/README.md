@@ -323,9 +323,12 @@ Kacheln (`ui_tile_set_loader`), die Kopfzeile der Wertelisten (`scr_opts_set_hea
 Eigene Einstellungen meldet ein Modul als Abschnitt an (`ui_settings_register`); die Datei bleibt ein Text.
 
 Der Simulator baut den Kern als eigene Bibliotheken (`knob_base`, `knob_i18n`, `knob_setup`, `knob_ui`),
-die die Header von SoKnob und vom Sonos-Kern nicht sehen.
-Greift der Kern doch darauf zu, bricht der Bau ab. Ein Rahmenprogramm mit mehreren Apps (HomeKnob) kann so
-später denselben Kern mit eigenen Modulen nutzen.
+die die Header von SoKnob und vom Sonos-Kern nicht sehen. Das Prüfprogramm `knob_check` bindet sie
+vollständig und ohne App; ruft der Kern etwas aus der App auf, bricht der Bau ab.
+
+Auf dem Gerät startet das Board von KnobCore die App: `main/main.c` ruft nur `knob_start()`
+(`knob_main.h`) mit Modul, Namen und dem eigenen Start (Sonos-Task) auf. Display, Oberfläche, Drehring,
+Taste, WLAN, Uhrzeit, Update und Wächter übernimmt der Kern.
 
 **Kern (`knobcore/ui`)**
 

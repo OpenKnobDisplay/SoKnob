@@ -62,6 +62,13 @@ set(KNOB_APP_LANG_DIR "${FW_DIR}/lang") # Übersetzungen der App; der Kern bring
 add_subdirectory("${FW_DIR}/components/knobcore" "${CMAKE_BINARY_DIR}/knobcore")
 add_subdirectory("${FW_DIR}/components/soknob_sonos" "${CMAKE_BINARY_DIR}/soknob_sonos")
 
+# Grenzprüfung: der ganze Kern allein gebunden (ohne App, ohne Sonos-Kern). Ruft er etwas aus der App
+# auf, fehlt ein Symbol und der Bau bricht ab. (Bei normalen Bibliotheken findet der Linker unter macOS
+# Symbole in allen Bibliotheken, egal in welcher Reihenfolge; deshalb hier WHOLE_ARCHIVE.)
+add_executable(knob_check knob_check.c)
+target_link_libraries(knob_check PRIVATE "$<LINK_LIBRARY:WHOLE_ARCHIVE,knob_ui,knob_setup,knob_i18n,knob_base>"
+  lvgl m pthread)
+
 # App SoKnob als Modul des Kerns
 set(UI_DIR "${FW_DIR}/components/soknob_ui")
 file(GLOB UI_SOKNOB_SRC CONFIGURE_DEPENDS "${UI_DIR}/*.c")
