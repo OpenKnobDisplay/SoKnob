@@ -25,4 +25,8 @@ dependencies:
     public: true
   # WLAN über den Funk-Coprozessor (SDIO). Stellt dieselbe esp_wifi-API bereit wie ein Chip mit
   # eingebautem WLAN; der P4 selbst hat keins.
-  espressif/esp-extconn: "0.4.0"
+  # Eigene Kopie (components/esp-extconn, Apache-2.0) mit Neustart des Coprozessors ohne Neustart des
+  # Geräts (esp_extconn_power_off/esp_extconn_restart), damit er im Standby ganz aus sein kann.
+  espressif/esp-extconn:
+    version: "0.4.0"
+    override_path: "../components/esp-extconn"
