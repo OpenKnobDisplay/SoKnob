@@ -151,6 +151,10 @@ int sk_sonos_max_volume(void);
  *  Zeit nicht den Raum, es wird gleich erneut gefragt. Aus beliebigem Thread. */
 void sk_sonos_net_grace(uint32_t ms);
 
+/** WLAN verbunden (true) oder weg (false). Ohne Netz sucht der Task nicht, sondern zeigt „Verbinde mit
+ *  WLAN …“ und sucht sofort, sobald es wieder da ist. Vorgabe: verbunden (Simulator). Aus beliebigem Thread. */
+void sk_sonos_set_online(bool up);
+
 /**
  * Nur Demo-Modus des Simulators (Bildschirmfotos für die Doku): Zustand bzw. Liste veröffentlichen, ohne
  * dass der Task läuft. Spricht kein Netz an; Befehle der Oberfläche bleiben unbearbeitet liegen.

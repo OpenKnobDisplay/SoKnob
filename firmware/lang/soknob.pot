@@ -991,6 +991,10 @@ msgstr ""
 msgid "USB 7 Uhr"
 msgstr ""
 
+#: components/soknob_sonos/sk_sonos_task.c
+msgid "Verbinde mit WLAN …"
+msgstr ""
+
 #: components/soknob_ui/scr_wifi.c
 msgid "Verbinde mit „%s“ …"
 msgstr ""

@@ -194,8 +194,19 @@ static void toast_error(int rc)
     else toast(TR("Lautsprecher-Fehler %d"), rc);
 }
 
+/* WLAN verbunden (sk_sonos_set_online); ohne Netz wartet die Suche, statt „nichts gefunden“ zu melden */
+static volatile bool s_online = true;
+static bool s_wait_net; /* Suche wartet aufs WLAN */
+
 static void set_status(sk_status_t status, const char *message)
 {
+    /* Ohne WLAN ist jeder Fehler die Folge davon („Kein erreichbarer Raum“ nach dem Wecken):
+     * stattdessen auf das Netz warten und dann sofort suchen */
+    if (status == SK_STATUS_ERROR && !s_online) {
+        status = SK_STATUS_DISCOVERING;
+        message = N_("Verbinde mit WLAN …");
+        s_wait_net = true;
+    }
     s_st.status = status;
     snprintf(s_st.message, sizeof s_st.message, "%s", message);
     printf("[sonos] %s\n", message[0] ? message : "bereit");
@@ -407,6 +418,13 @@ static void connect_sonos(void)
 {
     s_last_try = sk_now_ms();
     s_st.found = 0;
+    if (!s_online) {
+        s_wait_net = true;
+        set_status(SK_STATUS_DISCOVERING, N_("Verbinde mit WLAN …"));
+        post();
+        return;
+    }
+    s_wait_net = false;
     set_status(SK_STATUS_DISCOVERING, N_("Suche Lautsprecher …"));
     post();
 
@@ -1416,6 +1434,8 @@ static void *task_main(void *arg)
         } else if (s_st.status == SK_STATUS_ERROR &&
                    now - s_last_try >= (s_st.sleeping ? RETRY_SLEEP_MS : RETRY_MS)) {
             connect_sonos();
+        } else if (s_wait_net && s_online) {
+            connect_sonos(); /* WLAN ist da: sofort suchen */
         }
         if (!any) idle_wait(s_st.sleeping ? IDLE_SLEEP_MS : IDLE_AWAKE_MS);
     }
@@ -1444,7 +1464,7 @@ bool sk_sonos_start(const sk_sonos_config_t *cfg)
     s_events_ok = !cfg->no_events && sk_events_start();
     if (!cfg->no_events && !s_events_ok) printf("[events] Empfänger nicht startbar – nur Abfragen\n");
     reset_room_state();
-    set_status(SK_STATUS_DISCOVERING, N_("Suche Lautsprecher …"));
+    set_status(SK_STATUS_DISCOVERING, s_online ? N_("Suche Lautsprecher …") : N_("Verbinde mit WLAN …"));
     post();
 
     s_running = true;
@@ -1464,6 +1484,15 @@ void sk_sonos_stop(void)
     sk_spotify_stop();
     sk_events_stop();
     s_events_ok = false;
+}
+
+void sk_sonos_set_online(bool up)
+{
+    if (s_online == up) return;
+    s_online = up;
+    pthread_mutex_lock(&s_lock);
+    pthread_cond_signal(&s_cmd_cond); /* Task wartet evtl. (idle_wait) */
+    pthread_mutex_unlock(&s_lock);
 }
 
 void sk_sonos_net_grace(uint32_t ms)

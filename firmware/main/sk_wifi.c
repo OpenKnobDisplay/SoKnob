@@ -509,6 +509,7 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
             err = SK_NET_ERR_TIMEOUT; /* „verlassen“, ohne dass wir es wollten */
         }
         ESP_LOGW(TAG, "Getrennt, Grund %u (%s)", d->reason, err ? sk_net_err_name(err) : "selbst getrennt");
+        sk_sonos_set_online(false);
         sk_net_event(SK_EV_DISCONNECTED, err);
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         const ip_event_got_ip_t *e = data;
@@ -522,6 +523,7 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         }
         s_own_leave = false;
         xEventGroupSetBits(s_events, BIT_CONNECTED);
+        sk_sonos_set_online(true);
         sk_net_event(SK_EV_GOT_IP, 0);
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_AP_STACONNECTED) {
         count_phones(+1);
@@ -575,6 +577,7 @@ esp_err_t sk_wifi_start(const sk_wifi_web_t *web)
 {
     s_events = xEventGroupCreate();
     ESP_RETURN_ON_FALSE(s_events, ESP_ERR_NO_MEM, TAG, "Event-Group");
+    sk_sonos_set_online(false); /* bis zur ersten IP: Lautsprechersuche wartet */
 
     ESP_RETURN_ON_ERROR(nvs_start(), TAG, "NVS");
     ESP_RETURN_ON_ERROR(esp_netif_init(), TAG, "Netzwerkstapel");

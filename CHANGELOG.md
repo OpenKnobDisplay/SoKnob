@@ -23,6 +23,8 @@ with a release installed update over Wi-Fi (Settings → Update).
   waking up is as fast as before.
 - On battery power in standby, the processor runs slower: 100 instead of 400 MHz while the clock is shown,
   40 MHz with the display off (roughly a third less standby current).
+- Without Wi-Fi the start screen says "Connecting to Wi-Fi …" instead of "No speakers found" or "No
+  reachable room"; the speaker search starts as soon as Wi-Fi is connected.
 
 ### Fixed
 - No white flash of the display at startup: the panel now starts dark and lights up with the first image.
