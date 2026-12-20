@@ -24,6 +24,10 @@ with a release installed update over Wi-Fi (Settings → Update).
 - On battery power in standby, the processor runs slower: 100 instead of 400 MHz while the clock is shown,
   40 MHz with the display off (roughly a third less standby current).
 
+### Fixed
+- No white flash of the display at startup: the panel now starts dark and lights up with the first image.
+
+
 ## [0.2.0] – 2026-12-20
 
 ### Added

@@ -5,7 +5,7 @@
 # erzeugt daraus beim Konfigurieren C-Tabellen; sk_board.c greift über Gerätenamen darauf zu.
 
 set(SK_BOARD_NAME "esp32_p4_knob_touch_amoled_1_75")
-set(main_srcs main.c sk_board.c sk_button.c sk_imu.c sk_irqwatch.c sk_jpeg.c sk_knob.c sk_lv_mem.c sk_ota.c sk_periph.c sk_plog.c sk_pm.c sk_power.c sk_powerlog.c sk_profile.c sk_realloc.c sk_settings.c
+set(main_srcs main.c sk_board.c sk_button.c sk_imu.c sk_irqwatch.c sk_jpeg.c sk_knob.c sk_lv_mem.c sk_ota.c sk_panel_init.c sk_periph.c sk_plog.c sk_pm.c sk_power.c sk_powerlog.c sk_profile.c sk_realloc.c sk_settings.c
               sk_time.c sk_wifi.c)
 set(main_includes .)
 
@@ -60,3 +60,6 @@ idf_component_set_property(${COMPONENT_NAME} WHOLE_ARCHIVE TRUE)
 # realloc() firmwareweit über sk_realloc.c: große Blöcke nicht unter der Heap-Sperre kopieren
 # (sonst lange Interruptsperren → rotes Aufblitzen). -u holt die Funktion sicher aus libmain.a.
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=realloc" "-u __wrap_realloc")
+
+# Panel dunkel einschalten (sk_panel_init.c): eigene Init-Befehle mit Helligkeit 0 statt voll
+target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=esp_lcd_new_panel_co5300")
