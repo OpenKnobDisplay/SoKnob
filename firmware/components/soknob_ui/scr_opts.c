@@ -279,20 +279,20 @@ int ui_opt_get(const ui_opt_t *o)
     switch (o->id) {
     case O_BRIGHTNESS: return *ui_brightness_cfg(); /* USB oder Akku, je nach Stromquelle */
     case O_ROTATION: return ui_cfg.rotation_mode;
-    case O_MAX_VOLUME: return ui_cfg.max_volume;
+    case O_MAX_VOLUME: return mus_cfg.max_volume;
     case O_DIM: return ui_cfg.dim_after;
     case O_SLEEP: return ui_cfg.sleep_after;
     case O_STANDBY: return *ui_standby_cfg(); /* wie die Helligkeit je Stromquelle */
     case O_STANDBY_BRIGHT: return ui_cfg.standby_brightness;
     case O_OFF: return ui_cfg.off_after;
-    case O_VIEW: return ui_settings_text_view(ui.st.room_uuid);
+    case O_VIEW: return mus_text_view(ui.st.room_uuid);
     case O_TRANSITION: return ui_cfg.transition;
     case O_DESIGN: return ui_cfg.design;
     case O_GLASS: return ui_cfg.glass_level;
     case O_ACCENT: return ui_cfg.accent;
     case O_TEXT_SIZE: return ui_cfg.text_size;
     case O_LIFT: return ui_cfg.lift_wake;
-    case O_ROOM_ART: return ui_cfg.room_art;
+    case O_ROOM_ART: return mus_cfg.room_art;
     case O_LINK: return ui.st.link;
     case O_SPOTIFY: return ui.sp.status;
     case O_WIFI: return wifi_value();
@@ -303,11 +303,11 @@ int ui_opt_get(const ui_opt_t *o)
     case O_BATTERY: return battery_value();
     case O_UPDATE: return (int)s_ota.state;
     case O_ORIENT: return s_orient;
-    case O_SORT: return ui_cfg.sort;
-    case O_GROUP_TYPE: return ui_cfg.group_by_type;
-    case O_SHOW_RECENT: return ui_cfg.show_recent;
-    case O_SHOW_FAVS: return ui_cfg.show_favorites;
-    case O_TRACK_STYLE: return ui_cfg.track_style;
+    case O_SORT: return mus_cfg.sort;
+    case O_GROUP_TYPE: return mus_cfg.group_by_type;
+    case O_SHOW_RECENT: return mus_cfg.show_recent;
+    case O_SHOW_FAVS: return mus_cfg.show_favorites;
+    case O_TRACK_STYLE: return mus_cfg.track_style;
     case O_SHUFFLE: return ui.st.shuffle;
     case O_REPEAT: return ui.st.repeat;
     default:
@@ -326,7 +326,7 @@ void ui_opt_set(const ui_opt_t *o, int v)
     case O_BRIGHTNESS: cfg = ui_brightness_cfg(); break;
     case O_ROTATION: cfg = &ui_cfg.rotation_mode; break;
     case O_MAX_VOLUME:
-        cfg = &ui_cfg.max_volume;
+        cfg = &mus_cfg.max_volume;
         sk_sonos_set_max_volume(v);
         break;
     case O_DIM: cfg = &ui_cfg.dim_after; break;
@@ -334,14 +334,14 @@ void ui_opt_set(const ui_opt_t *o, int v)
     case O_STANDBY: cfg = ui_standby_cfg(); break;
     case O_STANDBY_BRIGHT: cfg = &ui_cfg.standby_brightness; break;
     case O_OFF: cfg = &ui_cfg.off_after; break;
-    case O_VIEW: ui_settings_set_text_view(ui.st.room_uuid, v != 0); return;
+    case O_VIEW: mus_set_text_view(ui.st.room_uuid, v != 0); return;
     case O_TRANSITION: cfg = &ui_cfg.transition; break;
     case O_DESIGN: cfg = &ui_cfg.design; break;
     case O_GLASS: cfg = &ui_cfg.glass_level; break;
     case O_ACCENT: cfg = &ui_cfg.accent; break;
     case O_TEXT_SIZE: cfg = &ui_cfg.text_size; break;
     case O_LIFT: cfg = &ui_cfg.lift_wake; break;
-    case O_ROOM_ART: cfg = &ui_cfg.room_art; break;
+    case O_ROOM_ART: cfg = &mus_cfg.room_art; break;
     case O_LINK: return; /* nur Anzeige */
     case O_SPOTIFY: return; /* Antippen öffnet die Anmeldung (scr_opts_tap) */
     case O_WIFI: return;    /* Antippen öffnet die Einrichtung (scr_opts_tap) */
@@ -356,11 +356,11 @@ void ui_opt_set(const ui_opt_t *o, int v)
         ui_settings_save();
         ui_debug_apply();
         return;
-    case O_SORT: cfg = &ui_cfg.sort; break;
-    case O_GROUP_TYPE: cfg = &ui_cfg.group_by_type; break;
-    case O_SHOW_RECENT: cfg = &ui_cfg.show_recent; break;
-    case O_SHOW_FAVS: cfg = &ui_cfg.show_favorites; break;
-    case O_TRACK_STYLE: cfg = &ui_cfg.track_style; break;
+    case O_SORT: cfg = &mus_cfg.sort; break;
+    case O_GROUP_TYPE: cfg = &mus_cfg.group_by_type; break;
+    case O_SHOW_RECENT: cfg = &mus_cfg.show_recent; break;
+    case O_SHOW_FAVS: cfg = &mus_cfg.show_favorites; break;
+    case O_TRACK_STYLE: cfg = &mus_cfg.track_style; break;
     case O_SHUFFLE: ui_send(SK_CMD_PLAY_MODE, v, ui.st.repeat, NULL); return;
     case O_REPEAT: ui_send(SK_CMD_PLAY_MODE, ui.st.shuffle, v, NULL); return;
     default:

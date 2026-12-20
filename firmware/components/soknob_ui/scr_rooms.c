@@ -69,7 +69,7 @@ static char s_art[SK_MAX_PLAYERS][8 + 3 * SK_MAX_PARTS]; /* „devart:…“ je 
 
 static void tile_of(int i, const char **url, const char **name)
 {
-    *url = ui_cfg.room_art == 0 ? ui_devart_sig(P(i), s_art[i], sizeof s_art[i]) : NULL;
+    *url = mus_cfg.room_art == 0 ? ui_devart_sig(P(i), s_art[i], sizeof s_art[i]) : NULL;
     *name = P(i)->name;
 }
 
@@ -94,7 +94,7 @@ static const char *devices_of(int i, char *buf, size_t n)
     const char *sub = role_name(p, SK_ROLE_SUB), *rl = role_name(p, SK_ROLE_REAR_LEFT),
                *rr = role_name(p, SK_ROLE_REAR_RIGHT);
     buf[0] = 0;
-    if (ui_cfg.room_art != 0 || !main) return buf;
+    if (mus_cfg.room_art != 0 || !main) return buf;
     if (right && !strcmp(right, main)) snprintf(buf, n, TR("Stereopaar %s"), main);
     else if (right) snprintf(buf, n, "%s + %s", main, right);
     else snprintf(buf, n, "%s", main);
@@ -161,7 +161,7 @@ static void select_room(const char *uuid)
     memset(&ui.st.track, 0, sizeof ui.st.track);
     ui.st.volume = -1;
     ui.volume_ui = -1;
-    snprintf(ui_cfg.last_room, sizeof ui_cfg.last_room, "%s", uuid);
+    snprintf(mus_cfg.last_room, sizeof mus_cfg.last_room, "%s", uuid);
     ui_settings_save();
     scr_playback_on_state();
 }

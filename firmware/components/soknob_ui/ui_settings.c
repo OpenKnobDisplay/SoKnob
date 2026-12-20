@@ -2,7 +2,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 /**
- * ui_settings.c – Einstellungen laden und speichern (settings.py im Emulator).
+ * ui_settings.c – Einstellungsspeicher des Rahmens (settings.py im Emulator).
+ *
+ * Alle Module teilen sich einen Text; jedes meldet seinen Abschnitt an (ui_settings_register): Zahlen als
+ * Tabelle, alles andere über eigene Lese- und Schreibfunktionen. Die Musik-App steht in mus_settings.c.
  *
  * Format: eine Zeile pro Wert, „schlüssel=wert“. Unbekannte Schlüssel werden ignoriert, fehlende
  * behalten ihren Standardwert – so bleiben alte Dateien nach Updates lesbar.
@@ -27,7 +30,6 @@ ui_settings_t ui_cfg = {
     .brightness = 70, /* AMOLED: helle Flächen kosten Strom, 70 % ist gut lesbar */
     .brightness_battery = 50, /* im Akkubetrieb dunkler: hält länger */
     .rotation_mode = 1,
-    .max_volume = 100,
     .dim_after = 30,
     .sleep_after = 300,
     .off_after = 900, /* Akku: nach 15 min Ruhe ganz aus */
@@ -39,12 +41,6 @@ ui_settings_t ui_cfg = {
     .design = 1, /* Glas-Design als Vorgabe (Emulator: classic) */
     .accent = 0,
     .lift_wake = 1,
-    .room_art = 0,
-    .sort = 0,
-    .group_by_type = 0,
-    .show_recent = 1,
-    .show_favorites = 1,
-    .track_style = 0,
     .debug = 0,
 };
 
@@ -55,10 +51,11 @@ static lv_timer_t *s_save_timer;
 #define SAVE_DELAY_MS 1500
 
 /* wachsender Text im Speicher (statt FILE*, damit Datei und NVS denselben Weg nehmen) */
-typedef struct {
+struct ui_settings_buf_s {
     char *p;
     size_t n, cap;
-} buf_t;
+};
+typedef ui_settings_buf_t buf_t;
 
 static void put(buf_t *b, const char *s, size_t n)
 {
@@ -84,8 +81,7 @@ static void puts_(buf_t *b, const char *s)
     put(b, s, strlen(s));
 }
 
-static void putf(buf_t *b, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
-static void putf(buf_t *b, const char *fmt, ...)
+void ui_settings_put(buf_t *b, const char *fmt, ...)
 {
     char tmp[300];
     va_list ap;
@@ -95,16 +91,11 @@ static void putf(buf_t *b, const char *fmt, ...)
     if (n > 0) put(b, tmp, (size_t)n < sizeof tmp ? (size_t)n : sizeof tmp - 1);
 }
 
-typedef struct {
-    const char *key;
-    int *val;
-} int_field_t;
-
-static const int_field_t FIELDS[] = {
+/* Zahlenwerte des Rahmens; die Reihenfolge bestimmt nur die Reihenfolge in der Datei */
+static const ui_settings_int_t FIELDS[] = {
     {"brightness", &ui_cfg.brightness},
     {"brightness_battery", &ui_cfg.brightness_battery},
     {"rotation_mode", &ui_cfg.rotation_mode},
-    {"max_volume", &ui_cfg.max_volume},
     {"dim_after", &ui_cfg.dim_after},
     {"sleep_after", &ui_cfg.sleep_after},
     {"off_after", &ui_cfg.off_after},
@@ -117,18 +108,44 @@ static const int_field_t FIELDS[] = {
     {"accent", &ui_cfg.accent},
     {"text_size", &ui_cfg.text_size},
     {"lift_wake", &ui_cfg.lift_wake},
-    {"room_art", &ui_cfg.room_art},
-    {"sort", &ui_cfg.sort},
-    {"group_by_type", &ui_cfg.group_by_type},
-    {"show_recent", &ui_cfg.show_recent},
-    {"show_favorites", &ui_cfg.show_favorites},
-    {"track_style", &ui_cfg.track_style},
     {"debug", &ui_cfg.debug},
 };
 
+static bool shell_parse(const char *key, char *val)
+{
+    if (strcmp(key, "language")) return false;
+    sk_i18n_set_code(val); /* Kürzel der Sprachdatei, z. B. "en" (Nummern ändern sich mit neuen Sprachen) */
+    return true;
+}
+
+static void shell_build(buf_t *b)
+{
+    ui_settings_put(b, "language=%s\n", sk_i18n_code());
+}
+
+static const ui_settings_section_t SHELL_SECTION = {
+    .ints = FIELDS,
+    .n_ints = (int)(sizeof FIELDS / sizeof FIELDS[0]),
+    .parse = shell_parse,
+    .build = shell_build,
+};
+
+/* angemeldete Abschnitte: der Rahmen zuerst, dann die Apps */
+#define MAX_SECTIONS 8
+static const ui_settings_section_t *s_sections[MAX_SECTIONS] = {&SHELL_SECTION};
+static int s_n_sections = 1;
+
+void ui_settings_register(const ui_settings_section_t *s)
+{
+    for (int i = 0; i < s_n_sections; i++) {
+        if (s_sections[i] == s) return;
+    }
+    if (s_n_sections < MAX_SECTIONS) s_sections[s_n_sections++] = s;
+}
+
 /* ------------------------------------------------------------------ Texte maskieren */
 
-static void put_escaped(buf_t *b, const char *s)
+void ui_settings_put_escaped(buf_t *b, const char *s)
 {
     for (; s && *s; s++) {
         if (*s == '\t') puts_(b, "\\t");
@@ -140,7 +157,7 @@ static void put_escaped(buf_t *b, const char *s)
 }
 
 /* Nächstes Feld bis Tabulator lesen und dabei entmaskieren; *p rückt hinter den Tabulator */
-static char *next_field(char **p)
+char *ui_settings_field(char **p)
 {
     char *start = *p, *w = *p, *r = *p;
     if (!start) return NULL;
@@ -166,36 +183,17 @@ static void parse_line(char *line)
     if (!eq) return;
     *eq = 0;
     char *key = line, *val = eq + 1;
-    for (size_t i = 0; i < sizeof FIELDS / sizeof FIELDS[0]; i++) {
-        if (!strcmp(key, FIELDS[i].key)) {
-            *FIELDS[i].val = atoi(val);
-            return;
+    for (int s = 0; s < s_n_sections; s++) {
+        const ui_settings_section_t *sec = s_sections[s];
+        for (int i = 0; i < sec->n_ints; i++) {
+            if (!strcmp(key, sec->ints[i].key)) {
+                *sec->ints[i].val = atoi(val);
+                return;
+            }
         }
     }
-    if (!strcmp(key, "language")) { /* Kürzel der Sprachdatei, z. B. "en" (Nummern ändern sich mit neuen Sprachen) */
-        sk_i18n_set_code(val);
-    } else if (!strcmp(key, "last_room")) {
-        snprintf(ui_cfg.last_room, sizeof ui_cfg.last_room, "%s", val);
-    } else if (!strcmp(key, "view") && ui_cfg.n_views < (int)(sizeof ui_cfg.views / sizeof ui_cfg.views[0])) {
-        char *p = val, *uuid = next_field(&p), *text = next_field(&p);
-        if (uuid && text) {
-            snprintf(ui_cfg.views[ui_cfg.n_views].uuid, SK_UUID_LEN, "%s", uuid);
-            ui_cfg.views[ui_cfg.n_views++].text = atoi(text);
-        }
-    } else if (!strcmp(key, "recent") && ui_cfg.recent.n < UI_RECENT_MAX) {
-        char *p = val;
-        sk_item_t it = {0};
-        char *f[7];
-        for (int i = 0; i < 7; i++) f[i] = next_field(&p);
-        if (!f[3] || !f[3][0]) return; /* ohne Adresse nicht abspielbar */
-        snprintf(it.title, sizeof it.title, "%s", f[0] ? f[0] : "");
-        snprintf(it.subtitle, sizeof it.subtitle, "%s", f[1] ? f[1] : "");
-        snprintf(it.art_url, sizeof it.art_url, "%s", f[2] ? f[2] : "");
-        snprintf(it.uri, sizeof it.uri, "%s", f[3]);
-        snprintf(it.id, sizeof it.id, "%s", f[4] ? f[4] : "");
-        it.kind = f[5] ? (uint8_t)atoi(f[5]) : SK_ITEM_FAVORITE;
-        it.meta = f[6] && f[6][0] ? f[6] : NULL;
-        sk_list_push(&ui_cfg.recent, &it); /* kopiert meta */
+    for (int s = 0; s < s_n_sections; s++) {
+        if (s_sections[s]->parse && s_sections[s]->parse(key, val)) return;
     }
 }
 
@@ -235,26 +233,15 @@ void ui_settings_set_language(int lang)
     ui_settings_save();
 }
 
-/* Text aller Einstellungen bauen (NULL ohne Speicher) */
+/* Text aller Einstellungen bauen (NULL ohne Speicher): je Abschnitt erst die Zahlen, dann der Rest */
 static char *build(size_t *len)
 {
     buf_t b = {0};
     puts_(&b, "# SoKnob-Einstellungen (wird vom Gerät geschrieben)\n");
-    for (size_t i = 0; i < sizeof FIELDS / sizeof FIELDS[0]; i++) putf(&b, "%s=%d\n", FIELDS[i].key, *FIELDS[i].val);
-    putf(&b, "language=%s\n", sk_i18n_code());
-    putf(&b, "last_room=%s\n", ui_cfg.last_room);
-    for (int i = 0; i < ui_cfg.n_views; i++) putf(&b, "view=%s\t%d\n", ui_cfg.views[i].uuid, ui_cfg.views[i].text);
-    for (int i = 0; i < ui_cfg.recent.n; i++) {
-        const sk_item_t *it = &ui_cfg.recent.items[i];
-        puts_(&b, "recent=");
-        const char *fields[] = {it->title, it->subtitle, it->art_url, it->uri, it->id};
-        for (int k = 0; k < 5; k++) {
-            put_escaped(&b, fields[k]);
-            puts_(&b, "\t");
-        }
-        putf(&b, "%d\t", it->kind);
-        put_escaped(&b, it->meta);
-        puts_(&b, "\n");
+    for (int s = 0; s < s_n_sections; s++) {
+        const ui_settings_section_t *sec = s_sections[s];
+        for (int i = 0; i < sec->n_ints; i++) ui_settings_put(&b, "%s=%d\n", sec->ints[i].key, *sec->ints[i].val);
+        if (sec->build) sec->build(&b);
     }
     *len = b.n;
     return b.p;
@@ -285,11 +272,6 @@ void ui_settings_flush(void)
     free(text);
 }
 
-const char *ui_last_room(void)
-{
-    return ui_cfg.last_room;
-}
-
 void ui_save_settings_now(void)
 {
     if (s_save_timer) ui_settings_flush();
@@ -311,49 +293,6 @@ void ui_settings_save(void)
     }
     s_save_timer = lv_timer_create(save_timer_cb, SAVE_DELAY_MS, NULL);
     lv_timer_set_repeat_count(s_save_timer, 1);
-}
-
-void ui_settings_add_recent(const sk_item_t *it)
-{
-    sk_list_t *l = &ui_cfg.recent;
-    for (int i = 0; i < l->n; i++) { /* schon vorhanden: entfernen, kommt gleich nach vorn */
-        if (!strcmp(l->items[i].uri, it->uri)) {
-            sk_item_clear(&l->items[i]);
-            memmove(&l->items[i], &l->items[i + 1], (size_t)(l->n - i - 1) * sizeof *l->items);
-            l->n--;
-            break;
-        }
-    }
-    while (l->n >= UI_RECENT_MAX) sk_item_clear(&l->items[--l->n]);
-    if (!sk_list_push(l, it)) return;
-    sk_item_t last = l->items[l->n - 1]; /* ans Ende gehängt: nach vorn holen */
-    memmove(&l->items[1], &l->items[0], (size_t)(l->n - 1) * sizeof *l->items);
-    l->items[0] = last;
-    ui_settings_save();
-}
-
-bool ui_settings_text_view(const char *uuid)
-{
-    for (int i = 0; i < ui_cfg.n_views; i++) {
-        if (!strcmp(ui_cfg.views[i].uuid, uuid)) return ui_cfg.views[i].text != 0;
-    }
-    return false;
-}
-
-void ui_settings_set_text_view(const char *uuid, bool text)
-{
-    for (int i = 0; i < ui_cfg.n_views; i++) {
-        if (!strcmp(ui_cfg.views[i].uuid, uuid)) {
-            ui_cfg.views[i].text = text;
-            ui_settings_save();
-            return;
-        }
-    }
-    if (ui_cfg.n_views < (int)(sizeof ui_cfg.views / sizeof ui_cfg.views[0])) {
-        snprintf(ui_cfg.views[ui_cfg.n_views].uuid, SK_UUID_LEN, "%s", uuid);
-        ui_cfg.views[ui_cfg.n_views++].text = text;
-        ui_settings_save();
-    }
 }
 
 /* ------------------------------------------------------------------ Akzentfarbe */

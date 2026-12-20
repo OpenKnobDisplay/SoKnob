@@ -125,7 +125,7 @@ void ui_play_item_track(const sk_item_t *it, int start, const sk_item_t *track)
         key = key && key[1] ? key + 1 : NULL;
     }
     send_item_track(SK_CMD_PLAY_ITEM, &keep, start, key);
-    ui_settings_add_recent(&keep);
+    mus_add_recent(&keep);
     char t[200];
     snprintf(t, sizeof t, TR("Spielt: %s"), track ? track->title : keep.title);
     ui_toast(t);
@@ -645,8 +645,8 @@ static void on_state(void)
     if (strcmp(s_last_room, ui.st.room_uuid) != 0) { /* anderer Raum: lokale Werte gelten nicht mehr */
         snprintf(s_last_room, sizeof s_last_room, "%s", ui.st.room_uuid);
         ui.volume_ui = -1;
-        if (ui.st.room_uuid[0] && strcmp(ui_cfg.last_room, ui.st.room_uuid) != 0) {
-            snprintf(ui_cfg.last_room, sizeof ui_cfg.last_room, "%s", ui.st.room_uuid);
+        if (ui.st.room_uuid[0] && strcmp(mus_cfg.last_room, ui.st.room_uuid) != 0) {
+            snprintf(mus_cfg.last_room, sizeof mus_cfg.last_room, "%s", ui.st.room_uuid);
             ui_settings_save();
         }
         if (ui_nav_screen() == SCR_SOUND) scr_sound_set_uuid(ui.st.room_uuid);
@@ -759,8 +759,9 @@ bool ui_init(const ui_config_t *cfg)
     } else {
         fonts_ok = ui_fonts_init(cfg->font_dir);
     }
+    mus_settings_register(); /* Musik-App: eigener Abschnitt im Einstellungstext */
     ui_settings_load(cfg);
-    sk_sonos_set_max_volume(ui_cfg.max_volume);
+    sk_sonos_set_max_volume(mus_cfg.max_volume);
     ui.volume_ui = -1;
     ui.st.group = -1;
     ui.accent = UI_COL_ACCENT;

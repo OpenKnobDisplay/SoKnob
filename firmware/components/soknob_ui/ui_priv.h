@@ -187,11 +187,12 @@ void ui_dirty(void);
 
 typedef enum { STANDBY_OFF = 0, STANDBY_ANALOG, STANDBY_DIGITAL } ui_standby_t;
 
+/* Geräte-Einstellungen (Rahmen: Display, Standby, Energie, Darstellung). Die Musik-App hat ihre eigenen
+ * (mus_cfg); beide stehen im selben Speichertext, jede Seite mit ihren Schlüsseln (ui_settings_register). */
 typedef struct {
     int brightness;    /* 10–100 %, am USB (und ohne Akku) */
     int brightness_battery; /* 10–100 %, im Akkubetrieb */
-    int rotation_mode; /* 0 Normal, 1 Dynamisch, 2 Boost */
-    int max_volume;    /* 20–100 */
+    int rotation_mode; /* Drehring-Beschleunigung: 0 Normal, 1 Dynamisch, 2 Boost */
     int dim_after;     /* Sekunden, 0 = aus */
     int sleep_after;   /* Sekunden, 0 = aus */
     int off_after;     /* Akkubetrieb: ausschalten nach Sekunden ohne Musik im Raum und Bedienung, 0 = nie */
@@ -204,25 +205,30 @@ typedef struct {
     int accent;        /* 0 aus Cover, sonst feste Farbe (ui_col_accent: 1 Grün, 2 Blau …) */
     int text_size;     /* 0 Normal, 1 Groß (Titel und Listen, ui_text_px) */
     int lift_wake;     /* Anheben weckt (Lagesensor, nur wenn vorhanden) */
-    int room_art;      /* 0 Geräte, 1 Kacheln */
-    int sort;          /* 0 wie Sonos, 1 A–Z */
-    int group_by_type; /* Favoriten nach Typ gruppieren */
-    int show_recent;   /* Ebene „Zuletzt“ */
-    int show_favorites; /* Ebene „Favoriten“ (samt Sonos-Playlists) */
-    int track_style;   /* 0 Zeilen, 1 Karussell */
     int debug;         /* Fehlersuche: Bildrate/CPU-Anzeige, auf dem Gerät Logs und Messungen */
-    char last_room[SK_UUID_LEN];
-    struct {
-        char uuid[SK_UUID_LEN];
-        int text; /* 1 = Titelansicht statt Cover */
-    } views[16];
-    int n_views;
-    sk_list_t recent; /* zuletzt gespielt, neueste zuerst, höchstens UI_RECENT_MAX */
 } ui_settings_t;
 
-#define UI_RECENT_MAX 12
-
 extern ui_settings_t ui_cfg;
+
+/* Einstellungsspeicher (ui_settings.c): ein Text „schlüssel=wert“ je Zeile für alle Module. Jedes Modul
+ * meldet vor ui_settings_load einen Abschnitt an: Zahlenwerte als Tabelle, alles andere über parse/build. */
+typedef struct {
+    const char *key;
+    int *val;
+} ui_settings_int_t;
+typedef struct ui_settings_buf_s ui_settings_buf_t; /* wachsender Text beim Speichern */
+typedef struct {
+    const ui_settings_int_t *ints;
+    int n_ints;
+    /* weitere Schlüssel lesen: true = erkannt (val darf verändert werden, Tabulatorfelder: ui_settings_field) */
+    bool (*parse)(const char *key, char *val);
+    /* weitere Zeilen schreiben (ui_settings_put, ui_settings_put_escaped) */
+    void (*build)(ui_settings_buf_t *b);
+} ui_settings_section_t;
+void ui_settings_register(const ui_settings_section_t *s); /* s muss dauerhaft gültig bleiben */
+void ui_settings_put(ui_settings_buf_t *b, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+void ui_settings_put_escaped(ui_settings_buf_t *b, const char *s); /* \t, \n, \r, \\ maskiert */
+char *ui_settings_field(char **p); /* nächstes Tabulatorfeld lesen und entmaskieren (NULL am Ende) */
 
 void ui_settings_load(const ui_config_t *cfg);
 void ui_settings_set_language(int lang); /* umschalten (sofort) und speichern */
@@ -232,11 +238,37 @@ void ui_settings_flush(void); /* sofort schreiben (z. B. vor einem Neustart) */
 /* Fehlersuche (ui_debug.c): Anzeige von Bildrate und CPU, Schalter an die Plattform */
 void ui_debug_init(const ui_config_t *cfg);
 void ui_debug_apply(void); /* nach Änderung von ui_cfg.debug */
+
+/* ------------------------------------------------------------------ Einstellungen der Musik-App (mus_settings.c) */
+
+typedef struct {
+    int max_volume;    /* 20–100 */
+    int room_art;      /* 0 Geräte, 1 Kacheln */
+    int sort;          /* 0 wie Sonos, 1 A–Z */
+    int group_by_type; /* Favoriten nach Typ gruppieren */
+    int show_recent;   /* Ebene „Zuletzt“ */
+    int show_favorites; /* Ebene „Favoriten“ (samt Sonos-Playlists) */
+    int track_style;   /* 0 Zeilen, 1 Karussell */
+    char last_room[SK_UUID_LEN];
+    struct {
+        char uuid[SK_UUID_LEN];
+        int text; /* 1 = Titelansicht statt Cover */
+    } views[16];
+    int n_views;
+    sk_list_t recent; /* zuletzt gespielt, neueste zuerst, höchstens UI_RECENT_MAX */
+} mus_settings_t;
+
+#define UI_RECENT_MAX 12
+
+extern mus_settings_t mus_cfg;
+
+/** Abschnitt der Musik-App beim Einstellungsspeicher anmelden (vor ui_settings_load). */
+void mus_settings_register(void);
 /** Eintrag oben in „Zuletzt“ einfügen (gleiche Adresse ersetzt den alten Eintrag). */
-void ui_settings_add_recent(const sk_item_t *it);
+void mus_add_recent(const sk_item_t *it);
 /** Titelansicht im Raum uuid? */
-bool ui_settings_text_view(const char *uuid);
-void ui_settings_set_text_view(const char *uuid, bool text);
+bool mus_text_view(const char *uuid);
+void mus_set_text_view(const char *uuid, bool text);
 
 /* ------------------------------------------------------------------ Wertelisten (scr_opts.c) */
 
