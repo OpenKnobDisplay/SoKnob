@@ -16,6 +16,8 @@ with a release installed update over Wi-Fi (Settings → Update).
 - For builders: the translations moved into the component (`components/soknob_ui/lang`), so they come
   along wherever SoKnob is built in. The fix for the PPA freeze with a rotated screen now comes from the
   board in KnobCore; SoKnob no longer carries its own copy of the driver.
+- For builders: `sok_knob_app()` (`sok_start.h`) describes the app for `knob_start()` in one place; the
+  SoKnob firmware and KnobOS's app list both use it.
 
 ### Fixed
 - About 12 KB of UI memory landed in internal RAM again after the move to KnobCore; it is back in PSRAM.

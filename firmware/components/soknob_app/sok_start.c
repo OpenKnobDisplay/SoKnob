@@ -4,8 +4,10 @@
 /**
  * sok_start.c – App SoKnob auf dem Gerät starten (sok_start.h).
  */
+#include "esp_app_desc.h"
 #include "esp_log.h"
 #include "knob_main.h"
+#include "sk_http.h"
 #include "sk_settings.h"
 #include "sk_smapi.h"
 #include "sk_sonos_task.h"
@@ -26,6 +28,7 @@ static const char *TAG = "soknob";
 /* Vor dem Aufbau der Oberfläche: ui_init startet über das Modul den Cover-Thread */
 void sok_before_ui(void)
 {
+    sk_http_set_version(esp_app_get_description()->version); /* Kennung „SoKnob/<Version der Firmware>“ */
     knob_threads_in_psram("cover", PRIO_COVER);
 }
 
@@ -58,4 +61,17 @@ void sok_start(void)
     if (!sk_sonos_start(&sonos)) {
         ESP_LOGE(TAG, "Sonos-Task startet nicht");
     }
+}
+
+const knob_app_t *sok_knob_app(void)
+{
+    static knob_app_t app = {
+        .product = "SoKnob",
+        .before_ui = sok_before_ui,
+        .start = sok_start,
+        .net_online = sk_sonos_set_online, /* ohne IP wartet die Lautsprechersuche */
+        .roam_grace = sk_sonos_net_grace,  /* Wechsel des Access Points: kurz keine Fehlermeldung */
+    };
+    app.module = sok_module();
+    return &app;
 }

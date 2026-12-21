@@ -9,8 +9,8 @@ idf_component_register(
   SRCS sok_start.c sk_jpeg.c
   INCLUDE_DIRS include
   LDFRAGMENTS sk_extram.lf # statische Variablen von SoKnob ins PSRAM
-  REQUIRES soknob_ui soknob_sonos
-  PRIV_REQUIRES knobcore waveshare_esp32p4_knob esp_timer esp_driver_jpeg log
+  REQUIRES soknob_ui soknob_sonos waveshare_esp32p4_knob # sok_start.h: knob_app_t
+  PRIV_REQUIRES knobcore esp_timer esp_driver_jpeg log esp_app_format
   # sk_jpeg.c ersetzt schwache Funktionen aus soknob_ui (ui_cover_decode): ohne WHOLE_ARCHIVE nähme der
   # Linker die Datei nicht mit, weil die Software-Fassung die Namen schon liefert.
   WHOLE_ARCHIVE)
