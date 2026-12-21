@@ -32,7 +32,7 @@ dependencies:
       git: https://github.com/timo-g/KnobCore.git
       path: components/esp-extconn
       type: git
-    version: b7caa44553197ef5f9d8ec99f6bb4eecd2f45b0f
+    version: 894daaab5e5498a897a40f07ba6e99cd965602dd
   espressif/esp_board_manager:
     component_hash: 4647f2848678afa1dcecfe9eda3375862bc543e5649f2e8d267a92549243e842
     dependencies:
@@ -415,7 +415,7 @@ dependencies:
       type: service
     version: 9.6.0
   timo-g/knobcore:
-    component_hash: 9fadaf02953e01574983509047047ac0337bd287ca8e9fece6e6bfbcf72d63eb
+    component_hash: f8200c21eef606adbdba3bbf5fb923b37768acbb83219e248ed95f45d6018449
     dependencies:
     - name: idf
       version: '>=6.1'
@@ -426,7 +426,7 @@ dependencies:
       git: https://github.com/timo-g/KnobCore.git
       path: knobcore
       type: git
-    version: b7caa44553197ef5f9d8ec99f6bb4eecd2f45b0f
+    version: 894daaab5e5498a897a40f07ba6e99cd965602dd
   timo-g/waveshare_esp32p4_knob:
     component_hash: f27c46ba8417d438e219b82a9d1f32d77a42116731a1fa237b7870f7f4fb0b08
     dependencies:
@@ -462,7 +462,7 @@ dependencies:
       git: https://github.com/timo-g/KnobCore.git
       path: boards/waveshare_esp32p4_knob
       type: git
-    version: b7caa44553197ef5f9d8ec99f6bb4eecd2f45b0f
+    version: 894daaab5e5498a897a40f07ba6e99cd965602dd
   waveshare/esp_lcd_touch_cst9217:
     component_hash: f755f8e3ae61df23413256a6a447e367a4b844538229c183ff0e89dbbdc15319
     dependencies:
