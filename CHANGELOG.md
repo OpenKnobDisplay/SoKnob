@@ -7,6 +7,8 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+## [0.3.2] – 2026-12-21
+
 ### Changed
 - For builders: the shared core (UI shell, Wi-Fi setup, languages, board support) now lives in its own
   repository, KnobCore, and is fetched from GitHub at build time. Nothing changes on the device.
@@ -135,7 +137,8 @@ First public release.
   rollback, battery symbol and low-battery warning.
 - Web flasher, release images and license texts.
 
-[Unreleased]: https://github.com/timo-g/SoKnob/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/timo-g/SoKnob/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/timo-g/SoKnob/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/timo-g/SoKnob/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/timo-g/SoKnob/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/timo-g/SoKnob/compare/v0.1.2...v0.2.0
