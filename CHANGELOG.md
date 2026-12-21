@@ -7,6 +7,9 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+### Changed
+- On the player the battery icon sits inside the ring instead of on top of it.
+
 ## [0.3.2] – 2026-12-21
 
 ### Changed
