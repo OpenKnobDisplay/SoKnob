@@ -103,7 +103,7 @@ JSON
 # Lizenzen: eigenes Projekt, Schriften, alle Komponenten
 cp "$ROOT/LICENSE" "$ROOT/NOTICE" "$FW/THIRD_PARTY.md" "$OUT/licenses/"
 cp "$FW/managed_components/timo-g__knobcore/fonts/OFL.txt" "$OUT/licenses/Inter-OFL.txt"
-cp "$FW/components/esp_driver_ppa/README.md" "$OUT/licenses/esp_driver_ppa-Aenderung.md"
+cp "$FW/managed_components/timo-g__waveshare_esp32p4_knob/PPA-DIG734.md" "$OUT/licenses/esp_driver_ppa-Aenderung.md"
 for d in "$FW"/managed_components/*/; do
     lic=$(find "$d" -maxdepth 1 -iname 'licen*' -o -maxdepth 1 -iname 'copying*' | head -1)
     [[ -n "$lic" ]] && cp "$lic" "$OUT/licenses/$(basename "$d")-$(basename "$lic")"
