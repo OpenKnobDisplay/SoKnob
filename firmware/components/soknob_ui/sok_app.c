@@ -207,7 +207,10 @@ static void mod_poll(uint32_t now, float dt)
 static void mod_tick(uint32_t now, float dt, bool awake)
 {
     scr_status_tick(now);
-    if (!awake) return;
+    if (!awake) {
+        if (ui_apps_running() && !ui_sleeping()) scr_playback_prefetch(); /* im Hintergrund (KnobOS) */
+        return;
+    }
     scr_playback_tick(now);
     scr_volume_tick(now, dt);
     scr_actions_tick(now);

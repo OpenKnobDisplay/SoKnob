@@ -188,6 +188,8 @@ void scr_status_tick(uint32_t now);
 void scr_playback_create(lv_obj_t *parent);
 void scr_playback_on_state(void);
 void scr_playback_tick(uint32_t now);
+void scr_playback_prefetch(void); /* KnobOS: im Hintergrund Cover vorladen */
+void scr_playback_snap(void);     /* KnobOS: beim Nachvorne-Kommen ohne Überblendung übernehmen */
 void scr_playback_tap(int32_t x, int32_t y);
 void scr_playback_skip(int dir); /* ⏮/⏭ bzw. Tastatur */
 /** Waagerechtes Ziehen: Cover (und Nachbar-Cover) folgen dem Finger; dx seit Beginn. */

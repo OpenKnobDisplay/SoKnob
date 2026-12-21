@@ -1012,6 +1012,8 @@ void ui_nav_show(bool on)
         if (s_drag.scroll) s_drag.scroll->held = false;
         memset(&s_drag, 0, sizeof s_drag);
         lv_obj_set_hidden(s_hold_ring, true);
+    } else {
+        scr_playback_snap(); /* Titel kann sich im Hintergrund geändert haben */
     }
     lv_obj_set_hidden(s_input, !on);
 }

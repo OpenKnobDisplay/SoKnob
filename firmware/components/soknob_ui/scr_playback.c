@@ -1054,6 +1054,19 @@ static void render(uint32_t now, float dt)
 
 /* ------------------------------------------------------------------ Schnittstelle zum Rahmen */
 
+/* Mehrere Apps (KnobOS): SoKnob liegt im Hintergrund. Cover des aktuellen Titels schon laden … */
+void scr_playback_prefetch(void)
+{
+    const char *url = ui.st.track.art_url;
+    if (ui.st.status == SK_STATUS_READY && url[0] && !cover(url) && !art_failed(url)) ui_cover_want(url);
+}
+
+/* … und beim Nachvorne-Kommen den aktuellen Titel ohne Überblendung übernehmen (wie beim Start) */
+void scr_playback_snap(void)
+{
+    s_have_shown = false;
+}
+
 void scr_playback_on_state(void)
 {
     /* alles Weitere im Takt (render), damit Titelwechsel und Animationen in einer Hand bleiben */
