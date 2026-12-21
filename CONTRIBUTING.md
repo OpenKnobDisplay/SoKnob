@@ -40,7 +40,7 @@ kurze englische Fassung steht [unten](#english).
 - **Sprache im Code:** Kommentare sind derzeit deutsch. Englische Kommentare in neuen Beiträgen sind in
   Ordnung; eine Umstellung des ganzen Codes ist geplant.
 - **Sichtbare Texte:** als `TR("deutscher Text")` (in statischen Tabellen `N_("…")`), danach
-  `python3 firmware/tools/i18n.py update` und die englische Übersetzung in `firmware/lang/en.po` eintragen
+  `python3 firmware/tools/i18n.py update` und die englische Übersetzung in `firmware/components/soknob_ui/lang/en.po` eintragen
   (Texte des Kerns: `KnobCore/knobcore/lang/en.po`). Neue Sprachen: je eine weitere `.po`-Datei
   in beiden Ordnern. Sichtbare Texte nennen die Marke „Sonos“
   nicht („Lautsprecher“ statt „Sonos-Lautsprecher“).
@@ -78,7 +78,7 @@ Contributions are welcome: bug reports, translations, documentation and code.
   with ESP-IDF 6.1 if you have it), then open a pull request against `main`. CI runs automatically; pull
   requests are squash-merged.
 - **Rules:** no platform code in `firmware/components/`; host tests for logic; SPDX header in new files;
-  visible strings via `TR("…")` plus the English entry in `firmware/lang/en.po` (code comments are German
+  visible strings via `TR("…")` plus the English entry in `firmware/components/soknob_ui/lang/en.po` (code comments are German
   for now, English comments are fine); visible strings do not mention the "Sonos" brand; **no private data**
   (real room names, IPs, serial numbers, tokens) – use made-up names and `192.0.2.x`; the simulator only
   sends commands to speakers with `--write`.
