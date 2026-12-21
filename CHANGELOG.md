@@ -17,6 +17,9 @@ with a release installed update over Wi-Fi (Settings → Update).
 ### Fixed
 - About 12 KB of UI memory landed in internal RAM again after the move to KnobCore; it is back in PSRAM.
 
+### Fixed
+- The side-button menu showed a third, empty entry (“Text” or an old label); tapping it was unsafe.
+
 ## [0.3.1] – 2026-12-20
 
 ### Fixed
