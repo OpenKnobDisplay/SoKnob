@@ -262,6 +262,29 @@ static void mod_accent_changed(lv_color_t c)
     scr_playback_set_accent(c);
 }
 
+/* Symbol für die App-Auswahl (KnobOS): ein Lautsprecher mit Hoch- und Tieftöner */
+static void sok_icon(lv_obj_t *parent, int32_t size)
+{
+    int32_t w = size * 44 / 100, h = size * 62 / 100;
+    lv_obj_t *body = ui_plain(parent);
+    lv_obj_set_size(body, w, h);
+    lv_obj_center(body);
+    lv_obj_set_style_radius(body, w / 5, 0);
+    lv_obj_set_style_bg_color(body, UI_COL_WHITE, 0);
+    lv_obj_set_style_bg_opa(body, LV_OPA_COVER, 0);
+    const struct {
+        int32_t d, y;
+    } DRV[] = {{w * 30 / 100, h * 24 / 100}, {w * 66 / 100, h * 66 / 100}};
+    for (int i = 0; i < 2; i++) {
+        lv_obj_t *c = ui_plain(body);
+        lv_obj_set_size(c, DRV[i].d, DRV[i].d);
+        lv_obj_set_pos(c, (w - DRV[i].d) / 2, DRV[i].y - DRV[i].d / 2);
+        lv_obj_set_style_radius(c, LV_RADIUS_CIRCLE, 0);
+        lv_obj_set_style_bg_color(c, lv_color_make(40, 44, 48), 0);
+        lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
+    }
+}
+
 static const ui_module_t MODULE = {
     .name = "SoKnob",
     .register_settings = sok_settings_register,
@@ -282,6 +305,10 @@ static const ui_module_t MODULE = {
     .busy = mod_busy,
     .accent_hint = mod_accent_hint,
     .accent_changed = mod_accent_changed,
+    .show = ui_nav_show,
+    .icon = sok_icon,
+    .color = 0x1F7A6B,
+    .settings = sok_settings_opts,
 };
 
 const ui_module_t *sok_module(void)

@@ -10,6 +10,12 @@ with a release installed update over Wi-Fi (Settings → Update).
 ### Changed
 - For builders: the shared core (UI shell, Wi-Fi setup, languages, board support) now lives in its own
   repository, KnobCore, and is fetched from GitHub at build time. Nothing changes on the device.
+- For builders: the PC simulator shell (window, input, screenshots, simulated network) also comes from
+  KnobCore; the LVGL path option is now `-DKNOB_LVGL_DIR`. The device start of the app moved to the
+  component `soknob_app`, so other firmware (KnobOS) can include SoKnob as an app.
+
+### Fixed
+- About 12 KB of UI memory landed in internal RAM again after the move to KnobCore; it is back in PSRAM.
 
 ## [0.3.1] – 2026-12-20
 

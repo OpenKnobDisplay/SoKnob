@@ -6,12 +6,13 @@ Verweise auf `emulator.py`, `screens/…` usw. im Code beziehen sich auf ihn.
 
 ```
 firmware/
+├── main/                Einstieg auf dem Gerät (app_main → knob_start)
 ├── components/
-│   ├── knobcore/       Kern ohne App (künftig Repo KnobCore): base/, i18n/, setup/, ui/
+│   ├── soknob_app/     Start der App auf dem Gerät: Sonos-Task, JPEG-Dekoder, menuconfig (auch für KnobOS)
 │   ├── soknob_sonos/   Sonos-Kern: HTTP, XML, SOAP, SSDP, Topologie, Titel, Sonos-Task
 │   └── soknob_ui/      die App SoKnob: Screens, Cover, Navigation (Modul des Kerns)
 ├── lang/                Sprachdateien (gettext .po), siehe lang/README.md
-├── sim/                 PC-Simulator: SDL-Fenster, Maus = Touch, Mausrad = Drehring
+├── sim/                 PC-Simulator: Optionen von SoKnob, Spotify-Anmeldung, Demo-Modus (Rahmen: knob_sim aus KnobCore)
 ├── test/                Host-Tests (Parser, Bildrechnung; laufen am PC, ohne Netz)
 └── tools/sonos_cli.c    Räume und Wiedergabe im Terminal anzeigen (nur lesen)
 ```
@@ -19,14 +20,15 @@ firmware/
 Alles unter `components/` ist derselbe Code für PC und ESP32-P4. Plattformabhängig sind nur
 `knobcore/base/sk_platform_posix.c` / `sk_platform_esp.c` (Zeit, eigene IP-Adressen), `sk_https_curl.c` /
 `sk_https_esp.c` (HTTPS) und der Ordner `sim/`.
-Später kommen `components/soknob_input` und `main/` (ESP-IDF-Projekt) dazu.
+Der Kern (Oberfläche, Plattform, Sprachen, Einrichtung, Board) liegt im Repo KnobCore und wird beim
+Bauen geholt (siehe „KnobCore holen“).
 
 ## Simulator bauen und starten (macOS)
 
 Voraussetzungen: Xcode Command Line Tools (clang, enthält auch libcurl), `cmake`, `ninja`,
 `sdl2` (Homebrew). Unter Linux zusätzlich `libcurl-dev` für HTTPS-Cover.
 LVGL ist nicht Teil des Repos: CMake lädt beim ersten Konfigurieren den festgelegten Stand (LVGL 9.6)
-in den Build-Ordner. Eine vorhandene Kopie lässt sich mit `-DSOKNOB_LVGL_DIR=/pfad/zu/lvgl` angeben.
+in den Build-Ordner. Eine vorhandene Kopie lässt sich mit `-DKNOB_LVGL_DIR=/pfad/zu/lvgl` angeben.
 
 ```bash
 cmake -S firmware/sim -B firmware/sim/build -G Ninja   # einmalig: Build vorbereiten
@@ -96,7 +98,7 @@ Bildereignisse rechnet. Für Messungen den Release-Build nehmen:
 
 ```bash
 cmake -S firmware/sim -B firmware/sim/build-rel -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DSOKNOB_LVGL_DIR=$PWD/firmware/sim/build/_deps/lvgl-src && cmake --build firmware/sim/build-rel
+  -DKNOB_LVGL_DIR=$PWD/firmware/sim/build/_deps/lvgl-src && cmake --build firmware/sim/build-rel
 firmware/sim/build-rel/soknob_sim --do "wait 16000; echo ruhe; wait 5000; echo wuerfel; key up; wait 2500; echo ende; quit"
 ```
 
@@ -323,8 +325,10 @@ Kacheln (`ui_tile_set_loader`), die Kopfzeile der Wertelisten (`scr_opts_set_hea
 Eigene Einstellungen meldet ein Modul als Abschnitt an (`ui_settings_register`); die Datei bleibt ein Text.
 
 Der Simulator baut den Kern als eigene Bibliotheken (`knob_base`, `knob_i18n`, `knob_setup`, `knob_ui`),
-die die Header von SoKnob und vom Sonos-Kern nicht sehen. Das Prüfprogramm `knob_check` bindet sie
-vollständig und ohne App; ruft der Kern etwas aus der App auf, bricht der Bau ab.
+die die Header von SoKnob und vom Sonos-Kern nicht sehen. Das Prüfprogramm `knob_check` (aus KnobCore)
+bindet sie vollständig und ohne App; ruft der Kern etwas aus der App auf, bricht der Bau ab. Fenster,
+Maske, Eingaben, Fotos, Skript-Finger und das gespielte Netz bringt KnobCore ebenfalls mit (`knob_sim`,
+`knobcore/sim/`); `sim/main.c` meldet nur die Optionen und den Start von SoKnob an (`knob_sim_run`).
 
 **KnobCore holen:** Auf dem Gerät lädt der Komponenten-Manager von ESP-IDF das Board samt Kern und
 esp-extconn (`main/idf_component.yml`, Stand in `dependencies.lock`, neuer Stand mit
@@ -333,7 +337,9 @@ esp-extconn (`main/idf_component.yml`, Stand in `dependencies.lock`, neuer Stand
 `KNOBCORE_PATH` auf seine Arbeitskopie; dann wird überall diese benutzt und nichts geladen.
 
 Auf dem Gerät startet das Board von KnobCore die App: `main/main.c` ruft nur `knob_start()`
-(`knob_main.h`) mit Modul, Namen und dem eigenen Start (Sonos-Task) auf. Display, Oberfläche, Drehring,
+(`knob_main.h`) mit Modul, Namen und dem eigenen Start auf. Den Start (Sonos-Task, JPEG-Dekoder,
+menuconfig „SoKnob“, PSRAM-Regeln) bringt die Komponente `components/soknob_app` mit (`sok_start.h`);
+KnobOS bindet dieselbe Komponente ein und startet SoKnob als eine von mehreren Apps. Display, Oberfläche, Drehring,
 Taste, WLAN, Uhrzeit, Update und Wächter übernimmt der Kern.
 
 **Kern (`knobcore/ui`)**
@@ -554,7 +560,7 @@ auch am Display). Nur 2,4 GHz (der Funkchip ist ein ESP32).
 Aufbau: `sk_setup_core.c` reine Funktionen und der Ablauf als Zustandsmaschine (`sk_net_step`, Host-Tests
 `test_setup`), `sk_net.c` Ablauf-Thread, `sk_setup_srv.c` kleiner HTTP- und DNS-Server (Sockets),
 `web/setup.html` die Seite (beim Konfigurieren als C-Array eingebettet, `embed.cmake`). Treiber:
-`KnobCore/boards/waveshare_esp32p4_knob/sk_wifi.c` (esp_wifi, NVS) bzw. `sim/sim_net.c` (gespielt, erfundene Netze; „Testnetz“ mit
+`KnobCore/boards/waveshare_esp32p4_knob/sk_wifi.c` (esp_wifi, NVS) bzw. `knobcore/sim/sim_net.c` in KnobCore (gespielt, erfundene Netze; „Testnetz“ mit
 Passwort „geheim123“ klappt). Display: `scr_wifi.c`.
 
 Datenschutz:
@@ -684,7 +690,7 @@ der Entladung, gut für Vergleiche zwischen Modi und vor/nach einer Änderung (j
   Ausprobiert (Dezember 2026): Flush sofort zurückkehren lassen und den Wechsel per Interrupt melden.
   Ergebnis ohne Gewinn: Die Zeit floss ins langsamere Zeichnen, weil der Speicherbus die Grenze ist
   und in der Wartezeit sonst der Cover-Thread arbeitet. Deshalb beim Adapter geblieben.
-- Cover: JPEGs dekodiert die Hardware des ESP32-P4 (`main/sk_jpeg.c`, ~30 ms statt ~250 ms für
+- Cover: JPEGs dekodiert die Hardware des ESP32-P4 (`components/soknob_app/sk_jpeg.c`, ~30 ms statt ~250 ms für
   640×640). PNG, progressive JPEGs und Graustufen laufen weiter in Software. Die ersten zwei Bilder
   nach dem Start werden zur Kontrolle mit der Software verglichen (Log `sk_jpeg: Prüfung …`).
   Vorschaubilder dekodiert die Hardware direkt zu RGB565 (`ui_cover_decode_565`): 640×640 sind dann

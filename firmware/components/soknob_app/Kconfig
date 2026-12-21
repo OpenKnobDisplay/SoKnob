@@ -1,4 +1,4 @@
-# Eigene Einstellungen für `idf.py -C firmware menuconfig` (Menü „SoKnob“).
+# Einstellungen der App SoKnob für `idf.py menuconfig` (Menü „SoKnob“); gilt auch in KnobOS.
 # Die Werte landen in firmware/sdkconfig. Die ist nicht im Repo (.gitignore) – Zugangsdaten bleiben lokal.
 
 menu "SoKnob"

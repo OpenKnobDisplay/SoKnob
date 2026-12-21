@@ -1004,6 +1004,18 @@ void ui_nav_tick(uint32_t now, float dt)
     step_transition(now);
 }
 
+/* Mehrere Apps (KnobOS): Die Touch-Fläche liegt auf lv_layer_top, außerhalb des Behälters von SoKnob.
+ * Tritt SoKnob zurück, verschwindet sie samt Halte-Ring; eine laufende Geste wird verworfen. */
+void ui_nav_show(bool on)
+{
+    if (!on) {
+        if (s_drag.scroll) s_drag.scroll->held = false;
+        memset(&s_drag, 0, sizeof s_drag);
+        lv_obj_set_hidden(s_hold_ring, true);
+    }
+    lv_obj_set_hidden(s_input, !on);
+}
+
 void ui_nav_create(lv_obj_t *scr)
 {
     s_old = lv_image_create(scr);

@@ -61,6 +61,7 @@ typedef enum {
 /** Navigation (ui_nav.c) */
 void ui_nav_create(lv_obj_t *scr);
 void ui_nav_tick(uint32_t now, float dt);
+void ui_nav_show(bool on); /* mehrere Apps: SoKnob vorn bzw. zurückgetreten (Touch-Fläche) */
 void ui_nav_detent(int n, uint32_t dt_ms);
 void ui_nav_key(int key);                  /* Tastatur im Simulator (ui_key_t) */
 void ui_nav_tap(int x, int y);             /* Gesten aus Messabläufen */
@@ -106,6 +107,7 @@ extern sok_settings_t sok_cfg;
 
 /** Abschnitt der App SoKnob beim Einstellungsspeicher anmelden (vor ui_settings_load). */
 void sok_settings_register(void);
+const ui_opt_t *sok_settings_opts(int *n); /* Einträge für die App „Einstellungen“ (KnobOS) */
 /** Eintrag oben in „Zuletzt“ einfügen (gleiche Adresse ersetzt den alten Eintrag). */
 void sok_add_recent(const sk_item_t *it);
 /** Titelansicht im Raum uuid? */

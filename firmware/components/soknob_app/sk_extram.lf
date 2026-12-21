@@ -23,3 +23,14 @@ entries:
 archive: libsoknob_sonos.a
 entries:
   * (sk_bss_extram)
+
+# Über den Komponenten-Manager (KnobOS holt SoKnob von GitHub) heißen die Bibliotheken anders
+[mapping:soknob_ui_extram_managed]
+archive: libtimo-g__soknob_ui.a
+entries:
+  * (sk_bss_extram)
+
+[mapping:soknob_sonos_extram_managed]
+archive: libtimo-g__soknob_sonos.a
+entries:
+  * (sk_bss_extram)

@@ -8,6 +8,7 @@
  * App SoKnob an festen Stellen ein (MUS_SETTINGS: jeweils vor einem Geräte-Eintrag). Werte lesen und setzen
  * die Einträge selbst (Zeiger bzw. Rückrufe im ui_opt_t); die Darstellung übernimmt scr_opts.c.
  */
+#include "ui_apps.h"
 #include "ui_priv.h"
 
 #include <stdio.h>
@@ -121,9 +122,27 @@ static const sok_setting_t MUS_SETTINGS[] = {
 #define N_MUS ((int)(sizeof MUS_SETTINGS / sizeof MUS_SETTINGS[0]))
 #define MAX_SHOWN 48
 
+/* Für die App „Einstellungen“ (KnobOS): nur die Einträge von SoKnob, ohne Spotify-Anmeldung (die braucht
+ * die eigene Seite von SoKnob) */
+const ui_opt_t *sok_settings_opts(int *n)
+{
+    static ui_opt_t shown[N_MUS];
+    int k = 0;
+    for (int m = 0; m < N_MUS; m++)
+        if (MUS_SETTINGS[m].opt.id != M_SPOTIFY) shown[k++] = MUS_SETTINGS[m].opt;
+    *n = k;
+    return shown;
+}
+
 static const ui_opt_t *settings_shown(int *n)
 {
     static ui_opt_t shown[MAX_SHOWN];
+    if (ui_apps_running()) { /* mehrere Apps: Geräte-Einstellungen stehen in der App „Einstellungen“ */
+        int k = 0;
+        for (int m = 0; m < N_MUS && k < MAX_SHOWN; m++) shown[k++] = MUS_SETTINGS[m].opt;
+        *n = k;
+        return shown;
+    }
     int n_dev;
     const ui_opt_t *dev = ui_device_opts(&n_dev, ui_nav_screen() == SCR_SETTINGS);
     int k = 0;
