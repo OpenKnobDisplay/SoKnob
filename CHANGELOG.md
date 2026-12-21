@@ -11,6 +11,9 @@ with a release installed update over Wi-Fi (Settings → Update).
 - For builders: the shared core (UI shell, Wi-Fi setup, languages, board support) now lives in its own
   repository, KnobCore, and is fetched from GitHub at build time. Nothing changes on the device.
 
+### Fixed
+- The side-button menu showed a third, empty entry (“Text” or an old label); tapping it was unsafe.
+
 ## [0.3.1] – 2026-12-20
 
 ### Fixed
