@@ -300,10 +300,36 @@ TEST(rgb565_plain_and_dither)
     free(o);
 }
 
+/* Fehlerverteilung: darstellbare Farben bleiben exakt, dunkles Grau trifft im Mittel den Ausgangswert */
+TEST(rgb565_fine_keeps_mean)
+{
+    uint8_t *src = solid(32, 32, 255, 0, 0);
+    uint16_t *dst = malloc(32 * 32 * 2);
+    ui_img_to_rgb565_fine(src, 32, 32, dst);
+    for (int i = 0; i < 32 * 32; i++) CHECK_INT(dst[i], 0xF800);
+    free(src);
+    src = solid(32, 32, 21, 21, 21); /* liegt zwischen zwei RGB565-Stufen */
+    ui_img_to_rgb565_fine(src, 32, 32, dst);
+    long sr = 0, sg = 0;
+    int levels = 0, first = dst[0];
+    for (int i = 0; i < 32 * 32; i++) {
+        int r5 = dst[i] >> 11, g6 = (dst[i] >> 5) & 63;
+        sr += (r5 << 3) | (r5 >> 2);
+        sg += (g6 << 2) | (g6 >> 4);
+        if (dst[i] != first) levels = 1;
+    }
+    CHECK(labs(sr - 21L * 1024) < 1024 / 2); /* Mittel auf ±0,5 genau */
+    CHECK(labs(sg - 21L * 1024) < 1024 / 2);
+    CHECK(levels); /* gemischt, nicht eine einzige Stufe */
+    free(src);
+    free(dst);
+}
+
 int main(void)
 {
     printf("test_imgproc\n");
     RUN(fill_solid_color);
+    RUN(rgb565_fine_keeps_mean);
     RUN(fill_crops_center_square);
     RUN(fill_averages_when_shrinking);
     RUN(fill_enlarges_small_images);
