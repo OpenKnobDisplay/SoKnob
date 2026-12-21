@@ -9,10 +9,12 @@
  * Befehle an den Sonos-Task. Alles hier läuft im LVGL-Thread; mit dem Netz wird nur über Kopien und
  * Kommandos gesprochen.
  */
+#include "ui_apps.h"
 #include "ui_priv.h"
 #include "ui_module.h"
 #include "ui_script.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -262,27 +264,45 @@ static void mod_accent_changed(lv_color_t c)
     scr_playback_set_accent(c);
 }
 
-/* Symbol für die App-Auswahl (KnobOS): ein Lautsprecher mit Hoch- und Tieftöner */
+/* Symbol für die App-Auswahl (KnobOS), wie das Logo (docs/img/icon.svg, firmware/tools/logo.py): dunkler
+ * Knopf, Ring über 270° bis 62 % grün gefüllt, Zeigerpunkt */
+#define SOK_GREEN 0x34D399
 static void sok_icon(lv_obj_t *parent, int32_t size)
 {
-    int32_t w = size * 44 / 100, h = size * 62 / 100;
-    lv_obj_t *body = ui_plain(parent);
-    lv_obj_set_size(body, w, h);
-    lv_obj_center(body);
-    lv_obj_set_style_radius(body, w / 5, 0);
-    lv_obj_set_style_bg_color(body, UI_COL_WHITE, 0);
-    lv_obj_set_style_bg_opa(body, LV_OPA_COVER, 0);
-    const struct {
-        int32_t d, y;
-    } DRV[] = {{w * 30 / 100, h * 24 / 100}, {w * 66 / 100, h * 66 / 100}};
-    for (int i = 0; i < 2; i++) {
-        lv_obj_t *c = ui_plain(body);
-        lv_obj_set_size(c, DRV[i].d, DRV[i].d);
-        lv_obj_set_pos(c, (w - DRV[i].d) / 2, DRV[i].y - DRV[i].d / 2);
-        lv_obj_set_style_radius(c, LV_RADIUS_CIRCLE, 0);
-        lv_obj_set_style_bg_color(c, lv_color_make(40, 44, 48), 0);
-        lv_obj_set_style_bg_opa(c, LV_OPA_COVER, 0);
-    }
+    lv_obj_t *base = ui_apps_icon_base(parent, size);
+    float r = (float)size / 2;
+    int32_t rr = (int32_t)lroundf(r * 0.81f), w = (int32_t)lroundf(r * 0.11f);
+    lv_obj_t *arc = lv_arc_create(base);
+    lv_obj_remove_style_all(arc);
+    lv_obj_set_size(arc, 2 * rr + w, 2 * rr + w);
+    lv_obj_center(arc);
+    lv_arc_set_bg_angles(arc, 135, 45);
+    lv_arc_set_angles(arc, 135, 135 + (int)lroundf(270 * 0.62f));
+    lv_obj_set_style_arc_width(arc, w, LV_PART_MAIN);
+    lv_obj_set_style_arc_color(arc, lv_color_hex(0x34343B), LV_PART_MAIN);
+    lv_obj_set_style_arc_rounded(arc, true, LV_PART_MAIN);
+    lv_obj_set_style_arc_width(arc, w, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_color(arc, lv_color_hex(SOK_GREEN), LV_PART_INDICATOR);
+    lv_obj_set_style_arc_rounded(arc, true, LV_PART_INDICATOR);
+    lv_obj_set_clickable(arc, false);
+    int32_t ri = (int32_t)lroundf(r * 0.6f);
+    lv_obj_t *face = ui_plain(base); /* Knopf mit Licht von links oben */
+    lv_obj_set_size(face, 2 * ri, 2 * ri);
+    lv_obj_center(face);
+    lv_obj_set_style_radius(face, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_color(face, lv_color_hex(0x2C2C33), 0);
+    lv_obj_set_style_bg_grad_color(face, lv_color_hex(0x0C0C0F), 0);
+    lv_obj_set_style_bg_grad_dir(face, LV_GRAD_DIR_VER, 0);
+    lv_obj_set_style_bg_opa(face, LV_OPA_COVER, 0);
+    float a = (135 + 270 * 0.62f) * 3.14159265f / 180;
+    int32_t pr = (int32_t)lroundf(r * 0.075f), px = (int32_t)lroundf(cosf(a) * ri * 0.68f),
+            py = (int32_t)lroundf(sinf(a) * ri * 0.68f);
+    lv_obj_t *dot = ui_plain(face);
+    lv_obj_set_size(dot, 2 * pr, 2 * pr);
+    lv_obj_align(dot, LV_ALIGN_CENTER, px, py);
+    lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_color(dot, lv_color_hex(SOK_GREEN), 0);
+    lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
 }
 
 static const ui_module_t MODULE = {
@@ -307,7 +327,7 @@ static const ui_module_t MODULE = {
     .accent_changed = mod_accent_changed,
     .show = ui_nav_show,
     .icon = sok_icon,
-    .color = 0x1F7A6B,
+    .color = SOK_GREEN,
     .settings = sok_settings_opts,
 };
 
