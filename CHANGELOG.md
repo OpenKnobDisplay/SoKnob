@@ -8,7 +8,8 @@ with a release installed update over Wi-Fi (Settings → Update).
 ## [Unreleased]
 
 ### Changed
-- On the player the battery icon sits inside the ring instead of on top of it.
+- The battery icon sits at the bottom, inside the ring, and shows only for a few seconds after waking.
+- Settings: "Wi-Fi" shows the device's IP address while connected.
 
 ## [0.3.2] – 2026-12-21
 

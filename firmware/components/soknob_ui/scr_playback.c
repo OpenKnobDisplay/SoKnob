@@ -1080,7 +1080,6 @@ void scr_playback_tick(uint32_t now)
     /* Verborgen (Menüs, Listen): nur den Zustand führen. Den Aufbau der Bedienelemente sieht niemand,
      * er kostet am Gerät ~5 ms je Takt (viele kleine LVGL-Aufrufe; Code und Daten liegen im PSRAM).
      * Beim Einblenden baut ui_nav sofort einmal auf (scr_playback_tick), bevor gezeichnet wird. */
-    if (!lv_obj_is_hidden(s_root)) ui_battery_place(RING_INSET + RING_W + 8); /* Akkusymbol innerhalb des Rings */
     if (lv_obj_is_hidden(s_root) || ui_nav_stage_frozen()) {
         step_state(now);
         return;
