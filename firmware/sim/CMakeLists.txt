@@ -33,14 +33,7 @@ set(REPO_DIR "${FW_DIR}/..")
 set(KNOB_SIM ON CACHE BOOL "" FORCE)
 set(KNOB_APP_LANG_DIR "${FW_DIR}/lang") # Übersetzungen der App; der Kern bringt seine eigenen mit
 include("${FW_DIR}/cmake/knobcore.cmake")
-add_subdirectory("${FW_DIR}/components/soknob_sonos" "${CMAKE_BINARY_DIR}/soknob_sonos")
-
-# App SoKnob als Modul des Kerns
-set(UI_DIR "${FW_DIR}/components/soknob_ui")
-file(GLOB UI_SOKNOB_SRC CONFIGURE_DEPENDS "${UI_DIR}/*.c")
-add_library(soknob_ui STATIC ${UI_SOKNOB_SRC})
-target_include_directories(soknob_ui PUBLIC "${UI_DIR}/include" PRIVATE "${UI_DIR}")
-target_link_libraries(soknob_ui PUBLIC knob_ui lvgl soknob_sonos)
+include("${CMAKE_CURRENT_SOURCE_DIR}/soknob.cmake") # soknob_sonos, soknob_ui, soknob_sim_app (auch für KnobOS)
 
 # Kommandozeilen-Werkzeug: Räume und Wiedergabe anzeigen (nur lesen), wie sonos_local.py
 add_executable(sonos_cli "${FW_DIR}/tools/sonos_cli.c")
@@ -49,11 +42,9 @@ target_link_libraries(sonos_cli PRIVATE soknob_sonos)
 # ---------------------------------------------------------------------------
 #  Simulator-Programm
 # ---------------------------------------------------------------------------
-add_executable(soknob_sim main.c sim_tokens.c sim_demo.c)
-target_link_libraries(soknob_sim PRIVATE knob_sim soknob_ui lvgl m pthread)
+add_executable(soknob_sim main.c)
+target_link_libraries(soknob_sim PRIVATE soknob_sim_app knob_sim soknob_ui lvgl m pthread)
 # Version wie auf dem Gerät (version.txt + git), für die Kennung der Anfragen
 include("${FW_DIR}/cmake/version.cmake")
 sk_firmware_version(SOKNOB_SIM_VERSION)
-target_compile_definitions(soknob_sim PRIVATE
-  SOKNOB_VERSION="${SOKNOB_SIM_VERSION}"
-  SOKNOB_DEMO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/demo")
+target_compile_definitions(soknob_sim PRIVATE SOKNOB_VERSION="${SOKNOB_SIM_VERSION}")

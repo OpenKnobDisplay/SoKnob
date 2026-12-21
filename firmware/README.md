@@ -328,7 +328,8 @@ Der Simulator baut den Kern als eigene Bibliotheken (`knob_base`, `knob_i18n`, `
 die die Header von SoKnob und vom Sonos-Kern nicht sehen. Das Prüfprogramm `knob_check` (aus KnobCore)
 bindet sie vollständig und ohne App; ruft der Kern etwas aus der App auf, bricht der Bau ab. Fenster,
 Maske, Eingaben, Fotos, Skript-Finger und das gespielte Netz bringt KnobCore ebenfalls mit (`knob_sim`,
-`knobcore/sim/`); `sim/main.c` meldet nur die Optionen und den Start von SoKnob an (`knob_sim_run`).
+`knobcore/sim/`). Optionen, Sonos-Start, Spotify-Anmeldung und Demo von SoKnob stehen in `sim/sok_sim.c`;
+`sim/main.c` ruft damit nur `knob_sim_run` auf. KnobOS nutzt dieselben Teile über `sim/soknob.cmake`.
 
 **KnobCore holen:** Auf dem Gerät lädt der Komponenten-Manager von ESP-IDF das Board samt Kern und
 esp-extconn (`main/idf_component.yml`, Stand in `dependencies.lock`, neuer Stand mit
