@@ -15,13 +15,12 @@
 firmware/
 ├── components/          platform independent (device, simulator, tests)
 │   ├── soknob_sonos/   Sonos core: HTTP, XML, SOAP, SSDP, GENA events, topology, Spotify (SMAPI), Sonos task
-│   ├── soknob_ui/      the SoKnob app with LVGL: screens, covers, navigation
-│   └── esp_driver_ppa/  patched copy of the ESP-IDF PPA driver
-├── main/                device only: starts the SoKnob app (Sonos task), cover decoder (JPEG hardware)
+│   ├── soknob_ui/      the SoKnob app with LVGL: screens, covers, navigation, translations (lang/)
+│   └── soknob_app/     device only: app start (Sonos task, cover decoder), also used by KnobOS
+├── main/                device only: firmware entry point (main.c)
 ├── sim/                 PC only: SDL window, simulated Wi-Fi setup
 ├── test/                host tests (CTest, with AddressSanitizer)
-├── cmake/knobcore.cmake fetches KnobCore from GitHub for simulator and tests
-└── lang/                translations of the app (en.po)
+└── cmake/knobcore.cmake fetches KnobCore from GitHub for simulator and tests
 ```
 
 Next to it, the [KnobCore](https://github.com/timo-g/KnobCore) repository is fetched from GitHub at build time
@@ -76,7 +75,7 @@ without a device.
 ## Languages
 
 Visible texts are written as `TR("German text")` in the code. `firmware/tools/i18n.py update` collects them;
-`firmware/lang/en.po` (app) and `KnobCore/knobcore/lang/en.po` (core) hold the English
+`firmware/components/soknob_ui/lang/en.po` (app) and `KnobCore/knobcore/lang/en.po` (core) hold the English
 translation. The test `test_i18n` reports gaps. Code comments are
 currently German.
 

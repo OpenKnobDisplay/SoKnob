@@ -20,7 +20,7 @@ if(SOKNOB_SANITIZE AND CMAKE_C_COMPILER_ID MATCHES "Clang|GNU")
   add_link_options(-fsanitize=address,undefined)
 endif()
 
-set(KNOB_APP_LANG_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../lang") # Übersetzungen der App
+set(KNOB_APP_LANG_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../components/soknob_ui/lang") # Übersetzungen der App
 include(../cmake/knobcore.cmake) # KnobCore von GitHub (KNOBCORE_PATH: lokale Arbeitskopie)
 add_subdirectory(../components/soknob_sonos "${CMAKE_BINARY_DIR}/soknob_sonos")
 

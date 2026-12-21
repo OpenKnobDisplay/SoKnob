@@ -31,7 +31,6 @@ set(REPO_DIR "${FW_DIR}/..")
 # nur seine eigenen Header und LVGL; das Prüfprogramm knob_check (aus KnobCore) bricht den Bau ab, wenn er
 # auf die App oder den Sonos-Kern zugreift.
 set(KNOB_SIM ON CACHE BOOL "" FORCE)
-set(KNOB_APP_LANG_DIR "${FW_DIR}/lang") # Übersetzungen der App; der Kern bringt seine eigenen mit
 include("${FW_DIR}/cmake/knobcore.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/soknob.cmake") # soknob_sonos, soknob_ui, soknob_sim_app (auch für KnobOS)
 

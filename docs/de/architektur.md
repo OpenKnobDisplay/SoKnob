@@ -15,13 +15,12 @@
 firmware/
 ├── components/          plattformunabhängig (Gerät, Simulator, Tests)
 │   ├── soknob_sonos/   Sonos-Kern: HTTP, XML, SOAP, SSDP, GENA-Events, Topologie, Spotify (SMAPI), Sonos-Task
-│   ├── soknob_ui/      die App SoKnob mit LVGL: Screens, Cover, Navigation
-│   └── esp_driver_ppa/  gepatchte Kopie des PPA-Treibers von ESP-IDF
-├── main/                nur Gerät: Start der App SoKnob (Sonos-Task), Cover-Dekoder (JPEG-Hardware)
+│   ├── soknob_ui/      die App SoKnob mit LVGL: Screens, Cover, Navigation, Übersetzungen (lang/)
+│   └── soknob_app/     nur Gerät: Start der App (Sonos-Task, Cover-Dekoder), auch für KnobOS
+├── main/                nur Gerät: Einstieg der Firmware (main.c)
 ├── sim/                 nur PC: SDL-Fenster, gespielte WLAN-Einrichtung
 ├── test/                Host-Tests (CTest, mit AddressSanitizer)
-├── cmake/knobcore.cmake KnobCore für Simulator und Tests von GitHub holen
-└── lang/                Übersetzungen der App (en.po)
+└── cmake/knobcore.cmake KnobCore für Simulator und Tests von GitHub holen
 ```
 
 Dazu kommt das Repo [KnobCore](https://github.com/timo-g/KnobCore), beim Bauen von GitHub geholt
@@ -77,7 +76,7 @@ ansehen, ohne Gerät.
 ## Sprachen
 
 Sichtbare Texte stehen als `TR("deutscher Text")` im Code. `firmware/tools/i18n.py update` sammelt sie,
-`firmware/lang/en.po` (App) und `KnobCore/knobcore/lang/en.po` (Kern) enthalten die englische
+`firmware/components/soknob_ui/lang/en.po` (App) und `KnobCore/knobcore/lang/en.po` (Kern) enthalten die englische
 Übersetzung. Der Test `test_i18n` meldet Lücken.
 
 ## Bauen und Testen

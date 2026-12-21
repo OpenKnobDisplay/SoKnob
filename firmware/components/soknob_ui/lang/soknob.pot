@@ -4,633 +4,605 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SoKnob\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Language: en\n"
-"X-Language-Name: English\n"
+"Language: \n"
+"X-Language-Name: \n"
 
 #: components/soknob_ui/sok_opts.c
 msgid "  ·  ‹ › Raum wechseln"
-msgstr "  ·  ‹ › Switch room"
+msgstr ""
 
 #: components/soknob_ui/scr_status.c
 msgid "%d Lautsprecher gefunden"
-msgstr "%d speakers found"
+msgstr ""
 
 #: components/soknob_ui/scr_status.c
 msgid "%d Lautsprecher in %d Raum"
-msgstr "%d speakers in %d room"
+msgstr ""
 
 #: components/soknob_ui/scr_status.c
 msgid "%d Lautsprecher in %d Räumen"
-msgstr "%d speakers in %d rooms"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "%s ist nicht erreichbar"
-msgstr "%s is not reachable"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "%s nicht erreichbar – steuere jetzt %s"
-msgstr "%s not reachable – now controlling %s"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "%s steuert die Gruppe"
-msgstr "%s controls the group"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "+ Gruppe"
-msgstr "+ Group"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Abfragen"
-msgstr "Polling"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Abspielen"
-msgstr "Play"
+msgstr ""
 
 #: components/soknob_sonos/sk_smapi.c
 msgid "Album"
-msgstr "Album"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Alle"
-msgstr "All"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c
 msgid "Alle abspielen"
-msgstr "Play all"
+msgstr ""
 
 #: components/soknob_ui/scr_volume.c
 msgid "Alle Räume"
-msgstr "All rooms"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c
 msgid "Als Nächstes spielen"
-msgstr "Play next"
+msgstr ""
 
 #: components/soknob_ui/scr_playback.c
 msgid "Als Nächstes: %s"
-msgstr "Up next: %s"
+msgstr ""
 
 #: components/soknob_ui/scr_playback.c
 msgid "Als Nächstes: %s – %s"
-msgstr "Up next: %s – %s"
+msgstr ""
 
 #: components/soknob_ui/scr_splink.c
 msgid "Anmeldelink wird geholt …"
-msgstr "Getting sign-in link …"
+msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
 msgid "Anmeldung abgelaufen"
-msgstr "Sign-in expired"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Ansicht in diesem Raum"
-msgstr "View in this room"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Antippen · ↓ Klang"
-msgstr "Tap · ↓ Sound"
+msgstr ""
 
 #: components/soknob_ui/scr_queue.c
 msgid "Aus Warteschlange entfernen"
-msgstr "Remove from queue"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "A–Z"
-msgstr "A–Z"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Bass"
-msgstr "Bass"
+msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
 msgid "Beliebte Playlists"
-msgstr "Featured playlists"
+msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
 msgid "Charts"
-msgstr "Charts"
+msgstr ""
 
 #: components/soknob_ui/scr_splink.c
 msgid "Code: %s"
-msgstr "Code: %s"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Cover"
-msgstr "Cover"
+msgstr ""
 
 #: components/soknob_ui/scr_playback.c
 msgid "Coveransicht"
-msgstr "Cover view"
+msgstr ""
 
 #: components/soknob_ui/ui_nav.c
 msgid "Drehmodus: %s"
-msgstr "Turn mode: %s"
-
-#: components/soknob_ui/sok_opts.c
-msgid "Einstellungen"
-msgstr "Settings"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Einzelraum"
-msgstr "Single room"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Events"
-msgstr "Events"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c components/soknob_ui/sok_opts.c
 msgid "Favoriten"
-msgstr "Favourites"
+msgstr ""
 
 #: components/soknob_sonos/sk_smapi.c
 msgid "Folge"
-msgstr "Episode"
+msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
 msgid "Genres & Stimmungen"
-msgstr "Genres & moods"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Geräte"
-msgstr "Devices"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "gesteuert von %s"
-msgstr "controlled by %s"
+msgstr ""
 
 #: components/soknob_ui/scr_status.c
 msgid "Gleiches WLAN wie die Lautsprecher?"
-msgstr "Same Wi-Fi as the speakers?"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Gruppe"
-msgstr "Group"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Gruppe aktualisiert"
-msgstr "Group updated"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Gruppe aufgelöst"
-msgstr "Group ungrouped"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Gruppe bearbeiten"
-msgstr "Edit group"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Gruppe mit "
-msgstr "Grouped with "
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Gruppe nicht erreichbar"
-msgstr "Group unreachable"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Gruppe nicht vollständig geändert"
-msgstr "Group only partly changed"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c
 msgid "Halten für mehr"
-msgstr "Hold for more"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Höchstlautstärke %d erreicht"
-msgstr "Maximum volume %d reached"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Höhen"
-msgstr "Treble"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "In der Gruppe"
-msgstr "In the group"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c components/soknob_ui/scr_queue.c
 msgid "Jetzt spielen"
-msgstr "Play now"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Kacheln"
-msgstr "Tiles"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Karussell"
-msgstr "Carousel"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Kein erreichbarer Raum"
-msgstr "No reachable room"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c
 msgid "Keine Einträge"
-msgstr "No items"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Keine erreichbaren Räume für die Lautstärke"
-msgstr "No reachable rooms for volume"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Keine Events der Lautsprecher – Firewall? Nutze Abfragen"
-msgstr "No events from the speakers – firewall? Polling instead"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Keine Klangeinstellungen"
-msgstr "No sound settings"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Keine Lautsprecher gefunden"
-msgstr "No speakers found"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Keine Räume gefunden"
-msgstr "No rooms found"
+msgstr ""
 
 #: components/soknob_ui/scr_queue.c
 msgid "Keine Warteschlange bei dieser Quelle"
-msgstr "No queue for this source"
+msgstr ""
 
 #: components/soknob_ui/scr_playback.c
 msgid "Keine Wiedergabe"
-msgstr "Nothing playing"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c components/soknob_sonos/sk_sonos_task.c
 msgid "Klang"
-msgstr "Sound"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Lade Räume …"
-msgstr "Loading rooms …"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Lautsprecher nicht erreichbar"
-msgstr "Speaker unreachable"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Lautsprecher-Fehler %d"
-msgstr "Speaker error %d"
+msgstr ""
 
 #: components/soknob_ui/scr_volume.c components/soknob_sonos/sk_sonos_task.c
 msgid "Lautstärke"
-msgstr "Volume"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Loudness"
-msgstr "Loudness"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Maximallautstärke"
-msgstr "Maximum volume"
+msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
 msgid "Meine Alben"
-msgstr "My albums"
+msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
 msgid "Meine Playlists"
-msgstr "My playlists"
+msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
 msgid "Meine Songs"
-msgstr "My songs"
+msgstr ""
 
 #: components/soknob_ui/scr_splink.c
 msgid "Mit dem Handy scannen, bei Spotify anmelden"
-msgstr "Scan with your phone, sign in to Spotify"
+msgstr ""
 
 #: components/soknob_ui/scr_playback.c
 msgid "Nach oben wischen für Musik"
-msgstr "Swipe up for music"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Nach Typ gruppieren"
-msgstr "Group by type"
+msgstr ""
 
 #: components/soknob_ui/scr_playback.c
 msgid "Nach unten wischen für Räume"
-msgstr "Swipe down for rooms"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Nachtmodus"
-msgstr "Night mode"
+msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
 msgid "Neuerscheinungen"
-msgstr "New releases"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Nicht erreichbar"
-msgstr "Unreachable"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Nicht erreichbare Räume können nicht gruppiert werden"
-msgstr "Unreachable rooms can't be grouped"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Nicht verbunden"
-msgstr "Not connected"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Nicht verfügbar"
-msgstr "Not available"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Nur lesen: %s nicht gesendet"
-msgstr "Read-only: %s not sent"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Original"
-msgstr "Original"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Player"
-msgstr "Player"
+msgstr ""
 
 #: components/soknob_sonos/sk_smapi.c
 msgid "Playlist"
-msgstr "Playlist"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c
 msgid "Playlists"
-msgstr "Playlists"
+msgstr ""
 
 #: components/soknob_sonos/sk_smapi.c
 msgid "Podcast"
-msgstr "Podcast"
+msgstr ""
 
 #: components/soknob_ui/scr_playback.c
 msgid "Quelle unterstützt kein Überspringen"
-msgstr "Source doesn't support skipping"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Raum ist gerade nicht verfügbar"
-msgstr "Room is unavailable right now"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Raumdarstellung"
-msgstr "Room display"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Reihenfolge"
-msgstr "Order"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Räume"
-msgstr "Rooms"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c
 msgid "Sender"
-msgstr "Stations"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c
 msgid "Sender lassen sich nicht einreihen"
-msgstr "Stations can't be queued"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Spielt als Nächstes"
-msgstr "Playing next"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Spielt mit %s"
-msgstr "Playing with %s"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c components/soknob_ui/scr_queue.c components/soknob_ui/sok_app.c
 msgid "Spielt: %s"
-msgstr "Playing: %s"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Spotify"
-msgstr "Spotify"
+msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
 msgid "Spotify ist in diesem System nicht verfügbar"
-msgstr "Spotify is not available in this system"
+msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
 msgid "Spotify nicht angemeldet"
-msgstr "Spotify not signed in"
+msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
 msgid "Spotify nicht erreichbar"
-msgstr "Spotify not reachable"
+msgstr ""
 
 #: components/soknob_ui/scr_splink.c
 msgid "Spotify verbinden"
-msgstr "Connect Spotify"
+msgstr ""
 
 #: components/soknob_ui/scr_splink.c
 msgid "Spotify verbunden"
-msgstr "Spotify connected"
+msgstr ""
 
 #: components/soknob_sonos/sk_spotify.c
 msgid "Spotify-Fehler"
-msgstr "Spotify error"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Sprachverbesserung"
-msgstr "Speech enhancement"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Stereopaar %s"
-msgstr "Stereo pair %s"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Steuert die Gruppe"
-msgstr "Controls the group"
+msgstr ""
 
 #: components/soknob_ui/scr_playback.c components/soknob_ui/scr_volume.c components/soknob_sonos/sk_sonos_task.c
 msgid "Stumm"
-msgstr "Muted"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Subwoofer"
-msgstr "Subwoofer"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Subwoofer-Pegel"
-msgstr "Subwoofer level"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Suche Lautsprecher …"
-msgstr "Searching for speakers …"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Surround"
-msgstr "Surround"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Surround-Pegel"
-msgstr "Surround level"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Tippen verbindet"
-msgstr "Tap to connect"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c
 msgid "Tippen zum Öffnen"
-msgstr "Tap to open"
+msgstr ""
 
 #: components/soknob_ui/scr_volume.c
 msgid "Tippen: Raum wählen"
-msgstr "Tap: choose room"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c components/soknob_sonos/sk_smapi.c
 msgid "Titel"
-msgstr "Track"
+msgstr ""
 
 #: components/soknob_ui/scr_playback.c
 msgid "Titelansicht"
-msgstr "Track view"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Titellisten"
-msgstr "Track lists"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Titelsprung"
-msgstr "Skip"
+msgstr ""
 
 #: components/soknob_sonos/sk_items.c components/soknob_sonos/sk_track.c
 msgid "Unbekannter Titel"
-msgstr "Unknown track"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Verbinde mit WLAN …"
-msgstr "Connecting to Wi-Fi …"
+msgstr ""
 
 #: components/soknob_ui/scr_status.c
 msgid "Verbinde …"
-msgstr "Connecting …"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Verbindung"
-msgstr "Connection"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Verbindung zu den Lautsprechern verloren"
-msgstr "Lost connection to the speakers"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Von dieser Quelle nicht unterstützt"
-msgstr "Not supported by this source"
+msgstr ""
 
 #: components/soknob_ui/scr_queue.c components/soknob_sonos/sk_sonos_task.c
 msgid "Warteschlange"
-msgstr "Queue"
+msgstr ""
 
 #: components/soknob_ui/scr_queue.c
 msgid "Warteschlange ist leer"
-msgstr "Queue is empty"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c
 msgid "Weitere"
-msgstr "More"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Wiedergabe"
-msgstr "Playback"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Wiedergabemodus"
-msgstr "Play mode"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Wiederholen"
-msgstr "Repeat"
+msgstr ""
 
 #: components/soknob_ui/scr_playback.c
 msgid "Wiederholen: Alle"
-msgstr "Repeat: all"
+msgstr ""
 
 #: components/soknob_ui/scr_playback.c
 msgid "Wiederholen: Titel"
-msgstr "Repeat: track"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Wird entfernt"
-msgstr "Will be removed"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Wird geprüft"
-msgstr "Checking"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Wird hinzugefügt"
-msgstr "Will be added"
+msgstr ""
 
 #: components/soknob_ui/scr_splink.c
 msgid "Wischen bricht ab"
-msgstr "Swipe to cancel"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Zeilen"
-msgstr "Rows"
+msgstr ""
 
 #: components/soknob_ui/scr_playback.c components/soknob_ui/sok_opts.c
 msgid "Zufall"
-msgstr "Shuffle"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c
 msgid "Zuletzt"
-msgstr "Recent"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Zuletzt gespielt"
-msgstr "Recently played"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c
 msgid "Zur Warteschlange"
-msgstr "Add to queue"
+msgstr ""
 
 #: components/soknob_sonos/sk_sonos_task.c
 msgid "Zur Warteschlange hinzugefügt"
-msgstr "Added to queue"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Übernehmen (%d Raum)"
-msgstr "Apply (%d room)"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "Übernehmen (%d Räume)"
-msgstr "Apply (%d rooms)"
+msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "‹ Warteschlange"
-msgstr "‹ Queue"
+msgstr ""
 
 #: components/soknob_ui/scr_music.c
 msgid "‹ Zurück"
-msgstr "‹ Back"
+msgstr ""
 
 #: components/soknob_ui/scr_queue.c
 msgid "↓ Zurück"
-msgstr "↓ Back"
+msgstr ""
 
 #: components/soknob_ui/scr_rooms.c
 msgid "● Aktiv · "
-msgstr "● Active · "
-
-#~ msgid "Ja"
-#~ msgstr "Yes"
-
-#~ msgid "Nein"
-#~ msgstr "No"
-
-#~ msgid "Tiefschlaf"
-#~ msgstr "Deep sleep"
-
-#~ msgid "Tiefschlaf am Netzteil"
-#~ msgstr "Deep sleep on power supply"
-
-#~ msgid "Tiefschlaf ohne Musik"
-#~ msgstr "Deep sleep without music"
-
-#~ msgid "Warteschlange ›"
-#~ msgstr "Queue ›"
-
-#~ msgid "Optionen"
-#~ msgstr "Options"
-
-#~ msgid "Wiedergabe & Sortierung"
-#~ msgstr "Playback & sorting"
+msgstr ""

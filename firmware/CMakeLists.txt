@@ -39,8 +39,7 @@ if(DEFINED ENV{KNOBCORE_PATH})
   message(STATUS "KnobCore lokal: $ENV{KNOBCORE_PATH}")
 endif()
 
-# Übersetzungen der App (lang/*.po); KnobCore bringt seine eigenen mit
-set(KNOB_APP_LANG_DIR "${CMAKE_CURRENT_LIST_DIR}/lang")
+# Übersetzungen der App liegen in components/soknob_ui/lang; KnobCore findet sie dort von selbst
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(soknob)

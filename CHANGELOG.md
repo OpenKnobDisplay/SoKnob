@@ -13,10 +13,14 @@ with a release installed update over Wi-Fi (Settings → Update).
 - For builders: the PC simulator shell (window, input, screenshots, simulated network) also comes from
   KnobCore; the LVGL path option is now `-DKNOB_LVGL_DIR`. The device start of the app moved to the
   component `soknob_app`, so other firmware (KnobOS) can include SoKnob as an app.
+- For builders: the translations moved into the component (`components/soknob_ui/lang`), so they come
+  along wherever SoKnob is built in. The fix for the PPA freeze with a rotated screen now comes from the
+  board in KnobCore; SoKnob no longer carries its own copy of the driver.
 
 ### Fixed
 - About 12 KB of UI memory landed in internal RAM again after the move to KnobCore; it is back in PSRAM.
 - The side-button menu showed a third, empty entry (“Text” or an old label); tapping it was unsafe.
+- The side-button menu shows the app icon instead of initials, and its hint line is no longer cut off.
 
 ## [0.3.1] – 2026-12-20
 

@@ -11,7 +11,6 @@ firmware/
 │   ├── soknob_app/     Start der App auf dem Gerät: Sonos-Task, JPEG-Dekoder, menuconfig (auch für KnobOS)
 │   ├── soknob_sonos/   Sonos-Kern: HTTP, XML, SOAP, SSDP, Topologie, Titel, Sonos-Task
 │   └── soknob_ui/      die App SoKnob: Screens, Cover, Navigation (Modul des Kerns)
-├── lang/                Sprachdateien (gettext .po), siehe lang/README.md
 ├── sim/                 PC-Simulator: Optionen von SoKnob, Spotify-Anmeldung, Demo-Modus (Rahmen: knob_sim aus KnobCore)
 ├── test/                Host-Tests (Parser, Bildrechnung; laufen am PC, ohne Netz)
 └── tools/sonos_cli.c    Räume und Wiedergabe im Terminal anzeigen (nur lesen)
@@ -133,8 +132,8 @@ Grafikeinheit PPA, während er jedes Bild in den Bildpuffer überträgt, den das
 - Touch: Die Board-Beschreibung spiegelt ihn ab Werk in beiden Achsen; `touch_rotate` rechnet die Drehung
   darauf (XOR), statt die Werksspiegelung zu ersetzen. Der Drehring bleibt unverändert.
 - Im Simulator gibt es keine Drehung, die Einstellung meldet „Nur am Gerät“.
-- **Bekannter Fehler (19.12.):** Bei Drehung ≠ 0° hängt die PPA nach einiger Zeit (`ppa_do_scale_rotate_mirror`
-  kehrt nicht zurück, Fehler „DIG-734“ im ESP-IDF-Treiber). Abhilfe folgt.
+- Bei Drehung ≠ 0° hing die PPA nach einiger Zeit (Hardwarefehler „DIG-734“). Das Board von KnobCore
+  ändert dafür eine Funktion des PPA-Treibers (`PPA-DIG734.md` im Board-Ordner).
 
 ### Einstellungen speichern (Gerät)
 
@@ -481,7 +480,7 @@ Bands liegt ein weicher Randschatten darunter, auf dem Gerät aus zehn Bögen st
 Texte stehen als `TR("…")` im Code, in statischen Tabellen als `N_("…")` und werden bei der Anzeige mit
 `TR()` übersetzt. Übersetzungen sind gettext-Dateien in zwei Katalogen, damit sie mit üblichen
 Werkzeugen (Poedit, Weblate) gepflegt werden können: `KnobCore/knobcore/lang/` für die Texte des Kerns,
-`firmware/lang/` für die der App; Anleitung in `lang/README.md`. Beim Bauen führt
+`firmware/components/soknob_ui/lang/` für die der App; Anleitung in der `README.md` dort. Beim Bauen führt
 `KnobCore/knobcore/tools/i18n.py` beide je Sprache zu C-Tabellen zusammen und bricht bei abweichenden Platzhaltern ab (ein falsches `%s` könnte
 sonst abstürzen). Das Gerät braucht so kein Dateisystem für Sprachen; neue Sprachen kommen per Update.
 Beim Umschalten wird einmal ein sortierter Index gebaut, danach kostet `TR()` eine binäre Suche; die
