@@ -7,10 +7,13 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+## [0.3.3] – 2026-12-22
+
 ### Changed
 - The menu pages are drawn once in advance during the start screen, so opening them the first time is smoother.
 - The battery icon sits at the bottom, inside the ring, and shows only for a few seconds after waking.
 - Settings: "Wi-Fi" shows the device's IP address while connected.
+- SoKnob moved to the GitHub organization OpenKnobDisplay; updates now come from there (the old address redirects).
 
 ## [0.3.2] – 2026-12-21
 
@@ -105,7 +108,7 @@ with a release installed update over Wi-Fi (Settings → Update).
 ### Changed
 - The soft shade behind title and artist on bright covers is tinted in the accent color instead of grey.
 - Setting names in the settings list are white instead of grey (better readable on glass and bright covers).
-- All requests identify as `SoKnob/<version> (+https://github.com/timo-g/SoKnob)`, including the Spotify
+- All requests identify as `SoKnob/<version> (+https://github.com/OpenKnobDisplay/SoKnob)`, including the Spotify
   sign-in and browsing. SoKnob no longer presents itself like a Sonos controller there.
 - The web flasher on GitHub Pages also offers `SHA256SUMS`, as linked on the page.
 - CI runs on every push and pull request that changes the firmware.
@@ -142,11 +145,12 @@ First public release.
   rollback, battery symbol and low-battery warning.
 - Web flasher, release images and license texts.
 
-[Unreleased]: https://github.com/timo-g/SoKnob/compare/v0.3.2...HEAD
-[0.3.2]: https://github.com/timo-g/SoKnob/compare/v0.3.1...v0.3.2
-[0.3.1]: https://github.com/timo-g/SoKnob/compare/v0.3.0...v0.3.1
-[0.3.0]: https://github.com/timo-g/SoKnob/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/timo-g/SoKnob/compare/v0.1.2...v0.2.0
-[0.1.2]: https://github.com/timo-g/SoKnob/compare/v0.1.1...v0.1.2
-[0.1.1]: https://github.com/timo-g/SoKnob/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/timo-g/SoKnob/releases/tag/v0.1.0
+[Unreleased]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.3.2...v0.3.3
+[0.3.2]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.3.1...v0.3.2
+[0.3.1]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.3.0...v0.3.1
+[0.3.0]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.1.2...v0.2.0
+[0.1.2]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/OpenKnobDisplay/SoKnob/releases/tag/v0.1.0
