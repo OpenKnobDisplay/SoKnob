@@ -11,6 +11,6 @@ dependencies:
   # WLAN-Einrichtung, Sprachen) und esp-extconn. Der genaue Stand steht in dependencies.lock; neuen Stand
   # holen: idf.py update-dependencies. Lokal entwickeln: KNOBCORE_PATH (CMakeLists.txt).
   timo-g/waveshare_esp32p4_knob:
-    git: https://github.com/timo-g/KnobCore.git
+    git: https://github.com/OpenKnobDisplay/KnobCore.git
     path: boards/waveshare_esp32p4_knob
     version: main

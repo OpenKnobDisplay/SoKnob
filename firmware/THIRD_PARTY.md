@@ -10,7 +10,7 @@ Bei neuen oder aktualisierten Komponenten diese Liste anpassen.
 | Komponente | Stand | Lizenz | Herkunft |
 |---|---|---|---|
 | ESP-IDF (inkl. FreeRTOS, lwIP, mbedTLS, NVS, Treiber) | 6.1.1 | Apache-2.0; enthaltene Fremdteile u. a. MIT (FreeRTOS), BSD-3-Clause (lwIP), Apache-2.0 (mbedTLS) | Espressif |
-| KnobCore (Kern, Board, Kopie von esp-extconn; [Repo](https://github.com/timo-g/KnobCore)) | `main`, genauer Stand in `dependencies.lock` | Apache-2.0 | KnobCore-Mitwirkende |
+| KnobCore (Kern, Board, Kopie von esp-extconn; [Repo](https://github.com/OpenKnobDisplay/KnobCore)) | `main`, genauer Stand in `dependencies.lock` | Apache-2.0 | KnobCore-Mitwirkende |
 | `esp_driver_ppa`: eine Funktion geändert (im Board von KnobCore, `PPA-DIG734.md`) | aus ESP-IDF 6.1.1 | Apache-2.0 | Espressif, geändert |
 | LVGL (inkl. lodepng, TJpgDec, stb_truetype/Tiny TTF, qrcodegen) | 9.6.0 | MIT (lodepng: zlib, TJpgDec: eigene freie Lizenz, stb: MIT/Public Domain, qrcodegen: MIT) | lvgl/lvgl |
 | Schrift Inter (Light, Regular, SemiBold, Bold; im Logo `docs/img/logo-*.svg` als Pfade) | – | SIL Open Font License 1.1 (`KnobCore/knobcore/fonts/OFL.txt`) | The Inter Project Authors |

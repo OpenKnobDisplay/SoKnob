@@ -18,4 +18,4 @@ CONFIG_SOKNOB_BENCH=""
 # CONFIG_SOKNOB_TASK_LOG is not set
 
 # Updates über WLAN: Releases des Repos (funktioniert, sobald es öffentlich ist)
-CONFIG_SOKNOB_OTA_URL="https://github.com/timo-g/SoKnob/releases/latest/download/"
+CONFIG_SOKNOB_OTA_URL="https://github.com/OpenKnobDisplay/SoKnob/releases/latest/download/"

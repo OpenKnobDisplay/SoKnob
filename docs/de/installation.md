@@ -13,7 +13,7 @@
 
 ## 1. Firmware aufspielen
 
-1. Den **Web-Flasher** unter <https://timo-g.github.io/SoKnob/> in Chrome oder Edge öffnen. Er installiert
+1. Den **Web-Flasher** unter <https://openknobdisplay.github.io/SoKnob/> in Chrome oder Edge öffnen. Er installiert
    immer das neueste Release. Wer selbst baut: `bash firmware/tools/release.sh serve`, dann
    <http://localhost:8000>.
 2. Gerät per USB anschließen und **Install** wählen, dann den seriellen Anschluss auswählen

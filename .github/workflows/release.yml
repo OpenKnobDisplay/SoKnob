@@ -6,7 +6,7 @@
 #
 #   git tag v0.2.0 && git push origin v0.2.0
 #
-# Web-Flasher auf GitHub Pages (https://timo-g.github.io/SoKnob/): nur bei öffentlichem Repo und fertigem
+# Web-Flasher auf GitHub Pages (https://openknobdisplay.github.io/SoKnob/): nur bei öffentlichem Repo und fertigem
 # Release (Tag ohne „-“). Einmalig einschalten: GitHub → Settings → Pages → Source „GitHub Actions“.
 # Solange das Repo privat ist, werden die Pages-Schritte übersprungen (Pages für private Repos kostet).
 name: Release

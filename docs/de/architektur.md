@@ -23,7 +23,7 @@ firmware/
 └── cmake/knobcore.cmake KnobCore für Simulator und Tests von GitHub holen
 ```
 
-Dazu kommt das Repo [KnobCore](https://github.com/timo-g/KnobCore), beim Bauen von GitHub geholt
+Dazu kommt das Repo [KnobCore](https://github.com/OpenKnobDisplay/KnobCore), beim Bauen von GitHub geholt
 (Gerät: `main/idf_component.yml`, PC: `cmake/knobcore.cmake`; lokal: `KNOBCORE_PATH`):
 
 ```

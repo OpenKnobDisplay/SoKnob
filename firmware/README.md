@@ -310,7 +310,7 @@ HTTPS-GET: am PC über libcurl, auf dem Gerät über `esp_http_client` mit dem Z
 
 Die Oberfläche besteht aus zwei Teilen:
 
-- **`knobcore/`** im Repo [KnobCore](https://github.com/timo-g/KnobCore) ist der Kern. `ui/` enthält Rahmen,
+- **`knobcore/`** im Repo [KnobCore](https://github.com/OpenKnobDisplay/KnobCore) ist der Kern. `ui/` enthält Rahmen,
   Einstellungsspeicher, Bausteine, Glas-Design, Wertelisten, Mehr-Menü, Standby und die Anzeige der
   WLAN-Einrichtung; daneben liegen `base/` (Zeit, Adressen), `i18n/` (Sprachen) und `setup/`
   (WLAN-Einrichtung, Update-Logik). Er kennt keine App, kein Sonos und keine Cover.
@@ -594,7 +594,7 @@ eine zusammengefügte Datei für `esptool`, `ota.json` für Updates, Prüfsummen
 startet zusätzlich der Web-Flasher unter http://localhost:8000.
 
 **Web-Flasher im Netz:** Der Release-Workflow legt bei jedem fertigen Release (Tag ohne „-“) Flasher-Seite,
-`manifest.json`, die Einzelteile und `SHA256SUMS` auf GitHub Pages: <https://timo-g.github.io/SoKnob/>. Release-Dateien
+`manifest.json`, die Einzelteile und `SHA256SUMS` auf GitHub Pages: <https://openknobdisplay.github.io/SoKnob/>. Release-Dateien
 selbst kann eine Webseite nicht laden (Weiterleitung ohne CORS-Freigabe), deshalb der eigene Ort. Pages
 funktioniert nur bei öffentlichem Repo; einmalig einschalten unter Settings → Pages → Source „GitHub
 Actions“ und unter Settings → Environments → `github-pages` die Tag-Regel `v*` ergänzen (sonst darf ein Tag

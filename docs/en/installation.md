@@ -13,7 +13,7 @@
 
 ## 1. Flash the firmware
 
-1. Open the **web flasher** at <https://timo-g.github.io/SoKnob/> in Chrome or Edge. It always installs the
+1. Open the **web flasher** at <https://openknobdisplay.github.io/SoKnob/> in Chrome or Edge. It always installs the
    latest release. Building yourself: `bash firmware/tools/release.sh serve`, then <http://localhost:8000>.
 2. Connect the device via USB, choose **Install**, then pick the serial port (macOS: `cu.usbmodem…`).
 3. On the first installation confirm "Erase device". Installing takes about 5 minutes; the installer

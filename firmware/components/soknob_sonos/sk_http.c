@@ -23,7 +23,7 @@
 #include <sys/time.h>
 #include <unistd.h>
 
-#define PROJECT_URL "https://github.com/timo-g/SoKnob"
+#define PROJECT_URL "https://github.com/OpenKnobDisplay/SoKnob"
 #define HEADER_MAX (16 * 1024)
 
 static char s_user_agent[96] = "SoKnob (+" PROJECT_URL ")";

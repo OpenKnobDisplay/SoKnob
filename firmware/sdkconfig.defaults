@@ -149,4 +149,4 @@ CONFIG_SOKNOB_DISPLAY_ROTATE_180=y
 
 # Updates über WLAN auch in Entwicklungs-Builds: neuestes Release dieses Repos (wie sdkconfig.release).
 # Eigener Fork: auf die eigenen Releases ändern oder leer lassen (= keine Updates über WLAN).
-CONFIG_SOKNOB_OTA_URL="https://github.com/timo-g/SoKnob/releases/latest/download/"
+CONFIG_SOKNOB_OTA_URL="https://github.com/OpenKnobDisplay/SoKnob/releases/latest/download/"

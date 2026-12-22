@@ -23,7 +23,7 @@ firmware/
 └── cmake/knobcore.cmake fetches KnobCore from GitHub for simulator and tests
 ```
 
-Next to it, the [KnobCore](https://github.com/timo-g/KnobCore) repository is fetched from GitHub at build time
+Next to it, the [KnobCore](https://github.com/OpenKnobDisplay/KnobCore) repository is fetched from GitHub at build time
 (device: `main/idf_component.yml`, PC: `cmake/knobcore.cmake`; local working copy: `KNOBCORE_PATH`):
 
 ```
