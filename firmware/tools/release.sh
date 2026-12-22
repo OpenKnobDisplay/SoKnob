@@ -113,6 +113,9 @@ for d in "$FW"/managed_components/*/; do
 done
 cp "$IDF_PATH/LICENSE" "$OUT/licenses/esp-idf-LICENSE"
 
+# Übersicht der Lizenztexte: GitHub Pages zeigt keine Ordnerlisten
+bash "$FW/tools/licenses_index.sh" "$OUT/licenses" SoKnob
+
 (cd "$OUT" && if command -v sha256sum >/dev/null; then sha256sum ./*.bin; else shasum -a 256 ./*.bin; fi > SHA256SUMS)
 echo "== Fertig: $OUT"
 ls -la "$OUT"
