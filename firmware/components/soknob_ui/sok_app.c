@@ -328,6 +328,7 @@ static const ui_module_t MODULE = {
     .busy = mod_busy,
     .accent_hint = mod_accent_hint,
     .accent_changed = mod_accent_changed,
+    .warm = ui_nav_warm,
     .show = ui_nav_show,
     .icon = sok_icon,
     .color = SOK_GREEN,

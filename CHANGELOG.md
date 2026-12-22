@@ -8,6 +8,7 @@ with a release installed update over Wi-Fi (Settings → Update).
 ## [Unreleased]
 
 ### Changed
+- The menu pages are drawn once in advance during the start screen, so opening them the first time is smoother.
 - The battery icon sits at the bottom, inside the ring, and shows only for a few seconds after waking.
 - Settings: "Wi-Fi" shows the device's IP address while connected.
 

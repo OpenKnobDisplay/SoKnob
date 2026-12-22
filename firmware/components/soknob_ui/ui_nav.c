@@ -993,6 +993,29 @@ static void render(uint32_t now, float dt)
     ui_vis_commit(); /* vorgemerktes Ausblenden ausführen (auch vor Schnappschüssen) */
 }
 
+/* Vorab rechnen, solange das Startbild steht: Menüseiten je einmal unsichtbar zeichnen. Schriftzeichen und Glas
+ * liegen danach bereit, das erste Öffnen stockt nicht. Je Aufruf eine Seite, liefert den Fortschritt. */
+float ui_nav_warm(void)
+{
+    static const ui_screen_t PAGES[] = {SCR_SETTINGS, SCR_PLAYER, SCR_ROOMS, SCR_MUSIC};
+    enum { N = sizeof PAGES / sizeof PAGES[0] };
+    static int i;
+    if (i >= N) return 1;
+    if (s_tr.active || s_screen != SCR_NOW) return (float)i / N; /* schon in Bedienung (KnobOS): später */
+    s_screen = PAGES[i++];
+    lv_obj_set_hidden(s_menu, false);
+    ui_glass_backdrop_img(s_menu_bg);
+    render(lv_tick_get(), 0);
+    lv_obj_update_layout(s_menu);
+    lv_draw_buf_t *b = ui_snapshot(s_menu, LV_COLOR_FORMAT_RGB565);
+    if (b) lv_draw_buf_destroy(b);
+    lv_obj_set_hidden(s_menu, true);
+    s_screen = SCR_NOW;
+    ui_hits_clear();
+    ui_lists_appear_again();
+    return (float)i / N;
+}
+
 void ui_nav_tick(uint32_t now, float dt)
 {
     check_hold(now);

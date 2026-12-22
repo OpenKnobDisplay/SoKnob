@@ -22,6 +22,7 @@
  * Größen und Deckkraft fertiger LVGL-Objekte.
  */
 #include "ui_priv.h"
+#include "ui_apps.h"
 #include "ui_imgproc.h"
 
 #include <math.h>
@@ -75,6 +76,8 @@ static lv_image_dsc_t s_aurora_dsc;
 static uint32_t s_boot, s_ready_t; /* Start der Anzeige, Zeitpunkt „bereit“ (0 = noch nicht) */
 static bool s_again; /* erneut gezeigt: ohne Einlaufen, Lese- und Punktezeit */
 static bool s_ready, s_done;       /* s_done: ausgeblendet */
+static float s_warm;                /* Vorabrechnen (ui_nav_warm): erst danach wird ausgeblendet */
+static uint32_t s_warm_t;
 static uint32_t s_times[MAX_TIMES]; /* Erscheinen der Gerätepunkte */
 static int s_n_times;
 
@@ -227,6 +230,8 @@ static uint32_t fade_start(void)
         uint32_t d = s_times[s_n_times - 1] + DOT_POP_MS + SPLASH_READ_MS;
         if ((int32_t)(d - t) > 0) t = d;
     }
+    if (s_warm < 1) return lv_tick_get() + 1; /* noch nicht: rechnet noch */
+    if ((int32_t)(s_warm_t - t) > 0) t = s_warm_t;
     return t;
 }
 
@@ -279,6 +284,17 @@ void scr_status_tick(uint32_t now)
     float e = ui_ease_out(clamp01(t)), e_text = ui_ease_out(clamp01(t - 0.25f));
     bool error = st->status == SK_STATUS_ERROR, searching = st->status == SK_STATUS_DISCOVERING;
     bool glass = ui_glass_on();
+
+    /* Lautsprecher da, das Ergebnis steht zum Lesen: diese Zeit zum Vorabrechnen nutzen, eine Seite je Takt.
+     * Erst jetzt, weil Räume und Listen ihre Schriftzeichen aus den Daten bekommen. */
+    if (s_ready && s_warm < 1 && !ui_apps_running() && lv_tick_diff(now, s_boot) >= INTRO_MS) {
+        uint32_t t0 = lv_tick_get();
+        s_warm = ui_nav_warm();
+        s_warm_t = lv_tick_get();
+        printf("[ui] Startbild: Seite vorab gezeichnet, %u ms\n", (unsigned)lv_tick_elaps(t0));
+    } else if (ui_apps_running()) {
+        s_warm = 1; /* KnobOS: rechnet unter seinem eigenen Startbild */
+    }
 
     /* Überblenden in den ersten Screen */
     if (s_ready) {

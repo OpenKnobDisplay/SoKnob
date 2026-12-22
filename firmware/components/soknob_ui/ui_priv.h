@@ -181,6 +181,7 @@ void scr_status_create(lv_obj_t *parent);
 void scr_status_on_state(void);
 #define UI_TV_THUMB_CY   143 /* Titelansicht: Mitte des kleinen Covers */
 #define UI_TV_THUMB_SIZE 118
+float ui_nav_warm(void); /* ein Schritt Vorabrechnen, 1 = fertig (ui_module_t.warm) */
 bool scr_status_showing(void); /* Startbild sichtbar: Eingaben gesperrt */
 void scr_status_tick(uint32_t now);
 
