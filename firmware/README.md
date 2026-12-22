@@ -331,9 +331,9 @@ Maske, Eingaben, Fotos, Skript-Finger und das gespielte Netz bringt KnobCore ebe
 `sim/main.c` ruft damit nur `knob_sim_run` auf. KnobOS nutzt dieselben Teile über `sim/soknob.cmake`.
 
 **KnobCore holen:** Auf dem Gerät lädt der Komponenten-Manager von ESP-IDF das Board samt Kern und
-esp-extconn (`main/idf_component.yml`, Stand in `dependencies.lock`, neuer Stand mit
-`idf.py update-dependencies`). Simulator und Tests holen KnobCore mit CMake `FetchContent`
-(`cmake/knobcore.cmake`, nach `build/_deps/knobcore-src`). Wer am Kern selbst arbeitet, setzt
+esp-extconn in einer festen Version (`main/idf_component.yml`, genauer Stand in `dependencies.lock`).
+Simulator und Tests holen dieselbe Version mit CMake `FetchContent` (`cmake/knobcore.cmake`, nach
+`build/_deps/knobcore-src`). Neue Version: beide Stellen hochsetzen, dann `idf.py update-dependencies`. Wer am Kern selbst arbeitet, setzt
 `KNOBCORE_PATH` auf seine Arbeitskopie; dann wird überall diese benutzt und nichts geladen.
 
 Auf dem Gerät startet das Board von KnobCore die App: `main/main.c` ruft nur `knob_start()`
