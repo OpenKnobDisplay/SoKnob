@@ -7,6 +7,9 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+### Changed
+- App icon for KnobOS: white on green glass in the glass design.
+
 ## [0.3.3] – 2026-12-22
 
 ### Changed
