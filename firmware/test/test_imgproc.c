@@ -5,6 +5,7 @@
 #include "sk_test.h"
 #include "ui_imgproc.h"
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -325,11 +326,44 @@ TEST(rgb565_fine_keeps_mean)
     free(dst);
 }
 
+/* Vergrößern in einem Zug: gleiches Bild wie die einzelnen Schritte (im Mittel über 8 × 8 Pixel), Flächen exakt */
+TEST(upscale_fine_matches_steps)
+{
+    enum { S = 29, D = 116 };
+    uint8_t *src = malloc(S * S * 3), *big = malloc(D * D * 3);
+    uint16_t *dst = malloc(D * D * 2);
+    for (int i = 0; i < S * S; i++) src[i * 3] = (uint8_t)(i % S * 8), src[i * 3 + 1] = (uint8_t)(i / S * 8), src[i * 3 + 2] = 90;
+    ui_img_resize(src, S, S, big, D, D);
+    ui_img_color(big, D * D, 1.0f, 0.34f);
+    ui_img_upscale_rgb565_fine(src, S, S, 0.34f, dst, D, D);
+    for (int by = 0; by + 8 <= D; by += 8) {
+        for (int bx = 0; bx + 8 <= D; bx += 8) {
+            float want[3] = {0}, got[3] = {0};
+            for (int y = by; y < by + 8; y++) {
+                for (int x = bx; x < bx + 8; x++) {
+                    int v = dst[y * D + x], r = v >> 11, g = (v >> 5) & 63, b = v & 31;
+                    got[0] += (float)((r << 3) | (r >> 2)), got[1] += (float)((g << 2) | (g >> 4)), got[2] += (float)((b << 3) | (b >> 2));
+                    for (int c = 0; c < 3; c++) want[c] += big[(y * D + x) * 3 + c];
+                }
+            }
+            for (int c = 0; c < 3; c++) CHECK(fabsf(got[c] - want[c]) / 64 < 1.6f);
+        }
+    }
+    free(src);
+    src = solid(4, 4, 255, 0, 255);
+    ui_img_upscale_rgb565_fine(src, 4, 4, 1.0f, dst, 32, 32);
+    for (int i = 0; i < 32 * 32; i++) CHECK_INT(dst[i], 0xF81F);
+    free(src);
+    free(big);
+    free(dst);
+}
+
 int main(void)
 {
     printf("test_imgproc\n");
     RUN(fill_solid_color);
     RUN(rgb565_fine_keeps_mean);
+    RUN(upscale_fine_matches_steps);
     RUN(fill_crops_center_square);
     RUN(fill_averages_when_shrinking);
     RUN(fill_enlarges_small_images);
