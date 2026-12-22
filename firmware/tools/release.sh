@@ -45,6 +45,8 @@ if [[ -n "$TAG" && "$TAG" != "v$VERSION" ]]; then
 fi
 echo "== SoKnob $VERSION bauen"
 
+# Immer aus den Vorgaben neu erzeugen: Werte einer alten sdkconfig hätten sonst Vorrang (z. B. die Update-Adresse)
+rm -f "$BUILD/sdkconfig"
 idf.py -C "$FW" -B "$BUILD" -D SDKCONFIG="$BUILD/sdkconfig" \
        -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.release" build
 
@@ -54,6 +56,7 @@ check 'CONFIG_SOKNOB_WIFI_SSID=""'
 check 'CONFIG_SOKNOB_WIFI_PASSWORD=""'
 check 'CONFIG_SOKNOB_SONOS_WRITE=y'
 check 'CONFIG_SOKNOB_BENCH=""'
+check 'CONFIG_SOKNOB_OTA_URL="https://github.com/OpenKnobDisplay/SoKnob/releases/latest/download/"'
 
 OUT="$FW/dist/$VERSION"
 rm -rf "$OUT"
