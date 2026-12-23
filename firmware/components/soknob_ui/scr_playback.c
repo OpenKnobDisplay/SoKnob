@@ -1013,7 +1013,7 @@ static void step_state(uint32_t now)
     step_tween(now);
     ui.shown_art = s_shown_art;
     ui_cover_t *c = cover(s_shown_art);
-    ui.accent_cover = c ? c->accent : UI_COL_ACCENT;
+    ui.accent_cover = c && c->has_accent ? c->accent : UI_COL_ACCENT;
 }
 
 /* Nebentexte (Album, Laufzeit, Raum) im Glas-Design heller: Sie liegen auf dem Cover bzw. dessen

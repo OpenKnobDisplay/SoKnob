@@ -282,6 +282,7 @@ void scr_list_carousel(const ui_listview_t *v, uint32_t now, float dt)
         }
     }
     lv_obj_set_hidden(s_c_outline, !outline);
+    ui_style_color(s_c_outline, LV_STYLE_BORDER_COLOR, UI_COL_ACCENT, 0); /* folgt der Einstellung „Akzentfarbe“ */
     bool sorted = true;
     for (int a = 1; a < n_order; a++) {
         if (lv_obj_get_index(s_ct[order[a]].box) < lv_obj_get_index(s_ct[order[a - 1]].box)) sorted = false;

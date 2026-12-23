@@ -30,8 +30,10 @@ typedef struct {
     char url[SK_URL_LEN];
     lv_image_dsc_t img; /* UI_D × UI_D, RGB565 */
     uint8_t *pixels;    /* gehört zu img */
-    lv_color_t accent;  /* kräftigste Farbe des Covers */
+    lv_color_t accent;  /* kräftigste Farbe des Covers (nur mit has_accent) */
     bool has_accent;    /* false bei grauen Covern: dann Standard-Akzent */
+    lv_color_t halo;    /* Akzentfarbe, in die der Lichthof hinter dem Titel getönt ist … */
+    bool has_halo;      /* … falls das Cover dort einen braucht (helle Cover) */
     uint8_t *rgb;       /* Cover als RGB888 (Quelle für spätere Glasflächen) */
 
     /* aus dem zweiten Schritt; erst gültig, wenn has_extras bzw. has_glass gesetzt ist */

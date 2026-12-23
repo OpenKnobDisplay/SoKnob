@@ -42,6 +42,8 @@ static char s_wanted[SK_URL_LEN];
 static bool s_has_wanted;
 static char s_prefetch[PREFETCH][SK_URL_LEN];
 static int s_n_prefetch;
+static char s_again[SK_URL_LEN];   /* Cover neu tönen (retint), nach allem anderen */
+static bool s_has_again;
 static char s_loading[SK_URL_LEN]; /* lädt gerade (zählt als angefragt, sonst lädt es doppelt) */
 typedef struct {
     char url[SK_URL_LEN];
@@ -55,6 +57,7 @@ static int s_n_jobs;
 typedef struct {
     char url[SK_URL_LEN];
     ui_cover_t *cover; /* NULL = gescheitert */
+    bool again;        /* nur neu getönt (retint) */
 } cover_done_t;
 static cover_done_t s_covers_done[DONE_MAX];
 static int s_n_covers_done;
@@ -230,6 +233,12 @@ static void set_dsc(lv_image_dsc_t *d, const uint16_t *px)
     d->data = (const uint8_t *)px;
 }
 
+/* Akzentfarbe, in die der Lichthof getönt wird (Einstellung „Akzentfarbe“: aus dem Cover oder fest) */
+static lv_color_t halo_color(const ui_cover_t *c)
+{
+    return ui_cfg.accent == 0 && c->has_accent ? c->accent : UI_COL_ACCENT;
+}
+
 static ui_cover_t *load(const char *url)
 {
     int w = 0, h = 0;
@@ -254,11 +263,11 @@ static ui_cover_t *load(const char *url)
      * bleiben unverändert). Nur im angezeigten Bild; c->rgb (Glas, Hintergründe) bleibt das Original. */
     uint8_t a[3];
     c->has_accent = ui_img_vivid_color(src, w, h, a);
-    c->accent = c->has_accent ? lv_color_make(a[0], a[1], a[2]) : UI_COL_ACCENT;
+    if (c->has_accent) c->accent = lv_color_make(a[0], a[1], a[2]);
     free(src);
-    /* Getönt in die Akzentfarbe, die beim Laden gilt (Einstellung „Akzentfarbe“: aus dem Cover oder fest),
-     * abgedunkelt auf UI_HALO_TINT_LUMA statt Schwarz (wirkte grau) */
-    lv_color_t ac = ui_cfg.accent == 0 ? c->accent : UI_COL_ACCENT;
+    /* Getönt in die Akzentfarbe, die beim Laden gilt (ändert sie sich, siehe retint), abgedunkelt auf
+     * UI_HALO_TINT_LUMA statt Schwarz (wirkte grau) */
+    lv_color_t ac = c->halo = halo_color(c);
     float la = (0.2126f * ac.red + 0.7152f * ac.green + 0.0722f * ac.blue) / 255.0f;
     float s = la > UI_HALO_TINT_LUMA ? UI_HALO_TINT_LUMA / la : 1.0f, lt = la * s;
     float l = ui_img_luma_bright_rect(c->rgb, UI_D, UI_R - 160, UI_HALO_CY - 40,
@@ -266,6 +275,7 @@ static ui_cover_t *load(const char *url)
     ui_halo_t halo = {(float)UI_R, (float)UI_HALO_CY, (float)UI_HALO_RX, (float)UI_HALO_RY,
                       l > UI_HALO_MAX_LUMA ? (UI_HALO_MAX_LUMA - lt) / (l - lt) : 1.0f,
                       {(uint8_t)(ac.red * s), (uint8_t)(ac.green * s), (uint8_t)(ac.blue * s)}};
+    c->has_halo = halo.k < 1.0f;
     ui_img_to_rgb565_halo(c->rgb, UI_D, UI_D, (uint16_t *)c->pixels, &halo);
     set_dsc(&c->img, (const uint16_t *)c->pixels);
     return c;
@@ -371,20 +381,26 @@ static void *loader_main(void *arg)
             bool cover_room = s_n_covers_done < DONE_MAX;
             if (cover_room && s_has_wanted) break;
             if (s_n_jobs && s_n_extras_done < DONE_MAX) break;
-            if (cover_room && s_n_prefetch) break;
+            if (cover_room && (s_n_prefetch || s_has_again)) break;
             if (s_n_thumb_want && s_n_thumb_done < THUMB_DONE) break;
             pthread_cond_wait(&s_cond, &s_lock);
         }
         uint32_t t_work = lv_tick_get();
         s_waited_ms = 0;
-        if (s_n_covers_done < DONE_MAX && (s_has_wanted || ((!s_n_jobs || s_n_extras_done >= DONE_MAX) && s_n_prefetch))) {
+        if (s_n_covers_done < DONE_MAX && (s_has_wanted || ((!s_n_jobs || s_n_extras_done >= DONE_MAX) &&
+                                                              (s_n_prefetch || s_has_again)))) {
             /* großes Cover: Vorrang vor Vorladen */
             s_urgent = s_has_wanted;
+            bool again = false;
             if (s_has_wanted) {
                 snprintf(url, sizeof url, "%s", s_wanted);
                 s_has_wanted = false;
-            } else {
+            } else if (s_n_prefetch) {
                 snprintf(url, sizeof url, "%s", s_prefetch[--s_n_prefetch]);
+            } else {
+                snprintf(url, sizeof url, "%s", s_again);
+                s_has_again = false;
+                again = true;
             }
             snprintf(s_loading, sizeof s_loading, "%s", url);
             pthread_mutex_unlock(&s_lock);
@@ -395,7 +411,8 @@ static void *loader_main(void *arg)
             cover_done_t *d = &s_covers_done[s_n_covers_done++];
             snprintf(d->url, sizeof d->url, "%s", url);
             d->cover = c;
-            if (c) queue_job(url, c->rgb, s_glass);
+            d->again = again;
+            if (c && !again) queue_job(url, c->rgb, s_glass);
             pthread_mutex_unlock(&s_lock);
             s_work_ms += lv_tick_elaps(t_work) - s_waited_ms; /* ohne Warten, mit Laden übers Netz */
             continue;
@@ -569,8 +586,56 @@ ui_cover_t *ui_cover_get(const char *url)
     return NULL;
 }
 
+/* Neue Akzentfarbe: Der Lichthof steckt im fertigen Bild, und die Quelle (rgb) ist dann schon freigegeben.
+ * Deshalb lädt der Cover-Thread das Bild nebenbei noch einmal; bis es da ist, bleibt das alte stehen.
+ * Eins nach dem anderen, zuerst das zuletzt benutzte, und erst wenn die Farbe fertig ausgewählt ist. */
+static bool s_retinting;            /* Auftrag läuft */
+static uint32_t s_retint_failed_at; /* nach einem Fehler FAILED_RETRY_MS warten (0 = keiner) */
+
+static void retint_request(void)
+{
+    if (s_retinting || ui_editing) return;
+    if (s_retint_failed_at && lv_tick_elaps(s_retint_failed_at) < FAILED_RETRY_MS) return;
+    s_retint_failed_at = 0;
+    ui_cover_t *best = NULL;
+    for (int i = 0; i < s_n_cache; i++) {
+        ui_cover_t *c = s_cache[i];
+        if (c->failed || !c->has_halo || lv_color_eq(c->halo, halo_color(c))) continue;
+        if (!best || (int32_t)(c->used - best->used) > 0) best = c;
+    }
+    if (!best) return;
+    s_retinting = true;
+    pthread_mutex_lock(&s_lock);
+    snprintf(s_again, sizeof s_again, "%s", best->url);
+    s_has_again = true;
+    pthread_cond_signal(&s_cond);
+    pthread_mutex_unlock(&s_lock);
+}
+
+/* Nur die Bildpunkte tauschen: Die Oberfläche hält Zeiger auf das Cover, die Hintergründe bleiben gültig */
+static void retint_done(const char *url, ui_cover_t *neu)
+{
+    s_retinting = false;
+    if (!neu) {
+        s_retint_failed_at = lv_tick_get() | 1;
+        return;
+    }
+    ui_cover_t *c = find(url);
+    if (c && !c->failed) { /* sonst inzwischen verdrängt */
+        uint8_t *px = c->pixels;
+        c->pixels = neu->pixels;
+        neu->pixels = px;
+        c->halo = neu->halo;
+        lv_image_cache_drop(&c->img);
+        set_dsc(&c->img, (const uint16_t *)c->pixels);
+        lv_obj_invalidate(lv_screen_active());
+    }
+    free_cover(neu);
+}
+
 bool ui_cover_pump(void)
 {
+    retint_request();
     bool any = false;
     pthread_mutex_lock(&s_lock);
     cover_done_t covers[DONE_MAX];
@@ -584,6 +649,10 @@ bool ui_cover_pump(void)
 
     for (int i = 0; i < nc; i++) {
         any = true;
+        if (covers[i].again) {
+            retint_done(covers[i].url, covers[i].cover);
+            continue;
+        }
         ui_cover_t *old = find(covers[i].url);
         if (old) { /* doppelt geladen */
             free_cover(covers[i].cover);

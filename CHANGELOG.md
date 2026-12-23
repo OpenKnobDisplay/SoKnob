@@ -10,6 +10,10 @@ with a release installed update over Wi-Fi (Settings → Update).
 ### Changed
 - App icon for KnobOS: white on green glass in the glass design.
 
+### Fixed
+- A new accent colour is now used everywhere at once. The frame around the room, the arcs shown while editing, the
+  buttons of the classic design and the tint behind the title kept the old colour until the next restart.
+
 ## [0.3.3] – 2026-12-22
 
 ### Changed
