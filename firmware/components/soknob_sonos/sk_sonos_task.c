@@ -27,6 +27,7 @@
 #include "sk_events.h"
 #include "sk_gena.h"
 #include "sk_i18n.h"
+#include "sk_netwait.h"
 #include "sk_spotify.h"
 #include "sk_xml.h"
 
@@ -103,6 +104,12 @@ static uint32_t s_next_activity; /* Standby: nächste Prüfung, ob im Raum Musik
  * sondern es wird gleich erneut gefragt (sonst sprang die Steuerung auf einen anderen Raum). */
 static volatile uint32_t s_wake_grace_until;
 static void pump_volume(void);
+/* Nach dem Wecken steht das WLAN erst nach einigen Sekunden (Funkchip war aus). So lange bleibt der letzte Stand
+ * sichtbar und bedienbar: Lautstärke, Wiedergabe und Stumm ändern die Anzeige sofort und gehen hinaus, sobald
+ * das Netz da ist; andere Befehle warten in der Warteschlange. Kommt es nicht, verfallen die Eingaben, und das
+ * Verbinden holt den echten Stand. */
+static sk_netwait_t s_wait; /* Ablauf im Kern (sk_netwait.h) */
+static int s_want_play = -1, s_want_mute = -1; /* gewünschter Zustand, -1 = nichts gedrückt */
 static int s_vol_snap[SK_MAX_MEMBERS]; /* Gruppe: Raumlautstärken beim Drehbeginn */
 static int s_vol_now[SK_MAX_MEMBERS];  /* Gruppe: zuletzt gesetzte Raumlautstärken */
 static int s_vol_single = -1;          /* Einzelraum: zuletzt gesetzter Wert (-1 = frisch lesen) */
@@ -331,6 +338,7 @@ static void reset_room_state(void)
     s_next_md = NULL;
     s_pending_vol = 0;
     s_n_member = s_n_sound = 0;
+    s_want_play = s_want_mute = -1;
     s_vol_snap_valid = false;
     s_vol_single = -1;
     if (s_queue_wanted) publish_list(SK_LIST_QUEUE, NULL, false);
@@ -894,7 +902,7 @@ static void pump_volume(void)
         s_q_len--;
     }
     pthread_mutex_unlock(&s_lock);
-    if (s_pending_vol && s_st.status == SK_STATUS_READY && !s_st.sleeping) flush(sk_now_ms());
+    if (s_pending_vol && s_st.status == SK_STATUS_READY && !s_st.sleeping && !s_wait.on) flush(sk_now_ms());
 }
 
 /* Änderung sammeln (gleicher Raum/Schlüssel: zusammenfassen bzw. überschreiben) */
@@ -1236,9 +1244,118 @@ static void load_sound(const char *uuid)
     post();
 }
 
+/* ------------------------------------------------------------------ Warten aufs WLAN nach dem Wecken */
+
+static int clamp_volume(int v)
+{
+    return v < 0 ? 0 : v > s_max_volume ? s_max_volume : v;
+}
+
+/* Lautstärke nur in der Anzeige ändern: uuid = ein Raum der Gruppe, NULL = alle. Den echten Wert rechnet beim
+ * Senden send_group_volume aus der frisch gelesenen Lautstärke. */
+static void show_waiting_volume(const char *uuid, int delta)
+{
+    const sk_group_t *g = cur_group();
+    if (!g) return;
+    if (!uuid) {
+        if (s_st.volume >= 0) s_st.volume = clamp_volume(s_st.volume + delta);
+    } else {
+        for (int k = 0; k < g->n_members; k++) {
+            if (strcmp(s_st.topo.players[g->members[k]].uuid, uuid) || s_st.member_volumes[k] < 0) continue;
+            s_st.member_volumes[k] = clamp_volume(s_st.member_volumes[k] + delta);
+        }
+    }
+    post();
+}
+
+/* Wiedergabe nur in der Anzeige umschalten; die Zeitanzeige läuft ab der gezeigten Stelle weiter */
+static void show_transport(sk_transport_t t)
+{
+    uint32_t now = sk_now_ms();
+    if (s_st.transport == SK_TRANSPORT_PLAYING) {
+        s_st.track.position += (int)((now - s_st.track_time_ms) / 1000);
+    }
+    s_st.track_time_ms = now;
+    s_st.transport = t;
+    post();
+}
+
+/* Diese Befehle gehen schon ohne Netz, die übrigen bleiben in der Warteschlange stehen */
+static bool works_offline(sk_cmd_type_t t)
+{
+    switch (t) {
+    case SK_CMD_SLEEP:
+    case SK_CMD_WAKE:
+    case SK_CMD_VOLUME:
+    case SK_CMD_MEMBER_VOLUME:
+    case SK_CMD_SET_SOUND:
+    case SK_CMD_PLAY_PAUSE:
+    case SK_CMD_MUTE: return true;
+    default: return false;
+    }
+}
+
+static bool head_waits(void)
+{
+    if (!s_wait.on) return false;
+    pthread_mutex_lock(&s_lock);
+    bool waits = s_q_len > 0 && !works_offline(s_queue[s_q_head].type);
+    pthread_mutex_unlock(&s_lock);
+    return waits;
+}
+
+/* Das WLAN steht: erst die Gruppen neu lesen (sie können sich im Standby geändert haben), dann die gewünschten
+ * Zustände senden – vor der ersten Abfrage, sonst zeigte sie kurz den alten Stand. */
+static void waiting_done(void)
+{
+    const int play = s_want_play, mute = s_want_mute;
+    s_want_play = s_want_mute = -1;
+    s_vol_snap_valid = false;
+    s_vol_single = -1;
+    printf("[sonos] Netz da, %u ms nach dem Wecken\n", (unsigned)(sk_now_ms() - s_wait.t0));
+    int rc = refresh_topology();
+    if (rc != 0) {
+        note_failure(rc);
+        if (s_st.status != SK_STATUS_READY) return;
+    }
+    if (play >= 0 && writes_ok(N_("Wiedergabe"))) {
+        rc = play ? sk_play(coord_ip()) : sk_pause(coord_ip());
+        if (rc != 0) toast_error(rc);
+    }
+    if (mute >= 0 && writes_ok(N_("Stumm"))) {
+        rc = sk_set_group_mute(coord_ip(), mute != 0);
+        if (rc != 0) toast_error(rc);
+    }
+}
+
+/* Wartende Eingaben verwerfen (nicht erst Minuten später ausführen); true = es gab welche */
+static bool waiting_drop(void)
+{
+    bool lost = s_pending_vol || s_n_member || s_n_sound || s_want_play >= 0 || s_want_mute >= 0;
+    sk_netwait_cancel(&s_wait);
+    s_pending_vol = 0;
+    s_n_member = s_n_sound = 0;
+    s_want_play = s_want_mute = -1;
+    pthread_mutex_lock(&s_lock);
+    int n = s_q_len, kept = 0;
+    for (int i = 0; i < n; i++) { /* Schlafen und Wecken behalten */
+        sk_cmd_t *c = &s_queue[(s_q_head + i) % QUEUE_LEN];
+        if (c->type == SK_CMD_SLEEP || c->type == SK_CMD_WAKE) {
+            s_queue[(s_q_head + kept++) % QUEUE_LEN] = *c;
+        } else {
+            free_cmd(c);
+            lost = true;
+        }
+    }
+    s_q_len = kept;
+    pthread_mutex_unlock(&s_lock);
+    return lost;
+}
+
 static void handle(sk_cmd_t *c)
 {
     if (c->type == SK_CMD_SLEEP) {
+        if (s_wait.on) waiting_drop();
         s_st.sleeping = true;
         unsubscribe_all(); /* im Ruhezustand nur noch die seltene Wiedergabe-Prüfung */
         s_st.room_playing = s_st.transport == SK_TRANSPORT_PLAYING;
@@ -1251,6 +1368,9 @@ static void handle(sk_cmd_t *c)
         if (s_st.sleeping) {
             s_st.sleeping = false;
             s_next_poll = s_next_topo = sk_now_ms(); /* sofort neu abfragen … */
+            if (!s_online && s_st.status == SK_STATUS_READY) {
+                sk_netwait_start(&s_wait, sk_now_ms()); /* Funkchip startet erst */
+            }
             s_subs_dirty = true;                       /* … und wieder abonnieren */
             post();
         }
@@ -1272,9 +1392,11 @@ static void handle(sk_cmd_t *c)
     case SK_CMD_VOLUME:
         if (!s_pending_vol) s_pending_vol_t = sk_now_ms();
         s_pending_vol += c->value;
+        if (s_wait.on) show_waiting_volume(NULL, c->value);
         return; /* gesammelt, gesendet in flush() */
     case SK_CMD_MEMBER_VOLUME:
         add_pending(s_pending_member, &s_n_member, c->uuid, 0, c->value, true);
+        if (s_wait.on) show_waiting_volume(c->uuid, c->value);
         return;
     case SK_CMD_SET_SOUND:
         add_pending(s_pending_sound, &s_n_sound, c->uuid, c->value, c->value2, false);
@@ -1294,6 +1416,11 @@ static void handle(sk_cmd_t *c)
         load_sound(c->uuid);
         return;
     case SK_CMD_PLAY_PAUSE:
+        if (s_wait.on) {
+            s_want_play = s_st.transport != SK_TRANSPORT_PLAYING;
+            show_transport(s_want_play ? SK_TRANSPORT_PLAYING : SK_TRANSPORT_PAUSED);
+            return;
+        }
         if (!writes_ok(N_("Wiedergabe"))) return;
         if (s_st.transport == SK_TRANSPORT_PLAYING) {
             rc = sk_pause(ip);
@@ -1310,6 +1437,12 @@ static void handle(sk_cmd_t *c)
         rc = c->type == SK_CMD_NEXT ? sk_next(ip) : sk_previous(ip);
         break;
     case SK_CMD_MUTE:
+        if (s_wait.on) {
+            s_want_mute = !s_st.muted;
+            s_st.muted = s_want_mute;
+            post();
+            return;
+        }
         if (!writes_ok(N_("Stumm"))) return;
         rc = sk_set_group_mute(ip, !s_st.muted);
         if (rc == 0) s_st.muted = !s_st.muted;
@@ -1417,7 +1550,7 @@ static void check_activity(void)
 static void idle_wait(uint32_t ms)
 {
     pthread_mutex_lock(&s_lock);
-    if (s_q_len == 0) sk_cond_wait_ms(&s_cmd_cond, &s_lock, ms);
+    if (s_q_len == 0 || s_wait.on) sk_cond_wait_ms(&s_cmd_cond, &s_lock, ms);
     pthread_mutex_unlock(&s_lock);
 }
 
@@ -1428,13 +1561,21 @@ static void *task_main(void *arg)
     while (s_running) {
         sk_cmd_t c;
         bool any = false;
-        while (pop_cmd(&c)) {
+        switch (sk_netwait_poll(&s_wait, sk_now_ms(), s_online)) {
+        case SK_NETWAIT_UP: TIMED("Netz da", waiting_done()); break;
+        case SK_NETWAIT_FAILED:
+            printf("[sonos] Kein Netz nach dem Wecken\n");
+            if (waiting_drop()) s_st.unsent_seq++; /* gemeldet mit dem Startbild (unten) */
+            break;
+        default: break;
+        }
+        while (!head_waits() && pop_cmd(&c)) {
             TIMED("Befehl", handle(&c));
             free_cmd(&c);
             any = true;
         }
         /* Lautstärke vor den Meldungen senden: deren Verarbeitung dauerte am Gerät bis 400 ms */
-        if (s_st.status == SK_STATUS_READY && !s_st.sleeping) flush(sk_now_ms());
+        if (s_st.status == SK_STATUS_READY && !s_st.sleeping && !s_wait.on) flush(sk_now_ms());
         sk_event_t ev;
         for (int k = 0; k < 8 && sk_events_pop(&ev); k++) { /* pro Durchlauf begrenzt, Kommandos gehen vor */
             TIMED("Meldung", on_event(&ev));
@@ -1445,12 +1586,16 @@ static void *task_main(void *arg)
         uint32_t now = sk_now_ms();
         /* WLAN weg (außer beim gewollten Wechsel des Access Points): nichts abfragen – sonst gälten alle
          * Räume als nicht erreichbar und die Steuerung spränge um. Auf das Netz warten, dann neu verbinden. */
-        if (!s_online && s_st.status == SK_STATUS_READY && (int32_t)(s_wake_grace_until - now) <= 0) {
+        /* Im Standby ist der Funkchip mit Absicht aus: den Stand für das Wecken behalten */
+        if (!s_online && !s_wait.on && !s_st.sleeping && s_st.status == SK_STATUS_READY &&
+            (int32_t)(s_wake_grace_until - now) <= 0) {
             s_st.found = 0; /* Startbild: keine alte Lautsprecherzahl zeigen, solange das Netz fehlt */
             set_status(SK_STATUS_ERROR, ""); /* wird zu „Verbinde mit WLAN …“ (set_status) */
             post();
         }
-        if (s_st.status == SK_STATUS_READY && !s_st.sleeping) {
+        if (s_wait.on) {
+            /* nichts abfragen; set_online und Befehle wecken idle_wait */
+        } else if (s_st.status == SK_STATUS_READY && !s_st.sleeping) {
             flush(now);
             if (s_subs_dirty) {
                 s_subs_dirty = false;
@@ -1464,7 +1609,7 @@ static void *task_main(void *arg)
             }
             if (s_st.status == SK_STATUS_READY && (int32_t)(now - s_next_poll) >= 0) TIMED("Abfrage", poll_state());
             if (s_st.status == SK_STATUS_READY && !any) TIMED("Geräteinfo", load_one_device());
-        } else if (s_st.status == SK_STATUS_READY && s_st.sleeping &&
+        } else if (s_st.status == SK_STATUS_READY && s_st.sleeping && s_online &&
                    (int32_t)(now - s_next_activity) >= 0) {
             s_next_activity = now + SK_ACTIVITY_MS;
             TIMED("Wiedergabe prüfen", check_activity());

@@ -8,6 +8,9 @@ with a release installed update over Wi-Fi (Settings → Update).
 ## [Unreleased]
 
 ### Changed
+- Right after waking the display responds at once although the Wi-Fi is still starting: volume, play/pause and mute
+  change on screen immediately and are sent once connected. If that fails, a hint appears and the value returns.
+- The knob reconnects faster after standby, and picked up but not used it goes back to standby after 10 seconds.
 - App icon for KnobOS: white on green glass in the glass design.
 
 ### Fixed

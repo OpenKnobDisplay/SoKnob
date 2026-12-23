@@ -81,6 +81,12 @@ target_include_directories(test_battery PRIVATE ${KNOBCORE_DIR}/knobcore/ui/incl
 target_compile_options(test_battery PRIVATE -Wall -Wextra)
 add_test(NAME test_battery COMMAND test_battery)
 
+# Nach dem Wecken aufs Netz warten (nur Ablauf)
+add_executable(test_netwait test_netwait.c)
+target_include_directories(test_netwait PRIVATE ${KNOBCORE_DIR}/knobcore/base/include)
+target_compile_options(test_netwait PRIVATE -Wall -Wextra)
+add_test(NAME test_netwait COMMAND test_netwait)
+
 # Wischgesten: Geschwindigkeit und Weiterlaufen beim Loslassen (ohne LVGL)
 add_executable(test_gesture test_gesture.c ${KNOBCORE_DIR}/knobcore/ui/ui_gesture.c)
 target_include_directories(test_gesture PRIVATE ${KNOBCORE_DIR}/knobcore/ui/include)

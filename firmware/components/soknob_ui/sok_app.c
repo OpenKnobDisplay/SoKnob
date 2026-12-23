@@ -21,7 +21,7 @@
 
 ui_ctx_t ui;
 
-static uint32_t s_toast_seq, s_sp_error_seq;
+static uint32_t s_toast_seq, s_unsent_seq, s_sp_error_seq;
 static char s_last_room[SK_UUID_LEN];
 
 /* ------------------------------------------------------------------ Hilfen für die Screens */
@@ -134,6 +134,11 @@ static void on_state(void)
     if (ui.st.toast_seq != s_toast_seq) {
         s_toast_seq = ui.st.toast_seq;
         ui_toast(ui.st.toast);
+    }
+    if (ui.st.unsent_seq != s_unsent_seq) {
+        s_unsent_seq = ui.st.unsent_seq;
+        ui.volume_ui = -1;
+        ui_toast_unsent();
     }
 }
 

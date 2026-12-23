@@ -70,6 +70,7 @@ typedef struct {
     bool write_enabled;
     int max_volume;
     uint32_t toast_seq; /* steigt bei jedem neuen Hinweis */
+    uint32_t unsent_seq; /* ändert sich, wenn Eingaben nach dem Wecken mangels Netz verfallen sind */
     char toast[SK_MSG_LEN];
 } sk_sonos_state_t;
 
