@@ -212,7 +212,7 @@ void scr_volume_tick(uint32_t now, float dt);
 void scr_volume_set_accent(lv_color_t c);
 bool scr_volume_visible(void);
 void scr_volume_turn(int n, uint32_t dt_ms); /* Drehring auf der Wiedergabe: Gruppe oder gewählter Raum */
-bool scr_volume_tap(void);                   /* true = verbraucht (Raumwahl in der Gruppe) */
+bool scr_volume_tap(void);                   /* true = verbraucht (Raumwahl in der Gruppe, sonst stumm) */
 
 /* Menü-Screens liegen alle in einem gemeinsamen Behälter (ui_nav.c) */
 lv_obj_t *ui_menu_root(void);

@@ -1436,18 +1436,20 @@ static void handle(sk_cmd_t *c)
         if (!writes_ok(N_("Titelsprung"))) return;
         rc = c->type == SK_CMD_NEXT ? sk_next(ip) : sk_previous(ip);
         break;
-    case SK_CMD_MUTE:
+    case SK_CMD_MUTE: {
+        const bool mute = c->value ? c->value > 0 : !s_st.muted;
         if (s_wait.on) {
-            s_want_mute = !s_st.muted;
+            s_want_mute = mute;
             s_st.muted = s_want_mute;
             post();
             return;
         }
         if (!writes_ok(N_("Stumm"))) return;
-        rc = sk_set_group_mute(ip, !s_st.muted);
-        if (rc == 0) s_st.muted = !s_st.muted;
+        rc = sk_set_group_mute(ip, mute);
+        if (rc == 0) s_st.muted = mute;
         post();
         break;
+    }
     case SK_CMD_PLAY_MODE:
         if (!writes_ok(N_("Wiedergabemodus"))) return;
         rc = sk_set_play_mode(ip, c->value != 0, (sk_repeat_t)c->value2);

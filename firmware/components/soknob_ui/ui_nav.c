@@ -630,7 +630,7 @@ static void tap(int32_t x, int32_t y)
         return;
     }
     if (s_screen == SCR_NOW) {
-        if (scr_volume_tap()) { /* Gruppe: Raum für den Drehring wählen */
+        if (scr_volume_tap()) { /* Gruppe: Raum für den Drehring wählen, sonst stumm */
             ui_haptic(2);
             return;
         }

@@ -7,6 +7,9 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+### Added
+- Mute on the device: tapping the volume display mutes and unmutes (single room), and turning the volume up unmutes.
+
 ### Changed
 - Right after waking the display responds at once although the Wi-Fi is still starting: volume, play/pause and mute
   change on screen immediately and are sent once connected. If that fails, a hint appears and the value returns.

@@ -87,7 +87,7 @@ typedef enum {
     SK_CMD_PLAY_PAUSE,    /* umschalten */
     SK_CMD_NEXT,
     SK_CMD_PREVIOUS,
-    SK_CMD_MUTE,          /* umschalten */
+    SK_CMD_MUTE,          /* value: 0 umschalten, 1 stumm, -1 Ton an */
     SK_CMD_PLAY_MODE,     /* value: Zufall 0/1, value2: sk_repeat_t */
     SK_CMD_SET_ROOM,      /* uuid: anderen Raum steuern (nur lesend, immer erlaubt) */
     SK_CMD_LOAD_MUSIC,    /* Favoriten und Playlists laden */

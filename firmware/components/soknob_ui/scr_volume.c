@@ -243,12 +243,19 @@ static void update_texts(void)
     }
     lv_label_set_text(s_sub, sub);
     static const char *const MODES[] = {N_("Normal"), N_("Dynamisch"), N_("Boost")}; /* wie ui_cfg.rotation_mode */
-    lv_label_set_text(s_mode, group ? TR("Tippen: Raum wählen") : TR(MODES[(unsigned)ui_cfg.rotation_mode % 3]));
+    lv_label_set_text(s_mode, group ? TR("Tippen: Raum wählen") : st->muted ? TR("Tippen: Ton an") : TR(MODES[(unsigned)ui_cfg.rotation_mode % 3]));
 }
 
 bool scr_volume_visible(void)
 {
     return s_visible;
+}
+
+/* Stumm schalten oder aufheben: sofort zeigen, der Task meldet danach den echten Stand */
+static void set_mute(bool on)
+{
+    ui.st.muted = on;
+    ui_send(SK_CMD_MUTE, on ? 1 : -1, 0, NULL);
 }
 
 /* Drehring auf der Wiedergabe: Gruppe oder gewählter Raum (_turn_volume im Emulator) */
@@ -274,13 +281,22 @@ void scr_volume_turn(int n, uint32_t dt_ms)
     ui.volume_ui = v;
     ui.last_turn_ms = lv_tick_get();
     if (v != base) ui_send(SK_CMD_VOLUME, v - base, 0, NULL);
+    if (n > 0 && ui.st.muted) set_mute(false); /* lauter drehen hebt „Stumm“ auf, auch am Anschlag */
     scr_volume_turned(n, v != base);
 }
 
-/* Tippen bei sichtbarer Anzeige in einer Gruppe: nächstes Ziel (Alle → Raum 1 → Raum 2 …) */
+/* Tippen bei sichtbarer Anzeige. Gruppe: nächstes Ziel (Alle → Raum 1 → Raum 2 …), einzelner Raum: stumm bzw.
+ * Ton an */
 bool scr_volume_tap(void)
 {
-    if (!s_visible || !is_group()) return false;
+    if (!s_visible) return false;
+    if (!is_group()) {
+        if (ui.st.volume < 0) return false;
+        set_mute(!ui.st.muted);
+        s_until = lv_tick_get() + GROUP_MS;
+        update_texts();
+        return true;
+    }
     const sk_group_t *g = &ui.st.topo.groups[ui.st.group];
     int i = member_index(s_target) + 1; /* -1 (alle) → 0 */
     if (i >= g->n_members) s_target[0] = 0;
