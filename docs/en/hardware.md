@@ -51,13 +51,14 @@ affected.
 - Standby: tasks wait for events, rendering and touch run slower, speaker discovery only once a minute.
 - Display off: panel in sleep mode after 2 s (SLPIN command). Amplifier (GPIO53) and the ES8389/ES7210 audio
   chips are shut down at start.
-- Battery power, standby: 100 MHz clock (clock face) or 40 MHz (display off), Wi-Fi power save. 30 s after the
-  music in the device's own room stops, the P4 holds the radio chip in reset via its enable pin (GPIO54); it was
+- Battery power, standby: 100 MHz clock (clock face) or 40 MHz (display off), Wi-Fi power save. 5 s after entering
+  standby, the P4 holds the radio chip in reset via its enable pin (GPIO54); it was
   the largest consumer (measured on USB: 20–50 mA → below 10 mA). On wake it restarts (~1.5 s, own copy of
   esp-extconn, see `KnobCore/components/esp-extconn/SOKNOB.md`), then connects straight to the last access point and IP
   (~1.5 s).
-- Battery power: switches off completely (AXP2101) after a set time without music in the device's own room.
-- Open: processor light sleep, stopping the display data stream.
+- Then the processor sleeps (light sleep, `KnobCore/boards/waveshare_esp32p4_knob/sk_sleep.c`): the display data stream is shut down and the panel
+  shows the clock from its own memory. Awake briefly once a minute; ring, touch, button and motion sensor wake it.
+- Battery power: switches off completely (AXP2101) after a set time in standby.
 
 ## Flashing and logs
 

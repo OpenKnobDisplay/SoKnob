@@ -87,6 +87,12 @@ target_include_directories(test_netwait PRIVATE ${KNOBCORE_DIR}/knobcore/base/in
 target_compile_options(test_netwait PRIVATE -Wall -Wextra)
 add_test(NAME test_netwait COMMAND test_netwait)
 
+# Nachtzeit der Standby-Uhr (KnobCore)
+add_executable(test_night test_night.c)
+target_include_directories(test_night PRIVATE ${KNOBCORE_DIR}/knobcore/base/include)
+target_compile_options(test_night PRIVATE -Wall -Wextra)
+add_test(NAME test_night COMMAND test_night)
+
 # Wischgesten: Geschwindigkeit und Weiterlaufen beim Loslassen (ohne LVGL)
 add_executable(test_gesture test_gesture.c ${KNOBCORE_DIR}/knobcore/ui/ui_gesture.c)
 target_include_directories(test_gesture PRIVATE ${KNOBCORE_DIR}/knobcore/ui/include)

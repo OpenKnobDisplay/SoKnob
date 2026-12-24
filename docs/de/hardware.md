@@ -53,13 +53,14 @@ optionale Akku ist davon nicht betroffen.
   einmal pro Minute.
 - Display aus: Panel nach 2 s im Schlafmodus (Befehl SLPIN). Verstärker (GPIO53) und Audio-Chips ES8389/ES7210
   werden beim Start stillgelegt.
-- Akkubetrieb, Standby: Takt 100 MHz (Uhr) bzw. 40 MHz (Display aus), WLAN im Funk-Sparmodus. 30 s nach dem
-  Ende der Musik im eigenen Raum hält der P4 den Funkchip über dessen Enable-Pin (GPIO54) im Reset; das war
+- Akkubetrieb, Standby: Takt 100 MHz (Uhr) bzw. 40 MHz (Display aus), WLAN im Funk-Sparmodus. 5 s nach Beginn
+  des Standby hält der P4 den Funkchip über dessen Enable-Pin (GPIO54) im Reset; das war
   der größte Verbraucher (am USB gemessen 20–50 mA → unter 10 mA). Beim Wecken startet er neu (~1,5 s, eigene
   Kopie von esp-extconn, siehe `KnobCore/components/esp-extconn/SOKNOB.md`), dann direkt zum letzten Access Point und
   zur letzten IP (~1,5 s).
-- Akkubetrieb: nach einstellbarer Zeit ohne Musik im eigenen Raum ganz aus (AXP2101).
-- Offen: Light-Sleep des Prozessors, Display-Datenstrom anhalten.
+- Danach schläft der Prozessor (Light-Sleep, `KnobCore/boards/waveshare_esp32p4_knob/sk_sleep.c`): Der Display-Datenstrom ist abgebaut, das Panel
+  zeigt die Uhr aus seinem eigenen Speicher. Einmal pro Minute kurz wach; Drehring, Touch, Taste und Lagesensor wecken.
+- Akkubetrieb: nach einstellbarer Zeit im Standby ganz aus (AXP2101).
 
 ## Flashen und Logs
 

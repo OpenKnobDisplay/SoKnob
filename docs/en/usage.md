@@ -81,9 +81,10 @@ Classic design:
 | Brightness | 10–100 %, default 70 %. With a battery, separate values for USB and battery power (default 50 %); the value of the current power source applies and is shown, and it switches as soon as USB is plugged in or out. |
 | Turn mode | normal, dynamic (fast turning = bigger steps), boost |
 | Maximum volume | upper limit for all rooms |
-| Auto dim, sleep | time without input until dimmed / standby |
+| Auto dim, sleep | time without input until dimmed / standby. With a battery, sleep has separate values for USB (default 5 min) and battery power (default 30 s) |
 | When asleep, clock brightness | display off, analog or digital clock. With a battery, separate values for USB and battery power (battery default: display off) |
-| Power off (battery) | only with a battery: on battery power, switch off completely if no music played in the device's own room for that long in standby (never, 5–60 min, default 15 min) |
+| Dark at night (battery) | only with a battery: on battery power, display off instead of the clock during these hours (default 11 pm – 6 am) |
+| Power off (battery) | only with a battery: on battery power, switch off completely after that long in standby (never, 1–24 h, default 12 h) |
 | View in this room | cover or text |
 | Transition ↑↓ | 3D cube or slide |
 | Language, design, accent colour | German/English; classic or glass; colour from the cover or fixed (green, blue, violet, pink, red, orange, yellow) |
@@ -104,10 +105,10 @@ Classic design:
 - After the set time the display goes dark or shows a slim clock. It moves a few pixels every minute
   (AMOLED burn-in protection). With a battery, the charge level in percent is shown too (updated once a
   minute). The first input only wakes the device.
-- **Wi-Fi on battery:** if no music plays in the device's own room in standby, the device switches the radio
-  chip off completely after 30 s. When woken it is back on the network within a few seconds ("Connecting to
-  Wi-Fi …"). While music plays, Wi-Fi stays on.
-- **Power off on battery:** if no music plays in the device's own room for a long time in standby, the
+- **Wi-Fi on battery:** 5 s after entering standby the device switches the radio chip off completely, even while music
+  plays. Then the processor sleeps and the display keeps showing the clock on its own. After waking the device responds at once and is
+  usually back on the network within a second; whatever you set in the meantime is sent then.
+- **Power off on battery:** after a long time in standby (default 12 h) the
   device switches off completely. The case button switches it on again (restart, settings are kept). On USB
   it stays on.
 - Unused parts (amplifier, audio chips) are always off; "display off" also puts the panel to sleep.

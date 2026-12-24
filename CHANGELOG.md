@@ -9,14 +9,24 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ### Added
 - Mute on the device: tapping the volume display mutes and unmutes (single room), and turning the volume up unmutes.
+- Setting "Dark at night (battery)": no standby clock between the chosen hours (default 11 pm to 6 am).
 
 ### Changed
+- Much longer battery life: on battery the knob goes to standby after 30 seconds (separate setting for USB, 5 minutes),
+  turns the radio off 5 seconds later, also while music plays, and lets the processor sleep while the clock stays on.
+- Automatic power-off on battery is now counted in hours (default 12 hours).
+- Calmer waking from the standby clock: the clock dims, then the app fades in.
+- Queue in the glass design: the running title is white on the tinted card instead of accent colour on accent colour.
+- Shorter hints in the room selection and the sound settings, so they are no longer cut off; even letter spacing of the
+  room name along the edge.
 - Right after waking the display responds at once although the Wi-Fi is still starting: volume, play/pause and mute
   change on screen immediately and are sent once connected. If that fails, a hint appears and the value returns.
 - The knob reconnects faster after standby, and picked up but not used it goes back to standby after 10 seconds.
 - App icon for KnobOS: white on green glass in the glass design.
 
 ### Fixed
+- The playback controls, the queue in the glass design and the volume display of a group were redrawn all the time
+  although nothing changed.
 - A new accent colour is now used everywhere at once. The frame around the room, the arcs shown while editing, the
   buttons of the classic design and the tint behind the title kept the old colour until the next restart.
 
