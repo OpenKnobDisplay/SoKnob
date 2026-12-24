@@ -7,10 +7,6 @@ msgstr ""
 "Language: \n"
 "X-Language-Name: \n"
 
-#: components/soknob_ui/sok_opts.c
-msgid "  ·  ‹ › Raum wechseln"
-msgstr ""
-
 #: components/soknob_ui/scr_status.c
 msgid "%d Lautsprecher gefunden"
 msgstr ""
@@ -85,10 +81,6 @@ msgstr ""
 
 #: components/soknob_ui/sok_opts.c
 msgid "Ansicht in diesem Raum"
-msgstr ""
-
-#: components/soknob_ui/scr_rooms.c
-msgid "Antippen · ↓ Klang"
 msgstr ""
 
 #: components/soknob_ui/scr_queue.c
@@ -601,6 +593,10 @@ msgstr ""
 
 #: components/soknob_ui/scr_music.c
 msgid "‹ Zurück"
+msgstr ""
+
+#: components/soknob_ui/scr_rooms.c
+msgid "↓ Klang"
 msgstr ""
 
 #: components/soknob_ui/scr_queue.c

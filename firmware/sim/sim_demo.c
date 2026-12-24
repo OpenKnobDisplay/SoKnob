@@ -201,7 +201,7 @@ char *sim_demo_settings_read(void)
     if (!buf) return NULL;
     len += (size_t)snprintf(buf + len, cap - len,
                             "brightness=100\nstandby_brightness=100\n" /* Fotos in voller Helligkeit */
-                            "dim_after=3600\nsleep_after=3600\n" /* kein Abdunkeln während der Fotos */
+                            "dim_after=3600\nsleep_after=3600\nsleep_battery=3600\n" /* kein Abdunkeln während der Fotos */
                             "last_room=RINCON_DEMO_LOUNGE\n"
                             "recent=Neonregen\tDie Fiktiven\t%s\tx-file-cifs://demo/7.flac\tR:1\t0\t\n"
                             "recent=Radio Beispielwelle\tSender\t%s\tx-sonosapi-stream:demo1\tR:2\t0\t\n"

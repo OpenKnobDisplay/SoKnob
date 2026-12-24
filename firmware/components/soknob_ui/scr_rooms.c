@@ -143,7 +143,7 @@ void scr_rooms_render(uint32_t now, float dt)
     entries();
     const sk_group_t *g = ui_group();
     ui_listview_t v = {
-        .key = "rooms", .count = s_n, .title = TR("Räume"), .hint = TR("Antippen · ↓ Klang"), .empty = TR("Keine Räume gefunden"),
+        .key = "rooms", .count = s_n, .title = TR("Räume"), .hint = TR("↓ Klang"), .empty = TR("Keine Räume gefunden"),
         .tile = tile_of, .title_of = title_of, .sub_of = room_sub, .detail_of = devices_of,
         .active = active_of, .top_button = g && g->n_members > 1 ? TR("Gruppe bearbeiten") : TR("+ Gruppe"),
         .top_hit = HIT_GROUP,

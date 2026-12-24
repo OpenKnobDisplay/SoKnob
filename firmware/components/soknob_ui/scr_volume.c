@@ -223,9 +223,9 @@ static void update_texts(void)
     int ti = member_index(s_target);
     if (ti >= 0) {
         const sk_group_t *g = &st->topo.groups[st->group];
-        lv_label_set_text(s_name, st->topo.players[g->members[ti]].name);
+        ui_text(s_name, st->topo.players[g->members[ti]].name);
     } else {
-        lv_label_set_text(s_name, st->muted ? TR("Stumm") : group ? TR("Alle Räume") : TR("Lautstärke"));
+        ui_text(s_name, st->muted ? TR("Stumm") : group ? TR("Alle Räume") : TR("Lautstärke"));
     }
     ui_color(s_name, ti >= 0 ? s_accent : UI_COL_WHITE);
     char sub[160] = "";
@@ -241,9 +241,9 @@ static void update_texts(void)
     } else if (st->group >= 0) {
         sk_group_label(&st->topo, st->group, sub, sizeof sub);
     }
-    lv_label_set_text(s_sub, sub);
+    ui_text(s_sub, sub);
     static const char *const MODES[] = {N_("Normal"), N_("Dynamisch"), N_("Boost")}; /* wie ui_cfg.rotation_mode */
-    lv_label_set_text(s_mode, group ? TR("Tippen: Raum wählen") : st->muted ? TR("Tippen: Ton an") : TR(MODES[(unsigned)ui_cfg.rotation_mode % 3]));
+    ui_text(s_mode, group ? TR("Tippen: Raum wählen") : st->muted ? TR("Tippen: Ton an") : TR(MODES[(unsigned)ui_cfg.rotation_mode % 3]));
 }
 
 bool scr_volume_visible(void)
@@ -434,6 +434,11 @@ void scr_volume_tick(uint32_t now, float dt)
     for (int i = 0; i < n; i++) {
         s_vel += (SPRING_OMEGA * SPRING_OMEGA * ((float)target - s_pos) - 2 * SPRING_ZETA * SPRING_OMEGA * s_vel) * h;
         s_pos += s_vel * h;
+    }
+    /* Angekommen: einrasten. Sonst schwingt die Feder unsichtbar aus und der Ring zeichnet noch ~1 s jedes Bild neu */
+    if (fabsf((float)target - s_pos) < 0.04f && fabsf(s_vel) < 0.6f) {
+        s_pos = (float)target;
+        s_vel = 0;
     }
     layout(s_pos, ui.st.muted && !s_target[0]);
 }

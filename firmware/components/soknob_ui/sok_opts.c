@@ -326,7 +326,7 @@ void scr_sound_render(uint32_t now, float dt)
     int members = g ? g->n_members : 0, idx = member_index(g, s_sound_uuid);
     const sk_player_t *p = ui_player(s_sound_uuid);
     char sub[96];
-    snprintf(sub, sizeof sub, "%s%s", p ? p->name : "", members > 1 ? TR("  ·  ‹ › Raum wechseln") : "");
+    snprintf(sub, sizeof sub, members > 1 ? "‹  %s  ›" : "%s", p ? p->name : ""); /* Pfeile: Raum wechseln */
     scr_opts_render(TR("Klang"), sub, key, opts, n, members > 1 ? members : 0, idx, TR("Keine Klangeinstellungen"), now, dt);
 }
 

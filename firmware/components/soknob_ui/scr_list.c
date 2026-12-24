@@ -119,7 +119,9 @@ void scr_list_create(lv_obj_t *parent)
         for (int b = 0; b < 3; b++) r->eq[b] = box(s_rows, UI_COL_ACCENT, 0);
     }
     s_r_count = ui_label(s_rows, 15, UI_FONT_REGULAR, UI_COL_DIM);
-    ui_glass_create(&s_hl_glass, s_rows);
+    lv_obj_t *store = lv_obj_create(s_rows); /* verborgen: Ein- und Ausblenden darin zeichnet nichts neu */
+    lv_obj_set_hidden(store, true);
+    ui_glass_create(&s_hl_glass, store);
 
     s_top_btn = ui_pill_create(parent, 14, 28);
     s_bottom_btn = ui_pill_create(parent, 15, 32);
@@ -301,7 +303,7 @@ void scr_list_carousel(const ui_listview_t *v, uint32_t now, float dt)
     ui_label_center(s_c_sub, cy + 145, 42, true);
     if (v->detail_of) {
         ui_text(s_c_detail, v->detail_of(sel, buf, sizeof buf));
-        ui_label_center(s_c_detail, cy + 166, 50, false);
+        ui_label_center(s_c_detail, cy + 166, 34, false);
     }
     if (v->hint && !v->bottom_button) {
         if (*v->hint) snprintf(buf, sizeof buf, "%d / %d   ·   %s", sel + 1, v->count, v->hint);
@@ -424,7 +426,6 @@ void scr_list_rows(const ui_listview_t *v, uint32_t now, float dt)
                 const uint8_t *px = s_hl_glass.px;
                 uint32_t seq = s_hl_glass.seq;
                 ui_glass_place(&s_hl_glass, hx, rest_y, hw, hh, 22, &st, 1); /* rechnet nur bei Bedarf */
-                ui_glass_hide(&s_hl_glass);
                 if (s_hl_glass.px != px || s_hl_glass.seq != seq || !s_hl_ver) s_hl_ver++;
                 if (r->glass_ver != s_hl_ver && s_hl_glass.px) { /* neue Pixel oder Größe: neu zuweisen */
                     lv_image_set_src(r->glass, NULL);
@@ -453,7 +454,12 @@ void scr_list_rows(const ui_listview_t *v, uint32_t now, float dt)
         lv_obj_set_pos(r->sub, tx, iy + 5);
         ui_marquee_fade(r->title);
         ui_marquee_fade(r->sub);
-        ui_color(r->title, playing ? ui.accent : UI_COL_WHITE);
+        /* Auf dem Glas der gewählten Zeile (in der Akzentfarbe getönt) weiß: Akzent auf Akzent ist nicht zu lesen;
+         * dass der Titel läuft, zeigt der Equalizer. */
+        const bool on_glass = ui_glass_on() && i == l->sel && a_off < 0.5f;
+        const lv_color_t mark = on_glass ? UI_COL_WHITE : ui.accent;
+        ui_color(r->title, playing ? mark : UI_COL_WHITE);
+        ui_color(r->sub, on_glass ? UI_COL_LIGHT : UI_COL_GREY);
         ui_opa(r->title, alpha);
         ui_opa(r->sub, alpha);
         for (int b = 0; b < 3; b++) { /* kleiner Equalizer am rechten Rand */
@@ -464,7 +470,7 @@ void scr_list_rows(const ui_listview_t *v, uint32_t now, float dt)
             float h = 6 + (playing_now ? 8 * (0.5f + 0.5f * sinf((float)t / 1000.0f * 7 + b * 1.9f)) : 2);
             lv_obj_set_size(r->eq[b], 3, (int32_t)h);
             lv_obj_set_pos(r->eq[b], right - 14 + b * 5, iy + 7 - (int32_t)h);
-            ui_bg(r->eq[b], ui.accent);
+            ui_bg(r->eq[b], mark);
             ui_opa(r->eq[b], alpha);
         }
     }

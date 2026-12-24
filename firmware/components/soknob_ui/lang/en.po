@@ -7,10 +7,6 @@ msgstr ""
 "Language: en\n"
 "X-Language-Name: English\n"
 
-#: components/soknob_ui/sok_opts.c
-msgid "  ·  ‹ › Raum wechseln"
-msgstr "  ·  ‹ › Switch room"
-
 #: components/soknob_ui/scr_status.c
 msgid "%d Lautsprecher gefunden"
 msgstr "%d speakers found"
@@ -86,10 +82,6 @@ msgstr "Sign-in expired"
 #: components/soknob_ui/sok_opts.c
 msgid "Ansicht in diesem Raum"
 msgstr "View in this room"
-
-#: components/soknob_ui/scr_rooms.c
-msgid "Antippen · ↓ Klang"
-msgstr "Tap · ↓ Sound"
 
 #: components/soknob_ui/scr_queue.c
 msgid "Aus Warteschlange entfernen"
@@ -603,6 +595,10 @@ msgstr "‹ Queue"
 msgid "‹ Zurück"
 msgstr "‹ Back"
 
+#: components/soknob_ui/scr_rooms.c
+msgid "↓ Klang"
+msgstr "↓ Sound"
+
 #: components/soknob_ui/scr_queue.c
 msgid "↓ Zurück"
 msgstr "↓ Back"
@@ -610,6 +606,12 @@ msgstr "↓ Back"
 #: components/soknob_ui/scr_rooms.c
 msgid "● Aktiv · "
 msgstr "● Active · "
+
+#~ msgid "  ·  ‹ › Raum wechseln"
+#~ msgstr "  ·  ‹ › Switch room"
+
+#~ msgid "Antippen · ↓ Klang"
+#~ msgstr "Tap · ↓ Sound"
 
 #~ msgid "Einstellungen"
 #~ msgstr "Settings"

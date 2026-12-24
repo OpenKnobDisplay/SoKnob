@@ -741,7 +741,7 @@ static void ring_progress(void)
 }
 
 /* Zeile „Als Nächstes“ (nur bei Warteschlange und wenn Anzeige und Sonos übereinstimmen) */
-static void next_line(int32_t y)
+static void next_line(int32_t y, int32_t margin)
 {
     bool on = ui.st.from_queue && ui.st.has_next && sk_track_same(&s_shown, &ui.st.track);
     lv_obj_set_hidden(s_next_lbl, !on);
@@ -753,7 +753,7 @@ static void next_line(int32_t y)
         snprintf(buf, sizeof buf, TR("Als Nächstes: %s"), ui.st.next_item.title);
     }
     ui_text(s_next_lbl, buf);
-    line(s_next_lbl, UI_R, y, 13, 34, UI_FONT_REGULAR);
+    line(s_next_lbl, UI_R, y, 13, margin, UI_FONT_REGULAR);
 }
 
 static bool modes_line(int32_t y)
@@ -873,7 +873,7 @@ static void render_text_view(void)
     transport(TX_CY, TX_R, glass, false);
     progress_at(0, false);
     bool m = modes_line(402 - 8);
-    next_line(402 - 8 + (m ? 22 : 0));
+    next_line(402 - 8 + (m ? 22 : 0), 34);
 }
 
 static void render_cover_view(float dt)
@@ -935,11 +935,7 @@ static void render_cover_view(float dt)
     char label[96];
     group_label(label, sizeof label);
     lv_obj_set_hidden(s_room, false);
-    static char s_room_text[96]; /* lv_arclabel hat keinen Getter */
-    if (strcmp(s_room_text, label) != 0) {
-        snprintf(s_room_text, sizeof s_room_text, "%s", label);
-        lv_arclabel_set_text(s_room, s_room_text);
-    }
+    ui_arc_text_set(s_room, label);
     lv_obj_set_hidden(s_album, false);
     ui_text(s_album, strcmp(t->album, t->title) ? t->album : "");
     if (glass) {
@@ -947,13 +943,13 @@ static void render_cover_view(float dt)
         line(s_album, UI_R, 308, 15, 100, UI_FONT_REGULAR); /* y = Oberkante wie im Emulator */
         progress_at(334, true);
         bool m = modes_line(352 - 8);
-        next_line(352 - 8 + (m ? 18 : 0));
+        next_line(352 - 8 + (m ? 18 : 0), 52); /* Abstand zum Glasrand */
     } else {
         transport(CL_CY, CL_R, false, false);
         line(s_album, UI_R, 344, 17, 42, UI_FONT_REGULAR);
         progress_at(386, true);
         bool m = modes_line(410 - 8);
-        next_line(410 - 8 + (m ? 22 : 0));
+        next_line(410 - 8 + (m ? 22 : 0), 34);
     }
 
     /* Titel und Interpret gleiten zwischen den Lagen (geteiltes Element). Beim Wischen wandern sie
@@ -975,8 +971,10 @@ static void render_cover_view(float dt)
     /* Mit Steuerung volle Fingerbewegung: sonst lief das Glas (hängt am Cover) den Tasten davon */
     float par = TEXT_PARALLAX + (1 - TEXT_PARALLAX) * f;
     int32_t move = (int32_t)lroundf(dx * par);
-    lv_obj_set_style_translate_x(s_ctl, move, 0);
-    lv_obj_set_style_translate_x(s_room, -move, 0);
+    if (lv_obj_get_style_translate_x(s_ctl, 0) != move) { /* LVGL zeichnet auch bei gleichem Wert neu (Vollbild) */
+        lv_obj_set_style_translate_x(s_ctl, move, 0);
+        lv_obj_set_style_translate_x(s_room, -move, 0);
+    }
     ui_opa(s_ctl, f * (1 - out) * in);
     for (int i = 0; i < 2; i++) {
         for (int k = 0; k < 3; k++) v[i][k] = (int32_t)lroundf(T_BARE[i][k] + (shown[i][k] - T_BARE[i][k]) * f);
@@ -1187,17 +1185,11 @@ void scr_playback_create(lv_obj_t *parent)
     /* Steuerung */
     s_ctl = plain(s_root);
     lv_obj_set_size(s_ctl, UI_D, UI_D);
-    s_room = lv_arclabel_create(s_ctl); /* Raumname entlang der Rundung oben */
+    s_room = ui_arc_text_create(s_ctl, UI_R - 40); /* Raumname entlang der Rundung oben */
     lv_obj_set_size(s_room, UI_D, UI_D);
     lv_obj_set_pos(s_room, 0, 0);
     lv_obj_set_style_text_font(s_room, ui_font(17, UI_FONT_SEMIBOLD), 0);
     lv_obj_set_style_text_color(s_room, UI_COL_LIGHT, 0);
-    lv_arclabel_set_radius(s_room, UI_R - 40);
-    lv_arclabel_set_angle_start(s_room, 180);
-    lv_arclabel_set_angle_size(s_room, 180);
-    lv_arclabel_set_dir(s_room, LV_ARCLABEL_DIR_CLOCKWISE);
-    lv_arclabel_set_text_horizontal_align(s_room, LV_ARCLABEL_TEXT_ALIGN_CENTER);
-    lv_arclabel_set_text(s_room, "");
     ui_glass_create(&s_gl_play, s_ctl);
     ui_glass_create(&s_gl_prev, s_ctl);
     ui_glass_create(&s_gl_next, s_ctl);
