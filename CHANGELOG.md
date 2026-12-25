@@ -7,7 +7,12 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+## [0.4.0] – 2026-12-25
+
 ### Added
+- Wi-Fi setup opens by itself when the saved network cannot be found, after about 12 seconds, and says why. Only while the
+  knob is in use; "Cancel" keeps it closed until the network was back.
+- Clock brightness is set separately for USB and battery, like the clock itself.
 - Mute on the device: tapping the volume display mutes and unmutes (single room), and turning the volume up unmutes.
 - Setting "Dark at night (battery)": no standby clock between the chosen hours (default 11 pm to 6 am).
 
@@ -23,6 +28,8 @@ with a release installed update over Wi-Fi (Settings → Update).
   change on screen immediately and are sent once connected. If that fails, a hint appears and the value returns.
 - The knob reconnects faster after standby, and picked up but not used it goes back to standby after 10 seconds.
 - App icon for KnobOS: white on green glass in the glass design.
+- Wi-Fi setup: the list of networks fills while the search runs, and "Search again" can be tapped at any time.
+- Updates are looked for once a day while the knob is in use, no longer only after a restart.
 
 ### Fixed
 - Connecting Spotify no longer breaks off on battery because the knob goes to standby while you log in on the phone.
@@ -30,6 +37,9 @@ with a release installed update over Wi-Fi (Settings → Update).
   although nothing changed.
 - A new accent colour is now used everywhere at once. The frame around the room, the arcs shown while editing, the
   buttons of the classic design and the tint behind the title kept the old colour until the next restart.
+- The Wi-Fi setup page showed no networks for up to 30 seconds.
+- Unplugging USB could turn the display off at once, and the warning "Battery almost empty" was lost in standby.
+- With a rotated display the standby clock appeared upside down for a moment when waking up.
 
 ## [0.3.3] – 2026-12-22
 
@@ -169,7 +179,8 @@ First public release.
   rollback, battery symbol and low-battery warning.
 - Web flasher, release images and license texts.
 
-[Unreleased]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.3.3...HEAD
+[Unreleased]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.3.3...v0.4.0
 [0.3.3]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.3.0...v0.3.1

@@ -13,4 +13,4 @@ dependencies:
   timo-g/waveshare_esp32p4_knob:
     git: https://github.com/OpenKnobDisplay/KnobCore.git
     path: boards/waveshare_esp32p4_knob
-    version: v0.2.0
+    version: v0.3.0
