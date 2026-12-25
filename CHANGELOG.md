@@ -14,7 +14,7 @@ with a release installed update over Wi-Fi (Settings → Update).
 ### Changed
 - Much longer battery life: on battery the knob goes to standby after 30 seconds (separate setting for USB, 5 minutes),
   turns the radio off 5 seconds later, also while music plays, and lets the processor sleep while the clock stays on.
-- Automatic power-off on battery is now counted in hours (default 12 hours).
+- Automatic power-off on battery is now off by default and counted in hours; set it again if you want it.
 - Calmer waking from the standby clock: the clock dims, then the app fades in.
 - Queue in the glass design: the running title is white on the tinted card instead of accent colour on accent colour.
 - Shorter hints in the room selection and the sound settings, so they are no longer cut off; even letter spacing of the

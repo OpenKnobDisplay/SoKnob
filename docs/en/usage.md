@@ -84,7 +84,7 @@ Classic design:
 | Auto dim, sleep | time without input until dimmed / standby. With a battery, sleep has separate values for USB (default 5 min) and battery power (default 30 s) |
 | When asleep, clock brightness | display off, analog or digital clock. With a battery, separate values for USB and battery power (battery default: display off) |
 | Dark at night (battery) | only with a battery: on battery power, display off instead of the clock during these hours (default 11 pm – 6 am) |
-| Power off (battery) | only with a battery: on battery power, switch off completely after that long in standby (never, 1–24 h, default 12 h) |
+| Power off (battery) | only with a battery: on battery power, switch off completely after that long in standby (default never, otherwise 1–24 h) |
 | View in this room | cover or text |
 | Transition ↑↓ | 3D cube or slide |
 | Language, design, accent colour | German/English; classic or glass; colour from the cover or fixed (green, blue, violet, pink, red, orange, yellow) |
@@ -108,8 +108,8 @@ Classic design:
 - **Wi-Fi on battery:** 5 s after entering standby the device switches the radio chip off completely, even while music
   plays. Then the processor sleeps and the display keeps showing the clock on its own. After waking the device responds at once and is
   usually back on the network within a second; whatever you set in the meantime is sent then.
-- **Power off on battery:** after a long time in standby (default 12 h) the
-  device switches off completely. The case button switches it on again (restart, settings are kept). On USB
+- **Power off on battery:** if you want, the device switches off completely after a
+  long time in standby (default: never). The case button switches it on again (restart, settings are kept). On USB
   it stays on.
 - Unused parts (amplifier, audio chips) are always off; "display off" also puts the panel to sleep.
 - While an update downloads, the display neither dims nor jumps back.

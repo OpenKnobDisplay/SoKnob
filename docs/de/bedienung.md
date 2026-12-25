@@ -83,7 +83,7 @@ Design Klassisch:
 | Autodimmen, Schlafmodus | nach welcher Zeit ohne Bedienung abgedunkelt bzw. Standby. Schlafmodus mit Akku getrennt für USB (Vorgabe 5 min) und Akkubetrieb (Vorgabe 30 s) |
 | Im Schlafmodus, Helligkeit Uhr | Display aus, Uhr analog oder digital. Mit Akku getrennt für USB und Akkubetrieb (Vorgabe im Akkubetrieb: Display aus) |
 | Nachts dunkel (Akku) | Nur mit Akku: im Akkubetrieb in dieser Zeit Display aus statt Uhr (Vorgabe 23 – 6 Uhr) |
-| Ausschalten (Akku) | Nur mit Akku: im Akkubetrieb nach so langer Zeit im Standby ganz ausschalten (Nie, 1–24 h, Vorgabe 12 h) |
+| Ausschalten (Akku) | Nur mit Akku: im Akkubetrieb nach so langer Zeit im Standby ganz ausschalten (Vorgabe Nie, sonst 1–24 h) |
 | Ansicht in diesem Raum | Cover oder Titel |
 | Wechsel ↑↓ | 3D-Würfel oder Schieben |
 | Sprache, Design, Akzentfarbe | Deutsch/Englisch; Klassisch oder Glas; Farbe aus dem Cover oder fest (Grün, Blau, Violett, Pink, Rot, Orange, Gelb) |
@@ -107,8 +107,8 @@ Design Klassisch:
 - **WLAN im Akkubetrieb:** 5 s nach Beginn des Standby schaltet das Gerät den Funkchip ganz ab, auch wenn Musik läuft.
   Danach schläft der Prozessor; die Uhr zeigt das Display allein weiter. Nach dem Wecken ist das Gerät sofort bedienbar und meist
   binnen einer Sekunde wieder im Netz; was in der Zwischenzeit eingestellt wird, sendet es dann.
-- **Ausschalten im Akkubetrieb:** Nach langer Zeit im Standby (Vorgabe 12 h) schaltet das Gerät
-  ganz aus. Die Gehäusetaste schaltet es wieder ein (Neustart, die Einstellungen bleiben). Am USB bleibt es an.
+- **Ausschalten im Akkubetrieb:** Auf Wunsch schaltet das Gerät nach langer Zeit im Standby
+  ganz aus (Vorgabe: Nie). Die Gehäusetaste schaltet es wieder ein (Neustart, die Einstellungen bleiben). Am USB bleibt es an.
 - Ungenutzte Bauteile (Verstärker, Audio-Chips) sind immer aus; „Display aus“ legt auch das Panel schlafen.
 - Während ein Update lädt, wird das Display weder dunkel noch springt es zurück.
 - Das Gerät startet im zuletzt gewählten Raum.
