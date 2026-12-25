@@ -316,6 +316,12 @@ static void sok_icon(lv_obj_t *parent, int32_t size)
     lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
 }
 
+/* Spotify verbinden dauert am Handy länger als die Zeit bis zum Standby; ohne Funk bräche die Anmeldung ab */
+static bool mod_keep_on(void)
+{
+    return scr_splink_active();
+}
+
 static const ui_module_t MODULE = {
     .name = "SoKnob",
     .register_settings = sok_settings_register,
@@ -334,6 +340,7 @@ static const ui_module_t MODULE = {
     .at_home = mod_at_home,
     .online = mod_online,
     .busy = mod_busy,
+    .keep_on = mod_keep_on,
     .accent_hint = mod_accent_hint,
     .accent_changed = mod_accent_changed,
     .warm = ui_nav_warm,

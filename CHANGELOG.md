@@ -25,6 +25,7 @@ with a release installed update over Wi-Fi (Settings → Update).
 - App icon for KnobOS: white on green glass in the glass design.
 
 ### Fixed
+- Connecting Spotify no longer breaks off on battery because the knob goes to standby while you log in on the phone.
 - The playback controls, the queue in the glass design and the volume display of a group were redrawn all the time
   although nothing changed.
 - A new accent colour is now used everywhere at once. The frame around the room, the arcs shown while editing, the
