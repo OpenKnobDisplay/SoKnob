@@ -40,6 +40,9 @@ This merged image erases Wi-Fi and settings.
    hotspot stays open and reports the result on the page and on the display.
 4. The hotspot then closes, the device looks for the Sonos speakers and shows the current track.
 
+If the device later cannot find its Wi-Fi (new router, other place), the setup opens by itself after about
+12 seconds. "Cancel" closes it; to open it by hand use Settings → Wi-Fi.
+
 The page is in German if the phone is set to German, otherwise in English. The password stays on the device
 and never appears in the log.
 

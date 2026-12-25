@@ -42,6 +42,9 @@ Die zusammengefügte Datei löscht dabei WLAN und Einstellungen.
    Hotspot offen bleibt, und meldet das Ergebnis auf der Seite und am Display.
 4. Danach schließt der Hotspot, das Gerät sucht die Sonos-Lautsprecher und zeigt den laufenden Titel.
 
+Findet das Gerät sein WLAN später nicht mehr (neuer Router, anderer Ort), öffnet sich die Einrichtung nach etwa
+12 Sekunden von selbst. „Abbrechen“ schließt sie; von Hand geht es über Einstellungen → WLAN.
+
 Die Seite ist auf Deutsch, wenn das Handy Deutsch eingestellt hat, sonst auf Englisch. Das Passwort bleibt
 im Gerät und steht nie im Log.
 

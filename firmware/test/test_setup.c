@@ -242,12 +242,102 @@ TEST(flow_pause_resume)
     CHECK_INT(m.state, SK_NET_CONNECTING);
     CHECK_INT(step(&m, SK_EV_GOT_IP, 0, 403000), 0);
     CHECK_INT(m.state, SK_NET_CONNECTED);
-    /* in der Einrichtung: Pause ohne Wirkung */
+    /* Ersteinrichtung ohne Handy: Standby macht den Hotspot zu, Wecken öffnet ihn wieder */
     sk_net_t s2 = {0};
     step(&s2, SK_EV_BOOT, 0, 0);
-    CHECK_INT(step(&s2, SK_EV_PAUSE, 0, 100), 0);
+    CHECK_INT(step(&s2, SK_EV_PAUSE, 0, 100), SK_ACT_AP_CLOSE | SK_ACT_STA_STOP | SK_ACT_RADIO_OFF);
+    CHECK_INT(s2.state, SK_NET_PAUSED);
+    CHECK_INT(step(&s2, SK_EV_RESUME, 0, 200), SK_ACT_RADIO_ON | SK_ACT_AP_OPEN);
     CHECK_INT(s2.state, SK_NET_SETUP);
-    CHECK_INT(step(&s2, SK_EV_RESUME, 0, 200), 0);
+    /* mit Handy: erst, wenn es eine Weile weg ist; Wecken hebt den Wunsch auf */
+    step(&s2, SK_EV_PHONE, 1, 1000);
+    CHECK_INT(step(&s2, SK_EV_PAUSE, 0, 2000), 0);
+    CHECK_INT(step(&s2, SK_EV_TICK, 0, 500000), 0);
+    CHECK_INT(step(&s2, SK_EV_RESUME, 0, 500100), 0);
+    step(&s2, SK_EV_PHONE, 0, 500200);
+    CHECK_INT(step(&s2, SK_EV_TICK, 0, 600000), 0);
+    step(&s2, SK_EV_PHONE, 1, 600100);
+    step(&s2, SK_EV_PAUSE, 0, 600200);
+    step(&s2, SK_EV_PHONE, 0, 600300);
+    CHECK_INT(step(&s2, SK_EV_TICK, 0, 600300 + SK_NET_LEAVE_MS - 1), 0);
+    CHECK_INT(step(&s2, SK_EV_TICK, 0, 600300 + SK_NET_LEAVE_MS), SK_ACT_AP_CLOSE | SK_ACT_STA_STOP | SK_ACT_RADIO_OFF);
+    CHECK_INT(s2.state, SK_NET_PAUSED);
+    /* Standby während „Verbunden“ gezeigt wird: danach Funk aus statt neu verbinden */
+    sk_net_t s3 = {0};
+    step(&s3, SK_EV_BOOT, 0, 0);
+    step(&s3, SK_EV_SUBMIT, 0, 100);
+    step(&s3, SK_EV_GOT_IP, 0, 1000);
+    CHECK_INT(step(&s3, SK_EV_PAUSE, 0, 1100), 0);
+    CHECK_INT(step(&s3, SK_EV_TICK, 0, 1000 + SK_NET_DONE_MS), SK_ACT_AP_CLOSE | SK_ACT_STA_STOP | SK_ACT_RADIO_OFF);
+    CHECK_INT(s3.state, SK_NET_PAUSED);
+}
+
+/* Versuche mit dem gespeicherten WLAN, jeder scheitert nach 1 s mit err; liefert die Zeit, zu der der Hotspot
+ * aufging, oder 0 */
+static uint32_t fail_until_setup(sk_net_t *m, int err, uint32_t from, uint32_t to)
+{
+    uint32_t fail_at = from + 1000;
+    for (uint32_t t = from; t <= to; t += 250) {
+        unsigned a = 0;
+        if (fail_at && t >= fail_at) {
+            fail_at = 0;
+            a |= step(m, SK_EV_DISCONNECTED, err, t);
+        }
+        a |= step(m, SK_EV_TICK, 0, t);
+        if (a & SK_ACT_CONNECT_SAVED) fail_at = t + 1000;
+        if (a & SK_ACT_AP_OPEN) return t;
+    }
+    return 0;
+}
+
+TEST(flow_missing_opens_setup)
+{
+    /* Netz nicht zu finden: nach wenigen Suchen, nicht erst nach 90 s */
+    sk_net_t m = {0};
+    step(&m, SK_EV_BOOT, 1, 0);
+    uint32_t t = fail_until_setup(&m, SK_NET_ERR_NOT_FOUND, 0, 60000);
+    CHECK(t >= SK_NET_MISSING_MS && t <= 20000);
+    CHECK_INT(m.state, SK_NET_SETUP);
+    CHECK_INT(m.error, SK_NET_ERR_NOT_FOUND); /* Display zeigt den Grund */
+    CHECK(!m.manual);
+    /* dem Handy Zeit lassen, dann das bekannte WLAN weiter versuchen */
+    CHECK_INT(step(&m, SK_EV_TICK, 0, t + SK_NET_RETRY_MAX_MS - 1), 0);
+    CHECK_INT(step(&m, SK_EV_TICK, 0, t + SK_NET_RETRY_MAX_MS), SK_ACT_CONNECT_SAVED);
+    /* abgebrochen: bleibt zu, bis das WLAN wieder da war */
+    CHECK_INT(step(&m, SK_EV_CANCEL_SETUP, 0, 100000), SK_ACT_AP_CLOSE | SK_ACT_CONNECT_SAVED);
+    CHECK_INT(fail_until_setup(&m, SK_NET_ERR_NOT_FOUND, 100000, 500000), 0);
+    step(&m, SK_EV_GOT_IP, 0, 500000);
+    step(&m, SK_EV_DISCONNECTED, SK_NET_ERR_TIMEOUT, 600000);
+    step(&m, SK_EV_TICK, 0, 601000);
+    CHECK(fail_until_setup(&m, SK_NET_ERR_NOT_FOUND, 601000, 700000) != 0);
+
+    /* Router da, antwortet nur nicht: wie bisher erst nach 90 s */
+    sk_net_t r = {0};
+    step(&r, SK_EV_BOOT, 1, 0);
+    CHECK(fail_until_setup(&r, SK_NET_ERR_TIMEOUT, 0, 200000) >= SK_NET_AUTO_SETUP_MS);
+}
+
+TEST(flow_away_keeps_setup_closed)
+{
+    sk_net_t m = {0};
+    step(&m, SK_EV_BOOT, 1, 0);
+    step(&m, SK_EV_PRESENT, 0, 10);
+    CHECK_INT(fail_until_setup(&m, SK_NET_ERR_NOT_FOUND, 0, 300000), 0); /* Router nachts aus: Display bleibt dunkel */
+    step(&m, SK_EV_PRESENT, 1, 300000);
+    CHECK(step(&m, SK_EV_TICK, 0, 300250) & SK_ACT_AP_OPEN); /* geweckt: gleich anbieten */
+    /* wieder Standby: schließt, mit Handy im Hotspot nicht */
+    step(&m, SK_EV_PHONE, 1, 301000);
+    CHECK_INT(step(&m, SK_EV_PRESENT, 0, 302000), 0);
+    step(&m, SK_EV_PRESENT, 1, 303000);
+    step(&m, SK_EV_PHONE, 0, 304000);
+    CHECK_INT(step(&m, SK_EV_PRESENT, 0, 305000), SK_ACT_AP_CLOSE | SK_ACT_CONNECT_SAVED);
+    CHECK_INT(m.state, SK_NET_CONNECTING);
+    /* vom Nutzer geöffnet: bleibt offen */
+    sk_net_t u = {0};
+    step(&u, SK_EV_BOOT, 1, 0);
+    CHECK_INT(step(&u, SK_EV_START_SETUP, 0, 100), SK_ACT_STA_STOP | SK_ACT_AP_OPEN);
+    CHECK_INT(step(&u, SK_EV_PRESENT, 0, 200), 0);
+    CHECK(u.ap_open);
 }
 
 TEST(flow_wrong_password)
@@ -283,11 +373,11 @@ TEST(flow_auto_setup_and_phone_pause)
 {
     sk_net_t m = {0};
     step(&m, SK_EV_BOOT, 1, 0);
-    step(&m, SK_EV_DISCONNECTED, SK_NET_ERR_NOT_FOUND, 0);
+    step(&m, SK_EV_DISCONNECTED, SK_NET_ERR_TIMEOUT, 0);
     unsigned a = 0;
     for (uint32_t t = 250; t <= SK_NET_AUTO_SETUP_MS; t += 250) {
         a = step(&m, SK_EV_TICK, 0, t);
-        if (a & SK_ACT_CONNECT_SAVED) step(&m, SK_EV_DISCONNECTED, SK_NET_ERR_NOT_FOUND, t);
+        if (a & SK_ACT_CONNECT_SAVED) step(&m, SK_EV_DISCONNECTED, SK_NET_ERR_TIMEOUT, t);
     }
     CHECK(a & SK_ACT_AP_OPEN);
     CHECK_INT(m.state, SK_NET_SETUP);
@@ -371,6 +461,8 @@ int main(void)
     RUN(flow_first_setup);
     RUN(flow_saved_retry);
     RUN(flow_pause_resume);
+    RUN(flow_missing_opens_setup);
+    RUN(flow_away_keeps_setup_closed);
     RUN(flow_wrong_password);
     RUN(flow_test_timeout);
     RUN(flow_auto_setup_and_phone_pause);

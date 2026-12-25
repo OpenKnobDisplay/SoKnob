@@ -546,12 +546,17 @@ Hotspot „SoKnob-XXXX“ (XXXX aus der MAC) mit zufälligem Passwort und zeigt 
    gefunden, Passwort falsch, keine Antwort, keine Adresse) erscheinen auf beiden; nochmal versuchen.
 
 Einbrennschutz: Die Einrichtung kann lange stehen. Das Display wacht nur auf, wenn sich etwas ändert
-(Hotspot offen, Handy da, Ergebnis), dimmt und schläft sonst wie gewohnt; die Anzeige wandert jede
+(Hotspot offen, Handy da, Ergebnis), bleibt dann bis zu 2 min hell und schläft sonst wie gewohnt; die Anzeige wandert jede
 Minute um bis zu 4 px.
 
-Mit gespeichertem WLAN bricht „Abbrechen“ am Display die Einrichtung ab. Klappt das gespeicherte WLAN
-90 s lang nicht (Router aus, Passwort geändert), öffnet sich der Hotspot zusätzlich; das Gerät
-versucht es dabei weiter und schließt den Hotspot, sobald das alte Netz wieder da ist. Solange ein
+Netzsuche: einmal kurz vor dem Öffnen des Hotspots, danach im Hintergrund Kanal für Kanal (`sk_net.c`). Die Seite
+fragt nur den Zwischenstand ab (`/api/scan`, „busy“) und wartet nie auf den Funk; `POST /api/rescan` sucht neu.
+
+Mit gespeichertem WLAN bricht „Abbrechen“ am Display die Einrichtung ab. Ist das gespeicherte WLAN dreimal
+hintereinander nicht zu finden (~12 s) oder klappt es 90 s lang nicht (Passwort geändert), öffnet sich der
+Hotspot von selbst, aber nur, solange das Gerät benutzt wird, und nach „Abbrechen“ erst wieder, wenn das WLAN
+einmal da war. Das Gerät versucht es dabei weiter und schließt den Hotspot, sobald das alte Netz wieder da ist;
+im Standby schließt er ebenfalls. Solange ein
 Handy im Hotspot ist, pausieren diese Versuche: Die Suche nach dem Router wechselt den Funkkanal und
 würfe das Handy hinaus. Auch beim Ausprobieren neuer Daten übernimmt der Hotspot den Kanal des
 Routers; das Handy kann kurz die Verbindung verlieren (die Seite fragt weiter nach, das Ergebnis steht
