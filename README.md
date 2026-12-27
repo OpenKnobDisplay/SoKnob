@@ -10,6 +10,13 @@ Freie Fernbedienung für Sonos-Lautsprecher auf dem **Waveshare ESP32-P4-Knob-To
 Warteschlange und Klang am runden Display. Das Gerät spricht direkt mit den Lautsprechern im Heimnetz,
 ohne Cloud und ohne Konto.
 
+| | | |
+|:-:|:-:|:-:|
+| <img src="docs/img/de/glas-steuerung.webp" width="220" alt="Wiedergabe"> | <img src="docs/img/de/glas-lautstaerke.webp" width="220" alt="Lautstärke"> | <img src="docs/img/de/glas-raeume.webp" width="220" alt="Räume"> |
+| Wiedergabe | Lautstärke | Räume |
+
+Bilder aus dem Simulator mit erfundenen Räumen und Titeln, mehr davon in der [Bedienung](docs/de/bedienung.md#bilder).
+
 > Unabhängiges Hobbyprojekt. **Nicht von Sonos, Inc. oder Spotify AB**, nicht von ihnen geprüft, unterstützt
 > oder freigegeben. Siehe [Marken und Haftung](#marken-und-haftung).
 

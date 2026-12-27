@@ -56,20 +56,20 @@ Aufnahmen aus dem Simulator im Demo-Modus (erfundene Räume und Titel, selbst er
 
 | | | |
 |:-:|:-:|:-:|
-| <img src="../img/de/glas-wiedergabe.jpg" width="220" alt="Wiedergabe"> | <img src="../img/de/glas-steuerung.jpg" width="220" alt="Steuerung (Tippen)"> | <img src="../img/de/glas-lautstaerke.jpg" width="220" alt="Lautstärke (Drehen)"> |
+| <img src="../img/de/glas-wiedergabe.webp" width="220" alt="Wiedergabe"> | <img src="../img/de/glas-steuerung.webp" width="220" alt="Steuerung (Tippen)"> | <img src="../img/de/glas-lautstaerke.webp" width="220" alt="Lautstärke (Drehen)"> |
 | Wiedergabe | Steuerung (Tippen) | Lautstärke (Drehen) |
-| <img src="../img/de/glas-zuletzt.jpg" width="220" alt="Zuletzt"> | <img src="../img/de/glas-mehr.jpg" width="220" alt="Mehr-Menü (Halten)"> | <img src="../img/de/glas-favoriten.jpg" width="220" alt="Favoriten"> |
+| <img src="../img/de/glas-zuletzt.webp" width="220" alt="Zuletzt"> | <img src="../img/de/glas-mehr.webp" width="220" alt="Mehr-Menü (Halten)"> | <img src="../img/de/glas-favoriten.webp" width="220" alt="Favoriten"> |
 | Zuletzt | Mehr-Menü (Halten) | Favoriten |
-| <img src="../img/de/glas-warteschlange.jpg" width="220" alt="Warteschlange"> | <img src="../img/de/glas-raeume.jpg" width="220" alt="Räume"> | <img src="../img/de/glas-klang.jpg" width="220" alt="Klang"> |
+| <img src="../img/de/glas-warteschlange.webp" width="220" alt="Warteschlange"> | <img src="../img/de/glas-raeume.webp" width="220" alt="Räume"> | <img src="../img/de/glas-klang.webp" width="220" alt="Klang"> |
 | Warteschlange | Räume | Klang |
-| <img src="../img/de/glas-einstellungen.jpg" width="220" alt="Einstellungen"> | <img src="../img/de/glas-standby.jpg" width="220" alt="Standby-Uhr"> |
+| <img src="../img/de/glas-einstellungen.webp" width="220" alt="Einstellungen"> | <img src="../img/de/glas-standby.webp" width="220" alt="Standby-Uhr"> |
 | Einstellungen | Standby-Uhr |
 
 Design Klassisch:
 
 | | | | |
 |:-:|:-:|:-:|:-:|
-| <img src="../img/de/klassisch-wiedergabe.jpg" width="165" alt="Wiedergabe"> | <img src="../img/de/klassisch-steuerung.jpg" width="165" alt="Steuerung (Tippen)"> | <img src="../img/de/klassisch-favoriten.jpg" width="165" alt="Favoriten"> | <img src="../img/de/klassisch-einstellungen.jpg" width="165" alt="Einstellungen"> |
+| <img src="../img/de/klassisch-wiedergabe.webp" width="165" alt="Wiedergabe"> | <img src="../img/de/klassisch-steuerung.webp" width="165" alt="Steuerung (Tippen)"> | <img src="../img/de/klassisch-favoriten.webp" width="165" alt="Favoriten"> | <img src="../img/de/klassisch-einstellungen.webp" width="165" alt="Einstellungen"> |
 | Wiedergabe | Steuerung (Tippen) | Favoriten | Einstellungen |
 
 ## Einstellungen

@@ -57,20 +57,20 @@ Taken with the simulator in demo mode (invented rooms and tracks, self-made cove
 
 | | | |
 |:-:|:-:|:-:|
-| <img src="../img/en/glas-wiedergabe.jpg" width="220" alt="Playback"> | <img src="../img/en/glas-steuerung.jpg" width="220" alt="Controls (tap)"> | <img src="../img/en/glas-lautstaerke.jpg" width="220" alt="Volume (turn)"> |
+| <img src="../img/en/glas-wiedergabe.webp" width="220" alt="Playback"> | <img src="../img/en/glas-steuerung.webp" width="220" alt="Controls (tap)"> | <img src="../img/en/glas-lautstaerke.webp" width="220" alt="Volume (turn)"> |
 | Playback | Controls (tap) | Volume (turn) |
-| <img src="../img/en/glas-zuletzt.jpg" width="220" alt="Recent"> | <img src="../img/en/glas-mehr.jpg" width="220" alt="More menu (hold)"> | <img src="../img/en/glas-favoriten.jpg" width="220" alt="Favourites"> |
+| <img src="../img/en/glas-zuletzt.webp" width="220" alt="Recent"> | <img src="../img/en/glas-mehr.webp" width="220" alt="More menu (hold)"> | <img src="../img/en/glas-favoriten.webp" width="220" alt="Favourites"> |
 | Recent | More menu (hold) | Favourites |
-| <img src="../img/en/glas-warteschlange.jpg" width="220" alt="Queue"> | <img src="../img/en/glas-raeume.jpg" width="220" alt="Rooms"> | <img src="../img/en/glas-klang.jpg" width="220" alt="Sound"> |
+| <img src="../img/en/glas-warteschlange.webp" width="220" alt="Queue"> | <img src="../img/en/glas-raeume.webp" width="220" alt="Rooms"> | <img src="../img/en/glas-klang.webp" width="220" alt="Sound"> |
 | Queue | Rooms | Sound |
-| <img src="../img/en/glas-einstellungen.jpg" width="220" alt="Settings"> | <img src="../img/en/glas-standby.jpg" width="220" alt="Standby clock"> |
+| <img src="../img/en/glas-einstellungen.webp" width="220" alt="Settings"> | <img src="../img/en/glas-standby.webp" width="220" alt="Standby clock"> |
 | Settings | Standby clock |
 
 Classic design:
 
 | | | | |
 |:-:|:-:|:-:|:-:|
-| <img src="../img/en/klassisch-wiedergabe.jpg" width="165" alt="Playback"> | <img src="../img/en/klassisch-steuerung.jpg" width="165" alt="Controls (tap)"> | <img src="../img/en/klassisch-favoriten.jpg" width="165" alt="Favourites"> | <img src="../img/en/klassisch-einstellungen.jpg" width="165" alt="Settings"> |
+| <img src="../img/en/klassisch-wiedergabe.webp" width="165" alt="Playback"> | <img src="../img/en/klassisch-steuerung.webp" width="165" alt="Controls (tap)"> | <img src="../img/en/klassisch-favoriten.webp" width="165" alt="Favourites"> | <img src="../img/en/klassisch-einstellungen.webp" width="165" alt="Settings"> |
 | Playback | Controls (tap) | Favourites | Settings |
 
 ## Settings
