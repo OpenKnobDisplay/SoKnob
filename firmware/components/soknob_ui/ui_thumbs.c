@@ -29,6 +29,8 @@
 #define THUMB_CACHE   96
 #define KEEP_MS       4000 /* so lange nach der letzten Anzeige bleibt ein Bild sicher erhalten */
 #define RETRY_MS      15000 /* Anfrage erneut stellen (sie kann aus der vollen Warteschlange gefallen sein) */
+#define FAILED_MS     1500  /* Laden gescheitert: so bald erneut, meist steht nur das WLAN noch nicht (Start, Wecken) … */
+#define FAILED_N      8     /* … aber nur so oft, danach alle RETRY_MS */
 #define CANCEL_MS     1500  /* offene Anfrage zurückziehen, wenn das Bild so lange nicht mehr zu sehen war */
 #define SWEEP_MS      500   /* so oft nach solchen Anfragen suchen */
 
@@ -37,6 +39,7 @@ typedef struct {
     lv_image_dsc_t img;
     uint8_t *pixels; /* NULL = lädt noch oder fehlgeschlagen */
     bool failed;
+    uint8_t fails;   /* so oft hintereinander gescheitert */
     uint32_t used;   /* lv_tick_get() der letzten Anzeige */
     uint32_t asked;  /* lv_tick_get() der letzten Ladeanfrage */
     bool queued;     /* Anfrage liegt beim Cover-Thread (offen oder in Arbeit) */
@@ -112,8 +115,9 @@ const lv_image_dsc_t *ui_thumb(const char *url)
     if (t) {
         t->used = now;
         if (t->pixels) return &t->img;
-        /* zurückgezogen und wieder sichtbar: sofort; fehlgeschlagen oder verloren: nach RETRY_MS */
-        if ((!t->queued && !t->failed) || lv_tick_diff(now, t->asked) > RETRY_MS) {
+        /* zurückgezogen und wieder sichtbar: sofort; fehlgeschlagen: nach FAILED_MS; verloren: nach RETRY_MS */
+        const uint32_t wait = t->failed && t->fails <= FAILED_N ? FAILED_MS : RETRY_MS;
+        if ((!t->queued && !t->failed) || lv_tick_diff(now, t->asked) > wait) {
             t->failed = false;
             t->asked = now;
             t->queued = true;
@@ -190,6 +194,8 @@ bool ui_thumbs_poll(void)
         t->queued = false;
         if (!px) {
             t->failed = true;
+            t->asked = lv_tick_get(); /* ab jetzt warten, nicht ab der Anfrage */
+            if (t->fails < UINT8_MAX) t->fails++;
             continue;
         }
         set_image(t, px);

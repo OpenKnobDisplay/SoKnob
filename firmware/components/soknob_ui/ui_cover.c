@@ -469,7 +469,7 @@ static void drop(int i);
  * sonst blieb das Cover bis zum nächsten Titel leer. Die ersten Male schnell: Meist war nur das WLAN kurz weg. */
 #define FAILED_RETRY_MS 8000
 #define FAILED_QUICK_MS 1500
-#define FAILED_QUICK_N  3
+#define FAILED_QUICK_N  8
 
 static int s_fail_n; /* so viele Cover scheiterten hintereinander */
 

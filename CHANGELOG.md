@@ -7,8 +7,9 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
-### Changed
-- A cover that could not be loaded is requested again after 1.5 seconds instead of 8 (the first three times).
+### Fixed
+- Covers and list pictures requested before the Wi-Fi was up (after a start or waking) stayed empty for up to 15 seconds. They are
+  now requested again after 1.5 seconds.
 
 ## [0.4.0] – 2026-12-25
 
