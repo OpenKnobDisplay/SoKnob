@@ -8,6 +8,8 @@ with a release installed update over Wi-Fi (Settings → Update).
 ## [Unreleased]
 
 ### Fixed
+- After waking, a cover could take half a minute if the first requests got stuck: the current cover now always goes before
+  covers loaded in advance, and a stuck request to a speaker is repeated after 2.5 seconds.
 - Covers and list pictures requested before the Wi-Fi was up (after a start or waking) stayed empty for up to 15 seconds. They are
   now requested again after 1.5 seconds.
 

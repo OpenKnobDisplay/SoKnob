@@ -26,6 +26,8 @@
 #include <unistd.h>
 
 #define FETCH_TIMEOUT_MS 6000
+#define FETCH_LOCAL_MS   2500 /* vom Lautsprecher (http): antwortet sonst in unter 0,5 s; hängt eine Verbindung, lieber neu */
+#define HOLD_MS          5000 /* nach einem gescheiterten Cover so lange nichts vorladen: Das sichtbare geht vor */
 #define FETCH_MAX_BYTES  (4 * 1024 * 1024)
 
 #define PREFETCH   4  /* offene Vorlade-Anfragen */
@@ -44,6 +46,8 @@ static char s_prefetch[PREFETCH][SK_URL_LEN];
 static int s_n_prefetch;
 static char s_again[SK_URL_LEN];   /* Cover neu tönen (retint), nach allem anderen */
 static bool s_has_again;
+static bool s_hold; /* Vorladen angehalten (HOLD_MS), siehe ui_cover_pump */
+static uint32_t s_hold_t;
 static char s_loading[SK_URL_LEN]; /* lädt gerade (zählt als angefragt, sonst lädt es doppelt) */
 typedef struct {
     char url[SK_URL_LEN];
@@ -155,7 +159,8 @@ static bool fetch(const char *url, sk_http_resp_t *resp)
         }
     }
 #endif
-    if (sk_http_request("GET", url, NULL, NULL, 0, FETCH_TIMEOUT_MS, FETCH_MAX_BYTES, resp) != 0) {
+    if (sk_http_request("GET", url, NULL, NULL, 0, strncmp(url, "http://", 7) ? FETCH_TIMEOUT_MS : FETCH_LOCAL_MS,
+                        FETCH_MAX_BYTES, resp) != 0) {
         printf("[cover] nicht ladbar: %.80s\n", url);
         return false;
     }
@@ -381,21 +386,21 @@ static void *loader_main(void *arg)
             bool cover_room = s_n_covers_done < DONE_MAX;
             if (cover_room && s_has_wanted) break;
             if (s_n_jobs && s_n_extras_done < DONE_MAX) break;
-            if (cover_room && (s_n_prefetch || s_has_again)) break;
+            if (cover_room && ((s_n_prefetch && !s_hold) || s_has_again)) break;
             if (s_n_thumb_want && s_n_thumb_done < THUMB_DONE) break;
             pthread_cond_wait(&s_cond, &s_lock);
         }
         uint32_t t_work = lv_tick_get();
         s_waited_ms = 0;
         if (s_n_covers_done < DONE_MAX && (s_has_wanted || ((!s_n_jobs || s_n_extras_done >= DONE_MAX) &&
-                                                              (s_n_prefetch || s_has_again)))) {
+                                                              ((s_n_prefetch && !s_hold) || s_has_again)))) {
             /* großes Cover: Vorrang vor Vorladen */
             s_urgent = s_has_wanted;
             bool again = false;
             if (s_has_wanted) {
                 snprintf(url, sizeof url, "%s", s_wanted);
                 s_has_wanted = false;
-            } else if (s_n_prefetch) {
+            } else if (s_n_prefetch && !s_hold) {
                 snprintf(url, sizeof url, "%s", s_prefetch[--s_n_prefetch]);
             } else {
                 snprintf(url, sizeof url, "%s", s_again);
@@ -408,6 +413,10 @@ static void *loader_main(void *arg)
             pthread_mutex_lock(&s_lock);
             s_loading[0] = 0;
             s_urgent = false;
+            if (!again) {
+                s_hold = !c;
+                s_hold_t = lv_tick_get();
+            }
             cover_done_t *d = &s_covers_done[s_n_covers_done++];
             snprintf(d->url, sizeof d->url, "%s", url);
             d->cover = c;
@@ -648,7 +657,9 @@ bool ui_cover_pump(void)
     memcpy(covers, s_covers_done, sizeof covers);
     memcpy(extras, s_extras_done, sizeof extras);
     s_n_covers_done = s_n_extras_done = 0;
-    if (nc || ne) pthread_cond_signal(&s_cond); /* Platz frei: weiterladen */
+    bool go = s_hold && lv_tick_elaps(s_hold_t) > HOLD_MS;
+    if (go) s_hold = false;
+    if (nc || ne || go) pthread_cond_signal(&s_cond); /* Platz frei bzw. Vorladen wieder erlaubt: weiterladen */
     pthread_mutex_unlock(&s_lock);
 
     for (int i = 0; i < nc; i++) {
