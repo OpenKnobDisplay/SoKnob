@@ -45,7 +45,8 @@ typedef struct {
 
     uint32_t used; /* lv_tick_get() der letzten Verwendung (Zwischenspeicher) */
     bool failed;   /* Laden scheiterte: kein Bild, nicht weiter warten */
-    uint32_t failed_at; /* lv_tick_get() des Scheiterns (Neuversuch nach FAILED_RETRY_MS) */
+    uint32_t failed_at; /* lv_tick_get() des Scheiterns */
+    uint32_t retry_ms;  /* so lange danach der nächste Versuch */
 } ui_cover_t;
 
 /** Startet den Lade-Thread. */

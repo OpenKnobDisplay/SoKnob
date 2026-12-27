@@ -7,6 +7,9 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+### Changed
+- A cover that could not be loaded is requested again after 1.5 seconds instead of 8 (the first three times).
+
 ## [0.4.0] – 2026-12-25
 
 ### Added

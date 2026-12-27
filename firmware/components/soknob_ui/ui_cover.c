@@ -466,14 +466,18 @@ bool ui_cover_init(void)
 static void drop(int i);
 
 /* Gescheiterte Cover (Netz noch nicht bereit, Lautsprecher kurz weg) nach dieser Zeit erneut laden;
- * sonst blieb das Cover bis zum nächsten Titel leer. */
+ * sonst blieb das Cover bis zum nächsten Titel leer. Die ersten Male schnell: Meist war nur das WLAN kurz weg. */
 #define FAILED_RETRY_MS 8000
+#define FAILED_QUICK_MS 1500
+#define FAILED_QUICK_N  3
+
+static int s_fail_n; /* so viele Cover scheiterten hintereinander */
 
 static ui_cover_t *find(const char *url)
 {
     for (int i = 0; i < s_n_cache; i++) {
         if (strcmp(s_cache[i]->url, url) != 0) continue;
-        if (s_cache[i]->failed && lv_tick_diff(lv_tick_get(), s_cache[i]->failed_at) > FAILED_RETRY_MS) {
+        if (s_cache[i]->failed && lv_tick_diff(lv_tick_get(), s_cache[i]->failed_at) > s_cache[i]->retry_ms) {
             drop(i);
             return NULL;
         }
@@ -665,6 +669,9 @@ bool ui_cover_pump(void)
             memcpy(c->url, covers[i].url, sizeof c->url); /* beide SK_URL_LEN groß */
             c->failed = true;
             c->failed_at = lv_tick_get();
+            c->retry_ms = ++s_fail_n <= FAILED_QUICK_N ? FAILED_QUICK_MS : FAILED_RETRY_MS;
+        } else {
+            s_fail_n = 0;
         }
         insert(c);
     }
