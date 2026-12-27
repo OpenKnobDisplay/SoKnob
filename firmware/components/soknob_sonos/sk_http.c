@@ -14,6 +14,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <netdb.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -150,16 +151,21 @@ static const char *find_header(const char *headers, const char *end, const char 
     return NULL;
 }
 
-/* "chunked": Größe in Hex, Zeilenumbruch, Daten, Zeilenumbruch … bis Größe 0. Arbeitet am Platz. */
-static size_t dechunk(char *data, size_t len)
+/* "chunked": Größe in Hex, Zeilenumbruch, Daten, Zeilenumbruch … bis Größe 0. Arbeitet am Platz.
+ * *complete: Die Schlussmarke (Größe 0) war dabei – sonst brach die Übertragung mittendrin ab. */
+static size_t dechunk(char *data, size_t len, bool *complete)
 {
+    *complete = false;
     char *in = data, *out = data, *end = data + len;
     while (in < end) {
         char *nl = strstr(in, "\r\n");
         if (!nl) break;
-        size_t n = strtoul(in, NULL, 16);
+        char *digits;
+        size_t n = strtoul(in, &digits, 16);
+        if (digits == in) break; /* keine Zahl: Daten beschädigt */
         in = nl + 2;
-        if (n == 0 || in + n > end) break;
+        if (n == 0) *complete = true;
+        if (n == 0 || n > (size_t)(end - in)) break;
         memmove(out, in, n);
         out += n;
         in += n + 2;
@@ -191,6 +197,7 @@ static int request_once(const char *method, const char *url, const char *headers
     }
 
     size_t cap = 8192, len = 0, limit = max_len + HEADER_MAX;
+    bool whole = false; /* Antwort vollständig, oder absichtlich bei max_len abgeschnitten */
     char *buf = malloc(cap + 1);
     if (!buf) {
         close(fd);
@@ -198,10 +205,17 @@ static int request_once(const char *method, const char *url, const char *headers
     }
     for (;;) {
         if (len == cap) {
-            if (cap >= limit) break; /* zu groß: abschneiden */
+            if (cap >= limit) { /* zu groß: abschneiden */
+                whole = true;
+                break;
+            }
             cap = cap * 2 > limit ? limit : cap * 2;
             char *nb = realloc(buf, cap + 1);
-            if (!nb) break;
+            if (!nb) { /* kein Speicher: lieber ein Fehler als halbe Daten */
+                free(buf);
+                close(fd);
+                return SK_ERR_NET;
+            }
             buf = nb;
         }
         ssize_t n = recv(fd, buf + len, cap - len, 0);
@@ -241,10 +255,19 @@ static int request_once(const char *method, const char *url, const char *headers
         }
     }
     if (te && strncasecmp(te, "chunked", 7) == 0) {
-        dlen = dechunk(data, dlen);
+        bool complete;
+        dlen = dechunk(data, dlen, &complete);
+        whole |= complete;
     } else if (cl) {
         size_t want = strtoul(cl, NULL, 10);
+        whole |= dlen >= want;
         if (want < dlen) dlen = want;
+    } else {
+        whole = true; /* ohne Längenangabe nicht prüfbar */
+    }
+    if (!whole && strcmp(method, "HEAD") != 0) { /* Verbindung brach mittendrin ab: neu laden statt halbe Daten zeigen */
+        free(buf);
+        return SK_ERR_NET;
     }
     memmove(buf, data, dlen); /* Inhalt an den Anfang, damit free(body) passt */
     buf[dlen] = 0;

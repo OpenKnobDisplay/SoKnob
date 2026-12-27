@@ -30,7 +30,7 @@ add_library(soknob_imgproc STATIC ${KNOBCORE_DIR}/knobcore/ui/ui_imgproc.c ${KNO
 target_include_directories(soknob_imgproc PUBLIC ${KNOBCORE_DIR}/knobcore/ui/include ../components/soknob_ui/include)
 
 enable_testing()
-foreach(name test_xml test_topology test_track test_items test_gena test_smapi)
+foreach(name test_xml test_topology test_track test_items test_gena test_smapi test_http)
   add_executable(${name} ${name}.c)
   target_link_libraries(${name} PRIVATE soknob_sonos)
   target_compile_options(${name} PRIVATE -Wall -Wextra)
