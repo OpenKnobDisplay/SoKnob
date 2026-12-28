@@ -69,6 +69,29 @@ void sk_absolute_art_url(const char *ip, const char *url, int width, char *out, 
     }
 }
 
+bool sk_small_art_url(const char *url, char *out, size_t out_len)
+{
+    /* Bildkennung: 8 Zeichen Art, 8 Zeichen Größe, dann das Bild selbst. Große und passende kleine Größe je Art: */
+    static const char *const SIZES[][2] = {
+        {"0000b273", "00001e02"}, /* Album 640 → 300 */
+        {"0000e5eb", "00005174"}, /* Künstler 640 → 320 */
+        {"00000003", "00000002"}, /* Playlist 640 → 300 */
+        {"0000bebb", "0000da84"}, /* Playlist mit eigenem Bild 640 → 300 */
+    };
+    if (out_len) out[0] = 0;
+    const char *id = strrchr(url, '/');
+    if (strncmp(url, "https://i.scdn.co/", 18) != 0 || !id || strlen(url) >= out_len) return false;
+    id++;
+    if (strncmp(id, "ab67", 4) != 0 || strlen(id) <= 16) return false;
+    for (size_t i = 0; i < sizeof SIZES / sizeof SIZES[0]; i++) {
+        if (strncmp(id + 8, SIZES[i][0], 8) != 0) continue;
+        snprintf(out, out_len, "%s", url);
+        memcpy(out + (id - url) + 8, SIZES[i][1], 8);
+        return true;
+    }
+    return false;
+}
+
 int sk_build_track(const char *ip, const char *uri, const char *track_md, const char *duration,
                    const char *rel_time, const char *media_md, sk_track_t *t)
 {

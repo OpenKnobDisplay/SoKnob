@@ -162,11 +162,14 @@ static bool fetch(const char *url, sk_http_resp_t *resp)
     if (sk_http_request("GET", url, NULL, NULL, 0, strncmp(url, "http://", 7) ? FETCH_TIMEOUT_MS : FETCH_LOCAL_MS,
                         FETCH_MAX_BYTES, resp) != 0) {
         printf("[cover] nicht ladbar: %.80s\n", url);
+        resp->status = 0;
         return false;
     }
     if (resp->status != 200) {
-        printf("[cover] HTTP %d: %.80s\n", resp->status, url);
+        const int status = resp->status;
+        printf("[cover] HTTP %d: %.80s\n", status, url);
         sk_http_free(resp);
+        resp->status = status; /* der Aufrufer unterscheidet „gibt es nicht“ von „keine Verbindung“ */
         return false;
     }
     return true;
@@ -206,7 +209,13 @@ static uint8_t *load_thumb(const char *url, int size)
 {
     if (!strncmp(url, "devart:", 7)) return render_devart(url + 7, size); /* gezeichnet statt geladen */
     sk_http_resp_t resp;
-    if (!fetch(url, &resp)) return NULL;
+    char small[SK_URL_LEN];
+    bool ok = false, big = true;
+    if (sk_small_art_url(url, small, sizeof small)) {
+        ok = fetch(small, &resp);
+        big = !ok && resp.status > 0; /* Server antwortet, hat die kleine Fassung aber nicht: großes Bild nehmen */
+    }
+    if (!ok && (!big || !fetch(url, &resp))) return NULL;
     int w = 0, h = 0, stride = 0;
     wait_quiet();
     /* Gerät: JPEG direkt zu RGB565 (640×640: 0,8 statt 1,2 MB schreiben und wieder lesen) */

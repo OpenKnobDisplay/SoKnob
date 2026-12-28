@@ -7,6 +7,9 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+### Changed
+- List pictures from the image service are loaded in a smaller size (about 300 instead of 640 pixels), a third to a quarter of the data.
+
 ### Fixed
 - After browsing long lists, covers could fail to appear because memory ran short. List pictures out of view now make room.
 - A response from a speaker that breaks off halfway is now treated as an error and requested again, instead of using half the data.

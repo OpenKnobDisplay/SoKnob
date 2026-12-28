@@ -223,6 +223,12 @@ int sk_parse_hms(const char *s);
  */
 void sk_absolute_art_url(const char *ip, const char *url, int width, char *out, size_t out_len);
 
+/**
+ * Kleine Fassung (rund 300 statt 640 Pixel) eines Bilds vom Bilderdienst i.scdn.co für Listenbilder: ein Drittel bis
+ * ein Viertel der Daten. false = keine bekannt (andere Adresse oder schon klein), out bleibt dann leer.
+ */
+bool sk_small_art_url(const char *url, char *out, size_t out_len);
+
 /** Radiosender-URI (x-sonosapi-stream: …)? Sender lassen sich weder überspringen noch einreihen. */
 bool sk_uri_is_radio(const char *uri);
 
