@@ -83,7 +83,7 @@ firmware/sim/build/soknob_sim --settings /tmp/test.ini \
   --do "wait 9000; shot now.png; key down; wait 1200; shot raeume.png; long 233 233; wait 600; shot mehr.png; quit"
 ```
 
-Schritte: `wait MS`, `tap X Y`, `long X Y` (langes Drücken), `hold` (3 s halten → Standby), `button` bzw. `button hold` (Gehäusetaste kurz bzw. gehalten), `turn N`,
+Schritte: `wait MS`, `tap X Y`, `long X Y` (langes Drücken), `hold` (3 s halten → Standby), `button` bzw. `button hold` (Gehäusetaste kurz bzw. gehalten), `turn N`, `lift` (Anheben), `state NAME` (App, Uhr oder dunkel ins Log),
 `key up|down|left|right|enter|back|play|mute|view|rotation`, `press X Y`/`move X Y`/`release` (Finger),
 `shot DATEI.png`, `echo NAME`, `quit`. Die Abläufe stecken in `KnobCore/knobcore/ui/ui_script.c` und
 laufen auf dem Gerät genauso (siehe „Bildzeiten messen“).

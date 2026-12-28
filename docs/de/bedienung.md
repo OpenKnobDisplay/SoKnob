@@ -82,7 +82,7 @@ Design Klassisch:
 | Maximallautstärke | Obergrenze für alle Räume |
 | Autodimmen, Schlafmodus | nach welcher Zeit ohne Bedienung abgedunkelt bzw. Standby. Schlafmodus mit Akku getrennt für USB (Vorgabe 5 min) und Akkubetrieb (Vorgabe 30 s) |
 | Im Schlafmodus, Helligkeit Uhr | Display aus, Uhr analog oder digital. Mit Akku getrennt für USB und Akkubetrieb (Vorgabe im Akkubetrieb: Display aus) |
-| Nachts dunkel (Akku) | Nur mit Akku: im Akkubetrieb in dieser Zeit Display aus statt Uhr (Vorgabe 23 – 6 Uhr) |
+| Uhr ausblenden (Akku) | Nur mit Akku: im Akkubetrieb geht das Display so lange nach Erscheinen der Uhr ganz aus (Vorgabe 30 s, „Nie“ = Uhr bleibt) |
 | Ausschalten (Akku) | Nur mit Akku: im Akkubetrieb nach so langer Zeit im Standby ganz ausschalten (Vorgabe Nie, sonst 1–24 h) |
 | Ansicht in diesem Raum | Cover oder Titel |
 | Wechsel ↑↓ | 3D-Würfel oder Schieben |
@@ -90,6 +90,8 @@ Design Klassisch:
 | Glaseffekt | nur im Glas-Design: Dezent, Normal oder Kräftig (Glanzkante, Brechung, Tönung der gewählten Karte; nicht gewählte Einstellungen treten kleiner, blasser und unscharf zurück). Auf der Wiedergabe ab dem nächsten Titel |
 | Textgröße | Normal oder Groß (Titel und Listen) |
 | Anheben weckt | Im Schlafmodus weckt Anheben oder Bewegen das Gerät ganz auf; im Betrieb wird ein gedimmtes Display wieder hell (Lagesensor, der selbst meldet; der Prozessor fragt nichts ab) |
+| Auflegen: Standby | Hand flach aufs Display legen schickt das Gerät sofort in den Standby; eine aufgelegte Hand löst nichts aus (Vorgabe An) |
+| Tippen weckt (Akku) | Nur mit Akku: aus = bei ausgeschaltetem Display schläft auch der Touch-Chip; dann wecken nur Anheben, Drehen und die Taste (Vorgabe An) |
 | Raumdarstellung | gezeichnete Geräte oder Kacheln |
 | Reihenfolge, Nach Typ gruppieren, Zuletzt gespielt, Favoriten, Titellisten | Musikauswahl |
 | Spotify, WLAN | Anmeldung bzw. WLAN-Einrichtung starten |
@@ -104,6 +106,9 @@ Design Klassisch:
 - Nach der eingestellten Zeit wird das Display dunkel oder zeigt eine schlanke Uhr. Sie wandert jede
   Minute ein paar Pixel (Schutz gegen Einbrennen am AMOLED). Mit Akku steht der Ladestand in Prozent dabei
   (einmal pro Minute aktualisiert). Die erste Bedienung weckt nur.
+- **Display aus im Akkubetrieb:** Kurz nach der Uhr geht das Display ganz aus (Einstellung „Uhr ausblenden (Akku)“). Tippen zeigt
+  dann für 10 s die Uhr, noch einmal tippen öffnet die zuletzt genutzte App. Anheben, Drehen und die Gehäusetaste führen
+  direkt zur App. Am USB bleibt die Uhr stehen.
 - **WLAN im Akkubetrieb:** 5 s nach Beginn des Standby schaltet das Gerät den Funkchip ganz ab, auch wenn Musik läuft.
   Danach schläft der Prozessor; die Uhr zeigt das Display allein weiter. Nach dem Wecken ist das Gerät sofort bedienbar und meist
   binnen einer Sekunde wieder im Netz; was in der Zwischenzeit eingestellt wird, sendet es dann.

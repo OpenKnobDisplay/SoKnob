@@ -83,7 +83,7 @@ Classic design:
 | Maximum volume | upper limit for all rooms |
 | Auto dim, sleep | time without input until dimmed / standby. With a battery, sleep has separate values for USB (default 5 min) and battery power (default 30 s) |
 | When asleep, clock brightness | display off, analog or digital clock. With a battery, separate values for USB and battery power (battery default: display off) |
-| Dark at night (battery) | only with a battery: on battery power, display off instead of the clock during these hours (default 11 pm – 6 am) |
+| Hide clock (battery) | only with a battery: on battery power, the display goes completely off this long after the clock appeared (default 30 s, "Never" = the clock stays) |
 | Power off (battery) | only with a battery: on battery power, switch off completely after that long in standby (default never, otherwise 1–24 h) |
 | View in this room | cover or text |
 | Transition ↑↓ | 3D cube or slide |
@@ -91,6 +91,8 @@ Classic design:
 | Glass effect | glass design only: subtle, normal or strong (highlight edge, refraction, tint of the selected card; unselected settings recede smaller, fainter and blurred). On the playback screen from the next track on |
 | Text size | normal or large (titles and lists) |
 | Lift to wake | in standby, lifting or moving the device wakes it fully; while in use, a dimmed display becomes bright again (the motion sensor reports by itself; the processor does not poll) |
+| Palm: standby | laying the palm flat on the display sends the device to standby at once; a hand on the display triggers nothing (on by default) |
+| Tap to wake (battery) | Battery only: when off, the touch chip sleeps while the display is off; only lifting, turning and the button wake the knob (on by default) |
 | Room display | drawn devices or tiles |
 | Order, group by type, recently played, favourites, track lists | music selection |
 | Spotify, Wi-Fi | start login / Wi-Fi setup |
@@ -105,6 +107,9 @@ Classic design:
 - After the set time the display goes dark or shows a slim clock. It moves a few pixels every minute
   (AMOLED burn-in protection). With a battery, the charge level in percent is shown too (updated once a
   minute). The first input only wakes the device.
+- **Display off on battery:** shortly after the clock appeared, the display goes completely off (setting "Hide clock (battery)").
+  A tap then shows the clock for 10 s, a second tap opens the app used last. Lifting, turning the ring or pressing the case
+  button leads straight to the app. On USB the clock stays.
 - **Wi-Fi on battery:** 5 s after entering standby the device switches the radio chip off completely, even while music
   plays. Then the processor sleeps and the display keeps showing the clock on its own. After waking the device responds at once and is
   usually back on the network within a second; whatever you set in the meantime is sent then.
