@@ -7,10 +7,27 @@ with a release installed update over Wi-Fi (Settings → Update).
 
 ## [Unreleased]
 
+## [0.5.0] – 2026-12-28
+
+### Added
+- Laying the palm on the display sends the knob to standby at once. A hand on the display no longer triggers taps or swipes
+  (setting "Palm: standby").
+- Settings, "Battery": a rough estimate of the remaining time and, on USB, of the time until full. It calibrates itself to the battery.
+- Setting "Tap to wake (battery)": when off, the touch chip sleeps too while the display is off. Lifting, turning and the button still wake the knob.
+- Start screen: a soft glow behind the dial grows with the progress.
+
 ### Changed
+- On battery the display now goes completely off soon after the clock appeared ("Hide clock (battery)", 30 seconds by default).
+  A tap then shows the clock for 10 seconds, a second tap opens the app. Lifting, turning or the button leads straight to the app.
+- New app icon in KnobOS: a compact speaker of fine glass lines on a glowing background.
 - List pictures from the image service are loaded in a smaller size (about 300 instead of 640 pixels), a third to a quarter of the data.
 
+### Removed
+- "Dark at night (battery)": no longer needed, the display goes off by itself.
+
 ### Fixed
+- An error on the bus to the radio chip while waking up could restart the knob. It now carries on.
+- Waking up on battery: if the display does not start, the knob tries again instead of restarting at once.
 - Volume of a group: the values of the rooms and the total could disagree for a while after turning (for example two rooms
   at 5 and a total of 2). The total is now always the average and both change together at once.
 - After browsing long lists, covers could fail to appear because memory ran short. List pictures out of view now make room.
@@ -192,7 +209,8 @@ First public release.
   rollback, battery symbol and low-battery warning.
 - Web flasher, release images and license texts.
 
-[Unreleased]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.3.3...v0.4.0
 [0.3.3]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/OpenKnobDisplay/SoKnob/compare/v0.3.1...v0.3.2

@@ -24,7 +24,7 @@ dependencies:
       type: service
     version: 0.5.3
   espressif/esp-extconn:
-    component_hash: fca1c313a9278bfa5ee36eafc0fdf43f3123682a3593e51e202d55461093a346
+    component_hash: 912d085c4814f5544c6e173c9f3ca5681f4c73637e434f85d88d99d04e097d97
     dependencies:
     - name: idf
       version: '>=5.3.0'
@@ -32,7 +32,7 @@ dependencies:
       git: https://github.com/OpenKnobDisplay/KnobCore.git
       path: components/esp-extconn
       type: git
-    version: bd14145963ff1cdf8d1c9d56a6e873f9aacc487c
+    version: 08b7f02e9abf0c04ddd523a5228095be0da7013f
   espressif/esp_board_manager:
     component_hash: 4647f2848678afa1dcecfe9eda3375862bc543e5649f2e8d267a92549243e842
     dependencies:
@@ -415,7 +415,7 @@ dependencies:
       type: service
     version: 9.6.0
   timo-g/knobcore:
-    component_hash: 882c7dd8bd63747e0dc7acb7514345984dddb6cda6110c8687bebb3e6ca5e58c
+    component_hash: 5ebdd92075dfabdb81a3c34178209f198e5f9583be71b1214cf47fe9912427af
     dependencies:
     - name: idf
       version: '>=6.1'
@@ -426,9 +426,9 @@ dependencies:
       git: https://github.com/OpenKnobDisplay/KnobCore.git
       path: knobcore
       type: git
-    version: bd14145963ff1cdf8d1c9d56a6e873f9aacc487c
+    version: 08b7f02e9abf0c04ddd523a5228095be0da7013f
   timo-g/waveshare_esp32p4_knob:
-    component_hash: 24c0ce25c7127e9c4f18a6b620a17a202aa595335f86b3a61be34d1e52bdb0ac
+    component_hash: db026a8564fe83da0e1a52effe1a2e37b6044e8f5f779c31b4168991760589e2
     dependencies:
     - name: idf
       version: '>=6.1'
@@ -453,16 +453,16 @@ dependencies:
     - git: https://github.com/OpenKnobDisplay/KnobCore.git
       name: espressif/esp-extconn
       path: components/esp-extconn
-      version: v0.3.0
+      version: v0.4.0
     - git: https://github.com/OpenKnobDisplay/KnobCore.git
       name: timo-g/knobcore
       path: knobcore
-      version: v0.3.0
+      version: v0.4.0
     source:
       git: https://github.com/OpenKnobDisplay/KnobCore.git
       path: boards/waveshare_esp32p4_knob
       type: git
-    version: bd14145963ff1cdf8d1c9d56a6e873f9aacc487c
+    version: 08b7f02e9abf0c04ddd523a5228095be0da7013f
   waveshare/esp_lcd_touch_cst9217:
     component_hash: f755f8e3ae61df23413256a6a447e367a4b844538229c183ff0e89dbbdc15319
     dependencies:
@@ -492,6 +492,6 @@ direct_dependencies:
 - idf
 - lvgl/lvgl
 - timo-g/waveshare_esp32p4_knob
-manifest_hash: 6603c629e5c07c691aa2b2e9ba1c66d8c21b6966ca809f67a34dba24ae45f75e
+manifest_hash: 1b79e7fb194acc9da5166455c3a42ffff2d309f05c39aa545ac236c3a1f69ab9
 target: esp32p4
 version: 3.0.0
