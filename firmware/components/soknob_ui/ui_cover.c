@@ -46,6 +46,7 @@ static char s_prefetch[PREFETCH][SK_URL_LEN];
 static int s_n_prefetch;
 static char s_again[SK_URL_LEN];   /* Cover neu tönen (retint), nach allem anderen */
 static bool s_has_again;
+static volatile bool s_mem_fail; /* Cover ließ sich nicht entpacken (Lade-Thread) → step_memory räumt auf */
 static bool s_hold; /* Vorladen angehalten (HOLD_MS), siehe ui_cover_pump */
 static uint32_t s_hold_t;
 static char s_loading[SK_URL_LEN]; /* lädt gerade (zählt als angefragt, sonst lädt es doppelt) */
@@ -182,7 +183,10 @@ static uint8_t *fetch_rgb(const char *url, int *w, int *h)
     wait_quiet();
     uint8_t *rgb = ui_cover_decode((const uint8_t *)resp.body, resp.len, w, h);
     sk_http_free(&resp);
-    if (!rgb) printf("[cover] Format nicht unterstützt: %.80s\n", url);
+    if (!rgb) {
+        printf("[cover] Format nicht unterstützt: %.80s\n", url);
+        s_mem_fail = true; /* vielleicht fehlte nur ein großer Block am Stück: vor dem nächsten Versuch aufräumen */
+    }
     return rgb;
 }
 
@@ -664,7 +668,8 @@ static void step_memory(void)
     const uint32_t now = lv_tick_get();
     if (lv_tick_diff(now, last) < MEM_CHECK_MS) return;
     last = now;
-    if (!ui_cover_mem_low()) return;
+    if (!s_mem_fail && !ui_cover_mem_low()) return;
+    s_mem_fail = false;
     const int thumbs = ui_thumbs_trim();
     int covers = 0;
     for (int i = s_n_cache - 1; !thumbs && i >= 0; i--) {

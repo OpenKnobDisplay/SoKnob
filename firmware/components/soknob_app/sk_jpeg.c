@@ -177,13 +177,14 @@ static bool check_565(const uint8_t *data, size_t len, const uint16_t *px, int w
 }
 #endif
 
-/* Zum Entpacken eines Covers braucht es zwei große Blöcke am Stück (Hardware-Dekoder und RGB888), danach noch
- * die Glas- und Unschärfe-Varianten. */
-#define MEM_LOW_BLOCK (3 * 1024 * 1024)
+/* Ein Cover braucht beim Entpacken und für die Glas- und Unschärfe-Varianten rund 3 MB, dazu Reserve für zerstückelten
+ * Speicher. Nur der gespeicherte Zähler (wenige µs), nie heap_caps_get_largest_free_block(): Das läuft bei gesperrten
+ * Interrupts über alle Blöcke (1–3 ms), das Display flackert. */
+#define MEM_LOW_FREE (5 * 1024 * 1024)
 
 bool ui_cover_mem_low(void)
 {
-    return heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM) < MEM_LOW_BLOCK;
+    return heap_caps_get_free_size(MALLOC_CAP_SPIRAM) < MEM_LOW_FREE;
 }
 
 uint16_t *ui_cover_decode_565(const uint8_t *data, size_t len, int *w, int *h, int *stride)
