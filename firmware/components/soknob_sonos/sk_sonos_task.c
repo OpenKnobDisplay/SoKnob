@@ -24,6 +24,7 @@
  * (dort ein FreeRTOS-Task). Zustand, Listen und Kommandos sind durch einen Mutex geschützt.
  */
 #include "sk_sonos_task.h"
+#include "sk_volume.h"
 #include "sk_events.h"
 #include "sk_gena.h"
 #include "sk_i18n.h"
@@ -110,11 +111,10 @@ static void pump_volume(void);
  * Verbinden holt den echten Stand. */
 static sk_netwait_t s_wait; /* Ablauf im Kern (sk_netwait.h) */
 static int s_want_play = -1, s_want_mute = -1; /* gewünschter Zustand, -1 = nichts gedrückt */
-static int s_vol_snap[SK_MAX_MEMBERS]; /* Gruppe: Raumlautstärken beim Drehbeginn */
+static sk_volume_turn_t s_vol_turn;    /* Gruppe: laufende Drehung (sk_volume.h) */
 static int s_vol_now[SK_MAX_MEMBERS];  /* Gruppe: zuletzt gesetzte Raumlautstärken */
 static int s_vol_single = -1;          /* Einzelraum: zuletzt gesetzter Wert (-1 = frisch lesen) */
 static bool s_vol_snap_valid;
-static float s_vol_target;
 
 typedef struct {
     char uuid[SK_UUID_LEN];
@@ -123,6 +123,13 @@ typedef struct {
 static pending_t s_pending_member[MAX_PENDING], s_pending_sound[MAX_PENDING];
 static int s_n_member, s_n_sound;
 static uint32_t s_last_member_send, s_last_sound_send;
+
+/* Gerade wird gedreht (Gruppe oder einzelner Raum): Meldungen zeigen Zwischenstände, Raumwerte und Gesamtwert passten
+ * dann nicht zusammen */
+static bool volume_turning(uint32_t now)
+{
+    return s_pending_vol || s_n_member || now - s_last_vol_send < VOLUME_SETTLE_MS || now - s_last_member_send < VOLUME_SETTLE_MS;
+}
 
 /* Räume, die zuletzt nicht erreichbar waren */
 static char s_offline[SK_MAX_PLAYERS][SK_UUID_LEN];
@@ -625,14 +632,13 @@ static void poll_state(void)
         pump_volume();
     }
     now = sk_now_ms(); /* Anfragen dauern: frische Zeit für die Sperrfristen */
-    if (!s_pending_vol && now - s_last_vol_send > VOLUME_SETTLE_MS) {
+    if (!volume_turning(now)) {
         int v;
         if (sk_get_group_volume(ip, &v) == 0) s_st.volume = v;
     }
     const sk_group_t *g = cur_group();
     if (g->n_members > 1) {
-        if (!s_n_member && now - s_last_member_send > VOLUME_SETTLE_MS && !s_pending_vol &&
-            now - s_last_vol_send > VOLUME_SETTLE_MS) {
+        if (!volume_turning(now)) {
             for (int i = 0; i < g->n_members; i++) {
                 const sk_player_t *m = &s_st.topo.players[g->members[i]];
                 int v;
@@ -768,49 +774,29 @@ static void send_group_volume(int delta, uint32_t now)
         return;
     }
     if (!s_vol_snap_valid || now - s_last_vol_send > SNAPSHOT_MS) {
-        int sum = 0, cnt = 0;
         for (int i = 0; i < g->n_members; i++) {
             const sk_player_t *m = &s_st.topo.players[g->members[i]];
-            s_vol_snap[i] = -1;
             s_vol_now[i] = -1;
             if (is_offline(m->uuid)) continue;
-            int rc = sk_get_volume(m->ip, &s_vol_snap[i]);
+            int rc = sk_get_volume(m->ip, &s_vol_now[i]);
             if (rc == 0) {
-                sum += s_vol_snap[i];
-                cnt++;
                 mark_online(m->uuid);
             } else {
-                s_vol_snap[i] = -1;
+                s_vol_now[i] = -1;
                 if (mark_offline(m->uuid, m->name, rc)) toast(TR("%s ist nicht erreichbar"), m->name);
             }
-            s_vol_now[i] = s_vol_snap[i];
         }
-        if (cnt == 0) {
+        if (!sk_volume_begin(&s_vol_turn, s_vol_now, g->n_members)) {
             toast(TR("Keine erreichbaren Räume für die Lautstärke"));
             return;
         }
-        s_vol_target = (float)sum / (float)cnt;
         s_vol_snap_valid = true;
     }
-    int sum = 0, cnt = 0, top = 0;
+    sk_volume_turn(&s_vol_turn, delta, max);
     for (int i = 0; i < g->n_members; i++) {
-        if (s_vol_snap[i] < 0) continue;
-        sum += s_vol_snap[i];
-        cnt++;
-        if (s_vol_snap[i] > top) top = s_vol_snap[i];
-    }
-    float base = (float)sum / (float)cnt;
-    float limit = top ? (float)max * base / (float)top : (float)max; /* lautester Raum erreicht max */
-    s_vol_target += (float)delta;
-    if (s_vol_target < 0) s_vol_target = 0;
-    if (s_vol_target > limit) s_vol_target = limit;
-
-    int new_sum = 0, new_cnt = 0;
-    for (int i = 0; i < g->n_members; i++) {
-        if (s_vol_snap[i] < 0) continue;
+        const int v = s_vol_turn.want[i];
+        if (v < 0) continue;
         const sk_player_t *m = &s_st.topo.players[g->members[i]];
-        int v = base > 0 ? (int)(s_vol_snap[i] * s_vol_target / base + 0.5f) : (int)(s_vol_target + 0.5f);
-        v = v < 0 ? 0 : v > max ? max : v;
         if (v != s_vol_now[i]) {
             int rc = sk_set_volume(m->ip, v);
             if (rc == 0) {
@@ -820,10 +806,17 @@ static void send_group_volume(int delta, uint32_t now)
             }
         }
         s_st.member_volumes[i] = s_vol_now[i];
-        new_sum += s_vol_now[i];
-        new_cnt++;
     }
-    if (new_cnt) s_st.volume = (new_sum + new_cnt / 2) / new_cnt;
+    s_st.volume = sk_volume_average(s_vol_now, g->n_members);
+}
+
+/* Ein Raum der Gruppe wurde geändert: Gesamtwert gleich mitziehen, nicht erst mit der nächsten Meldung */
+static void member_volume_changed(void)
+{
+    const sk_group_t *g = cur_group();
+    if (g->n_members <= 1) return;
+    const int avg = sk_volume_average(s_st.member_volumes, g->n_members);
+    if (avg >= 0) s_st.volume = avg;
 }
 
 /* Gesammelte Änderungen gedrosselt senden (_flush im Emulator) */
@@ -869,6 +862,7 @@ static void flush(uint32_t now)
         }
         s_last_member_send = now;
         s_vol_snap_valid = false; /* Verhältnis der Räume hat sich geändert */
+        member_volume_changed();
         post();
     }
     if (s_n_sound && now - s_last_sound_send >= SOUND_THROTTLE_MS) {
@@ -1147,7 +1141,7 @@ static void on_event(const sk_event_t *ev)
         changed = lc != NULL;
         free(lc);
     } else if (sub->svc == SK_GENA_GROUP_RENDERING && !strcmp(sub->uuid, coord->uuid)) {
-        bool turning = s_pending_vol || now - s_last_vol_send < VOLUME_SETTLE_MS;
+        bool turning = volume_turning(now);
         if (!turning && sk_gena_prop(ev->body, "GroupVolume", v, sizeof v)) {
             s_st.volume = atoi(v);
             changed = true;
@@ -1159,7 +1153,7 @@ static void on_event(const sk_event_t *ev)
     } else if (sub->svc == SK_GENA_RENDERING) {
         char *lc = sk_gena_last_change(ev->body);
         const sk_group_t *g = cur_group();
-        bool turning = s_n_member || now - s_last_member_send < VOLUME_SETTLE_MS;
+        bool turning = volume_turning(now);
         if (g->n_members > 1 && !turning && sk_gena_lc_val(lc, "Volume", v, sizeof v)) {
             for (int i = 0; i < g->n_members; i++) {
                 if (!strcmp(s_st.topo.players[g->members[i]].uuid, sub->uuid)) {
@@ -1259,12 +1253,23 @@ static void show_waiting_volume(const char *uuid, int delta)
     const sk_group_t *g = cur_group();
     if (!g) return;
     if (!uuid) {
-        if (s_st.volume >= 0) s_st.volume = clamp_volume(s_st.volume + delta);
+        /* Weiterdrehen mit dem Verhältnis vom Drehbeginn, solange niemand sonst die Raumwerte geändert hat */
+        static sk_volume_turn_t t;
+        const size_t len = sizeof t.want[0] * (size_t)g->n_members;
+        bool going = t.n == g->n_members && !memcmp(t.want, s_st.member_volumes, len);
+        if (g->n_members > 1 && (going || sk_volume_begin(&t, s_st.member_volumes, g->n_members))) {
+            const int v = sk_volume_turn(&t, delta, s_max_volume);
+            if (v >= 0) s_st.volume = v;
+            memcpy(s_st.member_volumes, t.want, len);
+        } else if (s_st.volume >= 0) {
+            s_st.volume = clamp_volume(s_st.volume + delta);
+        }
     } else {
         for (int k = 0; k < g->n_members; k++) {
             if (strcmp(s_st.topo.players[g->members[k]].uuid, uuid) || s_st.member_volumes[k] < 0) continue;
             s_st.member_volumes[k] = clamp_volume(s_st.member_volumes[k] + delta);
         }
+        member_volume_changed();
     }
     post();
 }

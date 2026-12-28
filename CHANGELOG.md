@@ -11,6 +11,8 @@ with a release installed update over Wi-Fi (Settings → Update).
 - List pictures from the image service are loaded in a smaller size (about 300 instead of 640 pixels), a third to a quarter of the data.
 
 ### Fixed
+- Volume of a group: the values of the rooms and the total could disagree for a while after turning (for example two rooms
+  at 5 and a total of 2). The total is now always the average and both change together at once.
 - After browsing long lists, covers could fail to appear because memory ran short. List pictures out of view now make room.
 - A response from a speaker that breaks off halfway is now treated as an error and requested again, instead of using half the data.
 - After waking, a cover could take half a minute if the first requests got stuck: the current cover now always goes before

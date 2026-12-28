@@ -15,6 +15,7 @@ set(SONOS_SRCS
   sk_smapi.c
   sk_spotify.c
   sk_sonos_task.c
+  sk_volume.c
 )
 
 if(ESP_PLATFORM)

@@ -14,6 +14,7 @@
  *
  * Auf dem Gerät: lv_arc plus vier Labels mit transform_scale; die Feder ist eine Zeile Rechnung.
  */
+#include "sk_volume.h"
 #include "ui_priv.h"
 
 #include <math.h>
@@ -57,6 +58,8 @@ static struct {
     char uuid[SK_UUID_LEN];
     int v;
 } s_member_ui[SK_MAX_MEMBERS];
+static sk_volume_turn_t s_turn; /* laufende Drehung am Gesamtwert */
+static bool s_turning;
 
 static void opa_cb(void *obj, int32_t v)
 {
@@ -181,12 +184,18 @@ static int member_index(const char *uuid)
     return -1;
 }
 
+/* Kurz nach dem Drehen gelten die lokalen Werte (Räume und Gesamtwert immer zusammen), sonst die gemeldeten */
+static bool holding(void)
+{
+    return ui.volume_ui >= 0 && lv_tick_elaps(ui.last_turn_ms) < UI_VOLUME_HOLD_MS;
+}
+
 /* Lautstärke eines Raums der Gruppe: kurz nach dem Drehen der lokale Wert, sonst der von Sonos */
 static int member_volume(int i)
 {
     const sk_group_t *g = &ui.st.topo.groups[ui.st.group];
     const char *uuid = ui.st.topo.players[g->members[i]].uuid;
-    if (lv_tick_elaps(ui.last_turn_ms) < UI_VOLUME_HOLD_MS) {
+    if (holding()) {
         for (int k = 0; k < SK_MAX_MEMBERS; k++) {
             if (s_member_ui[k].uuid[0] && !strcmp(s_member_ui[k].uuid, uuid)) return s_member_ui[k].v;
         }
@@ -206,6 +215,23 @@ static void set_member_ui(const char *uuid, int v)
     }
     snprintf(s_member_ui[free_i].uuid, sizeof s_member_ui[free_i].uuid, "%s", uuid);
     s_member_ui[free_i].v = v;
+}
+
+/* Alle Räume der Gruppe, wie sie gerade angezeigt werden */
+static int shown_rooms(int *rooms)
+{
+    const int n = ui.st.topo.groups[ui.st.group].n_members;
+    for (int i = 0; i < n; i++) rooms[i] = member_volume(i);
+    return n;
+}
+
+static void show_rooms(const int *rooms, int n)
+{
+    const sk_group_t *g = &ui.st.topo.groups[ui.st.group];
+    memset(s_member_ui, 0, sizeof s_member_ui); /* keine Werte einer früheren Drehung */
+    for (int i = 0; i < n; i++) {
+        if (rooms[i] >= 0) set_member_ui(ui.st.topo.players[g->members[i]].uuid, rooms[i]);
+    }
 }
 
 /* angezeigter Wert: gewählter Raum oder Gruppe */
@@ -268,7 +294,11 @@ void scr_volume_turn(int n, uint32_t dt_ms)
         if (base < 0) return;
         int v = base + step;
         v = v < 0 ? 0 : v > max ? max : v;
-        set_member_ui(s_target, v);
+        int rooms[SK_MAX_MEMBERS], cnt = shown_rooms(rooms);
+        rooms[ti] = v;
+        show_rooms(rooms, cnt);
+        ui.volume_ui = sk_volume_average(rooms, cnt); /* Gesamtwert zieht gleich mit */
+        s_turning = false;                            /* neues Verhältnis der Räume */
         ui.last_turn_ms = lv_tick_get();
         if (v != base) ui_send(SK_CMD_MEMBER_VOLUME, v - base, 0, s_target);
         scr_volume_turned(n, v != base);
@@ -278,11 +308,22 @@ void scr_volume_turn(int n, uint32_t dt_ms)
     if (base < 0) return;
     int v = base + step;
     v = v < 0 ? 0 : v > max ? max : v;
+    bool changed = v != base;
+    if (is_group()) { /* Räume im Verhältnis mitziehen, dieselbe Rechnung wie beim Senden */
+        int rooms[SK_MAX_MEMBERS], cnt = shown_rooms(rooms);
+        if (!s_turning || !holding()) s_turning = sk_volume_begin(&s_turn, rooms, cnt);
+        if (s_turning) {
+            const float before = s_turn.target;
+            v = sk_volume_turn(&s_turn, step, max);
+            changed = s_turn.target != before;
+            show_rooms(s_turn.want, cnt);
+        }
+    }
     ui.volume_ui = v;
     ui.last_turn_ms = lv_tick_get();
-    if (v != base) ui_send(SK_CMD_VOLUME, v - base, 0, NULL);
+    if (changed) ui_send(SK_CMD_VOLUME, is_group() ? step : v - base, 0, NULL);
     if (n > 0 && ui.st.muted) set_mute(false); /* lauter drehen hebt „Stumm“ auf, auch am Anschlag */
-    scr_volume_turned(n, v != base);
+    scr_volume_turned(n, changed);
 }
 
 /* Tippen bei sichtbarer Anzeige. Gruppe: nächstes Ziel (Alle → Raum 1 → Raum 2 …), einzelner Raum: stumm bzw.
