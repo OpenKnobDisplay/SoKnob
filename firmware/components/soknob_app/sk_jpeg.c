@@ -21,6 +21,7 @@
 #include <string.h>
 
 #include "driver/jpeg_decode.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "ui_cover.h"
@@ -117,6 +118,7 @@ static uint8_t *decode_hw(const uint8_t *data, size_t len, int *w, int *h)
     int stride = 0;
     uint8_t *out = decode_raw(data, len, 3, w, h, &stride);
     if (!out) return NULL;
+    if (stride == *w) return out; /* Normalfall 640×640: nichts zuzuschneiden, spart 1,2 MB und das Kopieren */
     uint8_t *rgb = malloc((size_t)*w * *h * 3);
     for (int y = 0; rgb && y < *h; y++) {
         memcpy(rgb + (size_t)y * *w * 3, out + (size_t)y * stride * 3, (size_t)*w * 3);
@@ -174,6 +176,15 @@ static bool check_565(const uint8_t *data, size_t len, const uint16_t *px, int w
     return s_565 == 1;
 }
 #endif
+
+/* Zum Entpacken eines Covers braucht es zwei große Blöcke am Stück (Hardware-Dekoder und RGB888), danach noch
+ * die Glas- und Unschärfe-Varianten. */
+#define MEM_LOW_BLOCK (3 * 1024 * 1024)
+
+bool ui_cover_mem_low(void)
+{
+    return heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM) < MEM_LOW_BLOCK;
+}
 
 uint16_t *ui_cover_decode_565(const uint8_t *data, size_t len, int *w, int *h, int *stride)
 {

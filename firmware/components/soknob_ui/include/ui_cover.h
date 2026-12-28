@@ -99,5 +99,9 @@ uint8_t *ui_cover_decode(const uint8_t *data, size_t len, int *w, int *h);
  */
 uint16_t *ui_cover_decode_565(const uint8_t *data, size_t len, int *w, int *h, int *stride);
 
+/** Wird der Speicher für das nächste Cover knapp? Dann gibt ui_cover_pump() Bilder frei, die gerade niemand sieht.
+ *  Standard (Simulator): nie; das Gerät sieht im PSRAM nach. */
+bool ui_cover_mem_low(void);
+
 /** Immer die Software-Variante (TJpgDec bzw. LodePNG); Rückfall für den Hardware-Dekoder. */
 uint8_t *ui_cover_decode_sw(const uint8_t *data, size_t len, int *w, int *h);

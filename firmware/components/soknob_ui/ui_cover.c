@@ -646,8 +646,29 @@ static void retint_done(const char *url, ui_cover_t *neu)
     free_cover(neu);
 }
 
+/* Wird der Speicher knapp, erst Vorschaubilder freigeben (schnell wieder da), dann große Cover, die niemand zeigt.
+ * Ohne das scheiterte das Entpacken: Nach langem Blättern belegen Vorschaubilder bis zu 5,7 MB. */
+#define MEM_CHECK_MS 300
+static void step_memory(void)
+{
+    static uint32_t last;
+    const uint32_t now = lv_tick_get();
+    if (lv_tick_diff(now, last) < MEM_CHECK_MS) return;
+    last = now;
+    if (!ui_cover_mem_low()) return;
+    const int thumbs = ui_thumbs_trim();
+    int covers = 0;
+    for (int i = s_n_cache - 1; !thumbs && i >= 0; i--) {
+        if (s_cache[i]->failed || lv_tick_diff(now, s_cache[i]->used) < UI_COVER_KEEP_MS) continue;
+        drop(i);
+        covers++;
+    }
+    if (thumbs || covers) printf("[cover] Speicher knapp: %d Vorschaubilder und %d Cover freigegeben\n", thumbs, covers);
+}
+
 bool ui_cover_pump(void)
 {
+    step_memory();
     retint_request();
     bool any = false;
     pthread_mutex_lock(&s_lock);

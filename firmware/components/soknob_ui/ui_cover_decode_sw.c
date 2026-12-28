@@ -83,6 +83,12 @@ __attribute__((weak)) uint8_t *ui_cover_decode(const uint8_t *data, size_t len, 
     return ui_cover_decode_sw(data, len, w, h);
 }
 
+/* Standard: Speicher ist nie knapp (PC) */
+__attribute__((weak)) bool ui_cover_mem_low(void)
+{
+    return false;
+}
+
 /* Standard: kein direkter RGB565-Weg (Software und Simulator dekodieren zu RGB888) */
 __attribute__((weak)) uint16_t *ui_cover_decode_565(const uint8_t *data, size_t len, int *w, int *h, int *stride)
 {

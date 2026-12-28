@@ -166,6 +166,8 @@ const sk_player_t *ui_player(const char *uuid);
 
 /** Fertiges Vorschaubild zur URL oder NULL (lädt dann im Hintergrund). */
 const lv_image_dsc_t *ui_thumb(const char *url);
+/** Speicher knapp: die Hälfte der gerade nicht sichtbaren Vorschaubilder freigeben (die ältesten); liefert, wie viele. */
+int ui_thumbs_trim(void);
 /** Platzhalter-Verlauf zum Namen als Bild (UI_THUMB_SIZE, mit Raster gegen Farbstufen); NULL, wenn der
  *  Zwischenspeicher gerade voll belegt ist. */
 const lv_image_dsc_t *ui_thumb_placeholder(const char *seed);

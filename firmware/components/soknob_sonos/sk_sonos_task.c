@@ -1002,6 +1002,7 @@ static void drop_sub(int i)
 
 static void unsubscribe_all(void)
 {
+    if (!s_online) s_n_subs = 0; /* ohne Netz geht kein Abmelden: Die Abos laufen bei den Lautsprechern von selbst ab */
     while (s_n_subs > 0) drop_sub(s_n_subs - 1);
     s_sub_wait = 0;
 }

@@ -77,6 +77,28 @@ static thumb_t *slot(void)
     return oldest;
 }
 
+int ui_thumbs_trim(void)
+{
+    const uint32_t now = lv_tick_get();
+    int idle = 0, freed = 0;
+    for (int i = 0; i < s_n; i++) idle += s_cache[i].pixels && lv_tick_diff(now, s_cache[i].used) >= KEEP_MS;
+    for (int want = (idle + 1) / 2; freed < want; freed++) {
+        thumb_t *t = NULL;
+        for (int i = 0; i < s_n; i++) {
+            thumb_t *c = &s_cache[i];
+            if (!c->pixels || lv_tick_diff(now, c->used) < KEEP_MS) continue;
+            if (!t || lv_tick_diff(now, c->used) > lv_tick_diff(now, t->used)) t = c;
+        }
+        lv_image_cache_drop(&t->img);
+        free(t->pixels);
+        /* Lücke schließen geht nicht (LVGL zeigt auf img): Der Eintrag bleibt leer und wird bei Bedarf neu geladen */
+        t->pixels = NULL;
+        t->failed = t->queued = false;
+        t->fails = 0;
+    }
+    return freed;
+}
+
 static void set_image(thumb_t *t, uint8_t *px)
 {
     t->pixels = px;
@@ -142,11 +164,11 @@ const lv_image_dsc_t *ui_thumb_placeholder(const char *seed)
     thumb_t *t = find(key);
     if (t) {
         t->used = now;
-        return t->pixels ? &t->img : NULL;
+        if (t->pixels) return &t->img; /* sonst freigegeben (ui_thumbs_trim): neu rechnen */
     }
     uint16_t *px = malloc((size_t)UI_THUMB_SIZE * UI_THUMB_SIZE * 2);
     if (!px) return NULL;
-    t = slot();
+    if (!t) t = slot();
     if (!t) { /* alles gerade sichtbar: Kachel zeichnet den Verlauf selbst */
         free(px);
         return NULL;
