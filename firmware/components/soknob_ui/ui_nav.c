@@ -838,6 +838,14 @@ static void on_release(void)
     if (!d->down) return;
     d->down = false;
     lv_obj_set_hidden(s_hold_ring, true);
+    if (ui_touch_cancelled()) { /* eine Hand, kein Finger: Angefangenes zurücknehmen, nichts ausführen */
+        s_queue_on_release = false;
+        if (d->scroll) scroll_release(d, 0);
+        else if (d->cover) scr_playback_drag_end(0, 0);
+        else if (d->sign) live_release(0, 0, 0, 0);
+        ui_dirty();
+        return;
+    }
     if (s_queue_on_release && !d->hold_done) {
         s_queue_on_release = false;
         ui_nav_go(SCR_QUEUE, 1);
